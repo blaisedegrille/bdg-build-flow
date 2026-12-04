@@ -11,7 +11,23 @@ describe('validateEnv', () => {
       MIGRATION_DATABASE_URL: base.DATABASE_URL,
       DATABASE_SSL: false,
       DATABASE_POOL_MAX: 10,
+      LOG_LEVEL: 'info',
+      LOG_PRETTY: true,
+      SWAGGER_ENABLED: true,
+      TRUST_PROXY: 'loopback, uniquelocal',
+      THROTTLE_LIMIT: 300,
+      THROTTLE_TTL_SECONDS: 60,
     });
+  });
+
+  it('turns off pretty logs and API docs in production by default', () => {
+    const env = validateEnv({ ...base, NODE_ENV: 'production' });
+    expect(env.LOG_PRETTY).toBe(false);
+    expect(env.SWAGGER_ENABLED).toBe(false);
+  });
+
+  it('rejects unknown log levels', () => {
+    expect(() => validateEnv({ ...base, LOG_LEVEL: 'verbose' })).toThrowError(/LOG_LEVEL/);
   });
 
   it('reads explicit values', () => {

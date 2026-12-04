@@ -9,6 +9,9 @@
 export const NODE_ENVS = ['development', 'test', 'production'] as const;
 export type NodeEnv = (typeof NODE_ENVS)[number];
 
+export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+
 export interface AppEnv {
   NODE_ENV: NodeEnv;
   PORT: number;
@@ -18,6 +21,20 @@ export interface AppEnv {
   MIGRATION_DATABASE_URL: string;
   DATABASE_SSL: boolean;
   DATABASE_POOL_MAX: number;
+  LOG_LEVEL: LogLevel;
+  /** Human-readable logs (development); JSON lines otherwise. Needs pino-pretty. */
+  LOG_PRETTY: boolean;
+  /** Serve OpenAPI docs at /api/docs. Off by default in production. */
+  SWAGGER_ENABLED: boolean;
+  /**
+   * Express "trust proxy" setting: which proxies may set X-Forwarded-For. The default
+   * trusts loopback and private networks (nginx in the same Docker network), so rate
+   * limiting and audit logs see the real client IP.
+   */
+  TRUST_PROXY: string;
+  /** Default rate limit: requests per window per client IP. */
+  THROTTLE_LIMIT: number;
+  THROTTLE_TTL_SECONDS: number;
 }
 
 const DEFAULT_PORT = 3001;
@@ -92,6 +109,27 @@ export function validateEnv(raw: Record<string, string | undefined>): AppEnv {
     readInt('DATABASE_POOL_MAX', raw['DATABASE_POOL_MAX'], DEFAULT_POOL_MAX, 1, 200),
   );
 
+  const logLevel = attempt(() => {
+    const raw_ = raw['LOG_LEVEL'] ?? 'info';
+    if (!LOG_LEVELS.includes(raw_ as LogLevel)) {
+      throw new Error(`LOG_LEVEL must be one of ${LOG_LEVELS.join(', ')}, got "${raw_}"`);
+    }
+    return raw_ as LogLevel;
+  });
+  const logPretty = attempt(() =>
+    readBool('LOG_PRETTY', raw['LOG_PRETTY'], nodeEnv === 'development'),
+  );
+  const swagger = attempt(() =>
+    readBool('SWAGGER_ENABLED', raw['SWAGGER_ENABLED'], nodeEnv !== 'production'),
+  );
+  const trustProxy = raw['TRUST_PROXY'] || 'loopback, uniquelocal';
+  const throttleLimit = attempt(() =>
+    readInt('THROTTLE_LIMIT', raw['THROTTLE_LIMIT'], 300, 1, 100_000),
+  );
+  const throttleTtl = attempt(() =>
+    readInt('THROTTLE_TTL_SECONDS', raw['THROTTLE_TTL_SECONDS'], 60, 1, 86_400),
+  );
+
   if (errors.length > 0) {
     throw new Error(`Invalid environment configuration:\n  - ${errors.join('\n  - ')}`);
   }
@@ -103,5 +141,11 @@ export function validateEnv(raw: Record<string, string | undefined>): AppEnv {
     MIGRATION_DATABASE_URL: migrationUrl!,
     DATABASE_SSL: ssl!,
     DATABASE_POOL_MAX: poolMax!,
+    LOG_LEVEL: logLevel!,
+    LOG_PRETTY: logPretty!,
+    SWAGGER_ENABLED: swagger!,
+    TRUST_PROXY: trustProxy,
+    THROTTLE_LIMIT: throttleLimit!,
+    THROTTLE_TTL_SECONDS: throttleTtl!,
   };
 }

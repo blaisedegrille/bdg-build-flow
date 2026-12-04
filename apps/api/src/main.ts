@@ -1,15 +1,16 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
 import { configureApp } from './app.setup.js';
-import type { AppEnv } from './config/env.js';
+import { AppConfig } from './config/app-config.js';
+import { loadEnvFile } from './config/load-env-file.js';
 
-async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
-  configureApp(app);
-  const port = app.get(ConfigService<AppEnv, true>).get('PORT', { infer: true });
-  await app.listen(port);
-}
+// Before the app is created: configuration is read when providers are instantiated.
+loadEnvFile();
 
-await bootstrap();
+const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
+app.useLogger(app.get(Logger));
+configureApp(app);
+await app.listen(app.get(AppConfig).env.PORT);

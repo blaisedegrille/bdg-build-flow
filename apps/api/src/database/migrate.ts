@@ -5,12 +5,12 @@
  * `pnpm migration:run` locally. Exits non-zero on any failure, so the API never starts
  * against a half-migrated database.
  */
-import { existsSync } from 'node:fs';
 import { DataSource } from 'typeorm';
 import { validateEnv } from '../config/env.js';
+import { loadEnvFile } from '../config/load-env-file.js';
 import { buildDataSourceOptions } from './database.options.js';
 
-if (existsSync('.env')) process.loadEnvFile('.env');
+loadEnvFile();
 
 const log = (message: string): void => {
   process.stdout.write(`[migrate] ${message}\n`);
