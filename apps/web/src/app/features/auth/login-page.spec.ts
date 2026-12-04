@@ -1,3 +1,4 @@
+import { DEFAULT_BRANDING } from '../../store/branding/branding.feature';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -13,7 +14,12 @@ describe('LoginPage', () => {
       imports: [LoginPage],
       providers: [
         provideRouter([]),
-        provideMockStore({ initialState: { auth: { ...initialAuthState, status: 'anonymous' } } }),
+        provideMockStore({
+          initialState: {
+            branding: { branding: DEFAULT_BRANDING, loaded: true },
+            auth: { ...initialAuthState, status: 'anonymous' },
+          },
+        }),
       ],
     });
     store = TestBed.inject(MockStore);
@@ -56,6 +62,7 @@ describe('LoginPage', () => {
 
   it('shows the login error as an alert', async () => {
     store.setState({
+      branding: { branding: DEFAULT_BRANDING, loaded: true },
       auth: {
         ...initialAuthState,
         status: 'anonymous',

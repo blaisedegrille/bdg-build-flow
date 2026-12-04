@@ -9,10 +9,7 @@
     i18n-aria-label
     aria-label="Főmenü"
   >
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">B</span>
-      <span class="brand-name">BuildFlow</span>
-    </div>
+    <bf-brand-mark class="brand" />
     <nav>
       @for (group of navigation(); track group.label) {
         @if (group.label) {
@@ -44,7 +41,7 @@
         <button mat-icon-button (click)="sidenav.toggle()" i18n-aria-label aria-label="Menü">
           <mat-icon svgIcon="menu" />
         </button>
-        <span class="topbar-title">BuildFlow</span>
+        <bf-brand-mark class="topbar-title" [size]="28" />
       }
       <span class="spacer"></span>
       <button

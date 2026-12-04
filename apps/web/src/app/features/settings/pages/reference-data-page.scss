@@ -1,0 +1,32 @@
+.tab-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 16px;
+  padding: 16px 0;
+
+  &:empty {
+    padding: 8px 0;
+  }
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.inactive td {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.chip.outline {
+  margin-left: 8px;
+}

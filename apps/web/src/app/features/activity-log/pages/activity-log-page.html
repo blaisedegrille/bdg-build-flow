@@ -1,0 +1,72 @@
+<bf-page-header
+  i18n-title
+  title="Eseménynapló"
+  i18n-subtitle
+  subtitle="Ki, mikor, mit módosított. A bejegyzések nem szerkeszthetők és nem törölhetők."
+/>
+
+<div class="toolbar">
+  <mat-form-field class="filter" subscriptSizing="dynamic">
+    <mat-label i18n>Terület</mat-label>
+    <mat-select
+      [value]="list.query().filters['entityType'] ?? null"
+      (valueChange)="onEntityType($event)"
+    >
+      <mat-option [value]="null" i18n>Mind</mat-option>
+      @for (type of entityTypes; track type[0]) {
+        <mat-option [value]="type[0]">{{ type[1] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<div class="table-card">
+  @if (entries.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <ol class="entries">
+    @for (entry of rows(); track entry.id) {
+      <li>
+        <time [attr.datetime]="entry.occurredAt">{{
+          entry.occurredAt | date: 'yyyy. MM. dd. HH:mm'
+        }}</time>
+        <div class="body">
+          <div>
+            <strong>{{ entry.actor?.fullName ?? systemLabel }}</strong>
+            · {{ entry.summary }}
+          </div>
+          @let changed = changes(entry);
+          @if (changed.length > 0) {
+            <dl class="changes">
+              @for (c of changed; track c.field) {
+                <div>
+                  <dt>{{ c.field }}</dt>
+                  <dd>
+                    <span class="from">{{ formatValue(c.from) }}</span>
+                    →
+                    <span class="to">{{ formatValue(c.to) }}</span>
+                  </dd>
+                </div>
+              }
+            </dl>
+          }
+        </div>
+      </li>
+    } @empty {
+      @if (!entries.isLoading()) {
+        <li class="empty" i18n>Nincs bejegyzés.</li>
+      }
+    }
+  </ol>
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="list.query().page - 1"
+    [pageSize]="list.query().pageSize"
+    [pageSizeOptions]="pageSizes"
+    (page)="onPage($event)"
+  />
+</div>

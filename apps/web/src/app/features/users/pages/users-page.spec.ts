@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import type { ListResponse, UserSummary } from '@buildflow/contracts';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideIcons } from '../../../core/ui/icons';
-import { provideMaterialIntl } from '../../../core/ui/material-intl';
+import { providePaginatorIntl } from '../../../core/ui/material-intl';
 import { UsersPage } from './users-page';
 
 const users: ListResponse<UserSummary> = {
@@ -53,7 +53,7 @@ describe('UsersPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideIcons(),
-        provideMaterialIntl(),
+        providePaginatorIntl(),
         provideMockStore({
           initialState: {
             auth: { status: 'authenticated', user: null, loginPending: false, loginError: null },

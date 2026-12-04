@@ -17,9 +17,10 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { provideSessionRestore } from './core/auth/session.initializer';
 import { provideIcons } from './core/ui/icons';
-import { provideMaterialIntl } from './core/ui/material-intl';
 import * as authEffects from './store/auth/auth.effects';
 import { authFeature } from './store/auth/auth.feature';
+import { brandingFeature } from './store/branding/branding.feature';
+import { provideBranding } from './core/theming/branding.service';
 
 registerLocaleData(localeHu);
 
@@ -35,10 +36,11 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     provideStore(),
     provideState(authFeature),
+    provideState(brandingFeature),
     provideEffects(authEffects),
     ...(isDevMode() ? [provideStoreDevtools({ maxAge: 50, connectInZone: false })] : []),
     provideIcons(),
-    provideMaterialIntl(),
+    provideBranding(),
     provideSessionRestore(),
     {
       provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,

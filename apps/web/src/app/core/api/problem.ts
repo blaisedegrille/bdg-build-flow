@@ -30,6 +30,22 @@ export function fieldErrorMessage(error: FieldError): string {
       return $localize`Ez már foglalt.`;
     case 'required':
       return $localize`Kötelező mező.`;
+    case 'lowContrast':
+      return $localize`Ezen a színen a szöveg nehezen olvasható. Válassz sötétebb vagy világosabb árnyalatot.`;
+    case 'mustBeZero':
+      return $localize`Ennél a fajtánál a mérték 0%.`;
+    case 'beforeValidFrom':
+      return $localize`A kezdő dátum utáni nap legyen.`;
+    case 'beforeHiredOn':
+      return $localize`A belépés napja utáni nap legyen.`;
+    case 'notFound':
+      return $localize`Nem található; frissítsd az oldalt.`;
+    case 'fileType':
+      return $localize`Ez a fájltípus nem tölthető fel.`;
+    case 'tooLarge':
+      return $localize`A fájl túl nagy.`;
+    case 'empty':
+      return $localize`A fájl üres.`;
     default:
       return error.message;
   }

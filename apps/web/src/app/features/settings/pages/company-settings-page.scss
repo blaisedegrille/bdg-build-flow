@@ -1,0 +1,107 @@
+:host {
+  display: block;
+  max-width: 960px;
+}
+
+.card {
+  margin-bottom: 16px;
+  padding: 20px 24px 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  background: var(--mat-sys-surface);
+
+  @media (max-width: 599.98px) {
+    padding: 16px 16px 4px;
+  }
+}
+
+h2 {
+  margin: 0 0 16px;
+  font: var(--mat-sys-title-large);
+}
+
+h3 {
+  margin: 8px 0 12px;
+  font: var(--mat-sys-title-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 4px 16px;
+  // Keep inputs their natural height when a neighbour in the row has a hint.
+  align-items: start;
+
+  .wide {
+    grid-column: span 2;
+  }
+  .full {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 599.98px) {
+    .wide {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.logo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.logo-preview {
+  display: grid;
+  place-items: center;
+  min-width: 120px;
+  min-height: 88px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container);
+}
+
+.logo-actions {
+  flex: 1 1 260px;
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.secondary {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.colors {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 0;
+  background: linear-gradient(transparent, var(--mat-sys-background) 30%);
+}

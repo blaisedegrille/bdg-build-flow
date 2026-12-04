@@ -21,22 +21,6 @@
   padding: 0 20px;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
-  font: var(--mat-sys-title-medium);
-  font-weight: 700;
-}
-
-.brand-name {
-  font: var(--mat-sys-title-large);
-}
-
 .group-label {
   margin: 16px 24px 4px;
   font: var(--mat-sys-label-medium);
@@ -55,7 +39,7 @@
 
 .topbar-title {
   margin-left: 8px;
-  font: var(--mat-sys-title-medium);
+  min-width: 0;
 }
 
 .spacer {

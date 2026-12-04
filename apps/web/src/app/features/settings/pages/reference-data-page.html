@@ -1,0 +1,197 @@
+<bf-page-header
+  i18n-title
+  title="Törzsadatok"
+  i18n-subtitle
+  subtitle="Mértékegységek, ÁFA-kulcsok és projektstátuszok. A használt tételek nem törölhetők, csak inaktiválhatók."
+/>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<mat-tab-group
+  [selectedIndex]="tabIndex()"
+  (selectedIndexChange)="onTab($event)"
+  mat-stretch-tabs="false"
+>
+  <mat-tab i18n-label label="Mértékegységek">
+    <div class="tab-toolbar">
+      @if (canManage()) {
+        <button mat-flat-button (click)="openUnit(null)">
+          <mat-icon svgIcon="add" />
+          <ng-container i18n>Új mértékegység</ng-container>
+        </button>
+      }
+    </div>
+    <div class="table-card">
+      @if (units.isLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <div class="table-scroll">
+        <table mat-table [dataSource]="units.value() ?? []">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef i18n>Megnevezés</th>
+            <td mat-cell *matCellDef="let u">
+              <strong>{{ u.name }}</strong>
+              <div class="secondary">{{ u.code }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="symbol">
+            <th mat-header-cell *matHeaderCellDef i18n>Jel</th>
+            <td mat-cell *matCellDef="let u">{{ u.symbol }}</td>
+          </ng-container>
+          <ng-container matColumnDef="dimension">
+            <th mat-header-cell *matHeaderCellDef i18n>Típus</th>
+            <td mat-cell *matCellDef="let u">{{ dimensionLabels[u.dimension] }}</td>
+          </ng-container>
+          <ng-container matColumnDef="allowsDecimal">
+            <th mat-header-cell *matHeaderCellDef i18n>Tört mennyiség</th>
+            <td mat-cell *matCellDef="let u">
+              @if (u.allowsDecimal) {
+                <ng-container i18n>igen</ng-container>
+              } @else {
+                <ng-container i18n>nem</ng-container>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef i18n>Állapot</th>
+            <td mat-cell *matCellDef="let u">
+              @if (!u.isActive) {
+                <span class="chip muted" i18n>Inaktív</span>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="unitColumns; sticky: true"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: unitColumns"
+            [class.inactive]="!row.isActive"
+            [class.clickable]="canManage()"
+            [attr.tabindex]="canManage() ? 0 : null"
+            (click)="openUnit(row)"
+            (keydown.enter)="openUnit(row)"
+          ></tr>
+        </table>
+      </div>
+    </div>
+  </mat-tab>
+
+  <mat-tab i18n-label label="ÁFA-kulcsok">
+    <div class="tab-toolbar">
+      @if (canManage()) {
+        <button mat-flat-button (click)="openVatRate(null)">
+          <mat-icon svgIcon="add" />
+          <ng-container i18n>Új ÁFA-kulcs</ng-container>
+        </button>
+      }
+    </div>
+    <div class="table-card">
+      @if (vatRates.isLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <div class="table-scroll">
+        <table mat-table [dataSource]="vatRates.value() ?? []">
+          <ng-container matColumnDef="label">
+            <th mat-header-cell *matHeaderCellDef i18n>Megnevezés</th>
+            <td mat-cell *matCellDef="let v">
+              <strong>{{ v.label }}</strong>
+              <div class="secondary">{{ v.code }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="rate">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Mérték</th>
+            <td mat-cell *matCellDef="let v" class="num">
+              {{ +v.ratePercent | number: '1.0-4' }}%
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="kind">
+            <th mat-header-cell *matHeaderCellDef i18n>Fajta</th>
+            <td mat-cell *matCellDef="let v">{{ kindLabels[v.kind] }}</td>
+          </ng-container>
+          <ng-container matColumnDef="validity">
+            <th mat-header-cell *matHeaderCellDef i18n>Érvényesség</th>
+            <td mat-cell *matCellDef="let v">
+              @if (v.validFrom || v.validTo) {
+                {{ (v.validFrom | date: 'yyyy. MM. dd.') ?? '…' }} –
+                {{ (v.validTo | date: 'yyyy. MM. dd.') ?? '…' }}
+              } @else {
+                <span class="secondary" i18n>korlátlan</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef i18n>Állapot</th>
+            <td mat-cell *matCellDef="let v">
+              @if (!v.isActive) {
+                <span class="chip muted" i18n>Inaktív</span>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="vatColumns; sticky: true"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: vatColumns"
+            [class.inactive]="!row.isActive"
+            [class.clickable]="canManage()"
+            [attr.tabindex]="canManage() ? 0 : null"
+            (click)="openVatRate(row)"
+            (keydown.enter)="openVatRate(row)"
+          ></tr>
+        </table>
+      </div>
+    </div>
+  </mat-tab>
+
+  <mat-tab i18n-label label="Projektstátuszok">
+    <div class="tab-toolbar">
+      @if (canManage()) {
+        <button mat-flat-button (click)="openStatus(null)">
+          <mat-icon svgIcon="add" />
+          <ng-container i18n>Új státusz</ng-container>
+        </button>
+      }
+    </div>
+    <div class="table-card">
+      @if (statuses.isLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <div class="table-scroll">
+        <table mat-table [dataSource]="statuses.value() ?? []">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef i18n>Megnevezés</th>
+            <td mat-cell *matCellDef="let s">
+              <span class="dot" [style.background]="s.color" aria-hidden="true"></span>
+              <strong>{{ s.name }}</strong>
+              @if (s.isSystem) {
+                <span class="chip outline" i18n>alap</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef i18n>Kategória</th>
+            <td mat-cell *matCellDef="let s">{{ categoryLabels[s.category] }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef i18n>Állapot</th>
+            <td mat-cell *matCellDef="let s">
+              @if (!s.isActive) {
+                <span class="chip muted" i18n>Inaktív</span>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="statusColumns; sticky: true"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: statusColumns"
+            [class.inactive]="!row.isActive"
+            [class.clickable]="canManage()"
+            [attr.tabindex]="canManage() ? 0 : null"
+            (click)="openStatus(row)"
+            (keydown.enter)="openStatus(row)"
+          ></tr>
+        </table>
+      </div>
+    </div>
+  </mat-tab>
+</mat-tab-group>

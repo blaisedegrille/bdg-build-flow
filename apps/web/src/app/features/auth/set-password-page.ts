@@ -8,6 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { applyFieldErrors, generalErrorMessage, problemOf } from '../../core/api/problem';
 import { AuthApi } from '../../core/auth/auth-api';
+import { BrandMark } from '../../shared/ui/brand-mark';
 import {
   PASSWORD_MIN_LENGTH,
   matchingPasswords,
@@ -18,6 +19,7 @@ import {
 @Component({
   selector: 'bf-set-password-page',
   imports: [
+    BrandMark,
     ReactiveFormsModule,
     RouterLink,
     MatFormFieldModule,
@@ -29,10 +31,7 @@ import {
   styleUrl: './auth-layout.scss',
   template: `
     <section class="card" aria-labelledby="set-password-title">
-      <div class="brand">
-        <span class="mark" aria-hidden="true">B</span>
-        <span class="name">BuildFlow</span>
-      </div>
+      <bf-brand-mark class="brand" [size]="40" />
       <h1 id="set-password-title" i18n>Jelszó beállítása</h1>
       <p class="lead" i18n>
         Legalább {{ minLength }} karakter. Egy könnyen megjegyezhető mondat is jó.

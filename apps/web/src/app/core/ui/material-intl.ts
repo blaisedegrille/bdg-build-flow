@@ -17,7 +17,11 @@ export class HungarianPaginatorIntl extends MatPaginatorIntl {
   };
 }
 
-/** Hungarian texts for Material components that have built-in labels. */
-export function provideMaterialIntl(): Provider[] {
+/**
+ * Hungarian paginator labels. Provide it on each lazy route with a paginated list, not in
+ * `app.config.ts`: imported there, it pulls the paginator with select, form field, forms and
+ * overlay (about 185 kB) into the first download.
+ */
+export function providePaginatorIntl(): Provider[] {
   return [{ provide: MatPaginatorIntl, useClass: HungarianPaginatorIntl }];
 }

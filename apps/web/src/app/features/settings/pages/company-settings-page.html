@@ -1,0 +1,206 @@
+<bf-page-header
+  i18n-title
+  title="Cégadatok"
+  i18n-subtitle
+  subtitle="A cég adatai az ajánlatokon és dokumentumokon, valamint az alkalmazás megjelenése."
+/>
+
+@if (company.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (company.error()) {
+  <p class="alert" role="alert" i18n>A cégadatok nem tölthetők be. Frissítsd az oldalt.</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <section class="card">
+    <h2 i18n>Alapadatok</h2>
+    <div class="grid">
+      <mat-form-field class="wide">
+        <mat-label i18n>Cégnév (hivatalos)</mat-label>
+        <input matInput formControlName="legalName" autocomplete="organization" />
+        @if (form.controls.legalName.hasError('required')) {
+          <mat-error i18n>Kötelező.</mat-error>
+        } @else if (form.controls.legalName.hasError('server')) {
+          <mat-error>{{ form.controls.legalName.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Rövid név</mat-label>
+        <input matInput formControlName="shortName" />
+        <mat-hint i18n>Az alkalmazás fejlécében és a belépésnél.</mat-hint>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Adószám</mat-label>
+        <input matInput formControlName="taxNumber" placeholder="12345678-1-12" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Közösségi adószám</mat-label>
+        <input matInput formControlName="euVatNumber" placeholder="HU12345678" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Cégjegyzékszám</mat-label>
+        <input matInput formControlName="registrationNumber" placeholder="01-09-123456" />
+      </mat-form-field>
+    </div>
+
+    <h3 i18n>Székhely</h3>
+    <div class="grid" formGroupName="address">
+      <mat-form-field class="narrow">
+        <mat-label i18n>Irányítószám</mat-label>
+        <input matInput formControlName="postalCode" autocomplete="postal-code" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Település</mat-label>
+        <input matInput formControlName="city" autocomplete="address-level2" />
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label i18n>Utca, házszám</mat-label>
+        <input matInput formControlName="street" autocomplete="street-address" />
+      </mat-form-field>
+      <mat-form-field class="narrow">
+        <mat-label i18n>Ország</mat-label>
+        <input matInput formControlName="country" maxlength="2" />
+        <mat-hint i18n>Kétbetűs kód, pl. HU</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <h3 i18n>Elérhetőség</h3>
+    <div class="grid">
+      <mat-form-field>
+        <mat-label i18n>Telefon</mat-label>
+        <input matInput formControlName="phone" type="tel" autocomplete="tel" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>E-mail</mat-label>
+        <input matInput formControlName="email" type="email" autocomplete="email" />
+        @if (form.controls.email.hasError('email')) {
+          <mat-error i18n>Érvénytelen e-mail-cím.</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Weboldal</mat-label>
+        <input matInput formControlName="website" type="url" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Bankszámlaszám</mat-label>
+        <input matInput formControlName="bankAccount" placeholder="12345678-12345678-12345678" />
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 i18n>Ajánlatok és számlázás</h2>
+    <div class="grid">
+      <mat-form-field class="narrow">
+        <mat-label i18n>Pénznem</mat-label>
+        <input matInput formControlName="defaultCurrency" maxlength="3" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Alapértelmezett ÁFA-kulcs</mat-label>
+        <mat-select formControlName="defaultVatRateId">
+          <mat-option [value]="null">–</mat-option>
+          @for (rate of vatRates.value() ?? []; track rate.id) {
+            <mat-option [value]="rate.id">{{ rate.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="narrow">
+        <mat-label i18n>Fizetési határidő (nap)</mat-label>
+        <input matInput formControlName="paymentDueDays" type="number" min="0" max="365" />
+      </mat-form-field>
+      <mat-form-field class="narrow">
+        <mat-label i18n>Ajánlat érvényessége (nap)</mat-label>
+        <input matInput formControlName="quotationValidityDays" type="number" min="1" max="365" />
+      </mat-form-field>
+      <mat-form-field class="full">
+        <mat-label i18n>Ajánlati feltételek</mat-label>
+        <textarea matInput formControlName="defaultQuotationTerms" rows="4"></textarea>
+        <mat-hint i18n>Minden új ajánlatba bekerül; ajánlatonként módosítható.</mat-hint>
+      </mat-form-field>
+      <mat-form-field class="full">
+        <mat-label i18n>Fizetési feltételek</mat-label>
+        <textarea matInput formControlName="defaultPaymentTerms" rows="3"></textarea>
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 i18n>Megjelenés</h2>
+    <div class="logo-row">
+      <div class="logo-preview">
+        <bf-brand-mark [size]="56" [showName]="false" />
+      </div>
+      <div class="logo-actions">
+        <p class="secondary" i18n>
+          PNG, JPEG vagy WebP, legfeljebb 2 MB. Átlátszó hátterű logó mutat a legjobban.
+        </p>
+        @if (canEdit()) {
+          <div class="buttons">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="uploading()"
+              (click)="logoInput.click()"
+            >
+              <mat-icon svgIcon="upload" />
+              @if (hasLogo()) {
+                <ng-container i18n>Logó cseréje</ng-container>
+              } @else {
+                <ng-container i18n>Logó feltöltése</ng-container>
+              }
+            </button>
+            @if (hasLogo()) {
+              <button mat-button type="button" [disabled]="uploading()" (click)="removeLogo()" i18n>
+                Eltávolítás
+              </button>
+            }
+          </div>
+          <input
+            #logoInput
+            type="file"
+            hidden
+            accept="image/png,image/jpeg,image/webp"
+            (change)="onLogoSelected($event)"
+          />
+        }
+      </div>
+    </div>
+
+    <div class="colors">
+      <bf-color-field [control]="form.controls.primaryColor" i18n-label label="Elsődleges szín" />
+      <bf-color-field [control]="form.controls.secondaryColor" i18n-label label="Másodlagos szín" />
+      <bf-color-field [control]="form.controls.accentColor" i18n-label label="Kiemelő szín" />
+    </div>
+    <div class="grid">
+      <mat-form-field>
+        <mat-label i18n>Alapértelmezett téma</mat-label>
+        <mat-select formControlName="defaultTheme">
+          <mat-option value="system" i18n>Eszköz beállítása szerint</mat-option>
+          <mat-option value="light" i18n>Világos</mat-option>
+          <mat-option value="dark" i18n>Sötét</mat-option>
+        </mat-select>
+        <mat-hint i18n>A felhasználók saját eszközükön felülírhatják.</mat-hint>
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label i18n>Szöveg a belépő oldalon</mat-label>
+        <input matInput formControlName="loginTagline" />
+      </mat-form-field>
+    </div>
+  </section>
+
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
+  @if (canEdit()) {
+    <div class="actions">
+      <button mat-flat-button type="submit" [disabled]="saving() || !company.value()">
+        @if (saving()) {
+          <ng-container i18n>Mentés…</ng-container>
+        } @else {
+          <ng-container i18n>Mentés</ng-container>
+        }
+      </button>
+    </div>
+  }
+</form>

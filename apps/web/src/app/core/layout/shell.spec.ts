@@ -1,3 +1,4 @@
+import { DEFAULT_BRANDING } from '../../store/branding/branding.feature';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { CurrentUser } from '@buildflow/contracts';
@@ -21,6 +22,7 @@ function setup(permissions: CurrentUser['permissions']) {
       provideIcons(),
       provideMockStore({
         initialState: {
+          branding: { branding: DEFAULT_BRANDING, loaded: true },
           auth: { status: 'authenticated', user, loginPending: false, loginError: null },
         },
       }),

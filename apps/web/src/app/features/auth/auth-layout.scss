@@ -23,26 +23,7 @@
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   margin-bottom: 24px;
-
-  .mark {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: var(--mat-sys-primary);
-    color: var(--mat-sys-on-primary);
-    font: var(--mat-sys-title-large);
-    font-weight: 700;
-  }
-
-  .name {
-    font: var(--mat-sys-headline-small);
-  }
 }
 
 h1 {

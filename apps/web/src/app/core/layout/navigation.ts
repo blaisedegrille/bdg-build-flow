@@ -35,6 +35,29 @@ export const NAVIGATION: NavGroup[] = [
         icon: 'manage_accounts',
         permission: 'users.read',
       },
+      {
+        path: '/admin/activity-log',
+        label: $localize`Eseménynapló`,
+        icon: 'history',
+        permission: 'activity-log.read',
+      },
+    ],
+  },
+  {
+    label: $localize`Beállítások`,
+    items: [
+      {
+        path: '/settings/company',
+        label: $localize`Cégadatok`,
+        icon: 'domain',
+        permission: 'settings.read',
+      },
+      {
+        path: '/settings/reference-data',
+        label: $localize`Törzsadatok`,
+        icon: 'tune',
+        permission: 'settings.read',
+      },
     ],
   },
 ];

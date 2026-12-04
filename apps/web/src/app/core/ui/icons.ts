@@ -26,6 +26,11 @@ import personAdd from '@material-symbols/svg-400/outlined/person_add.svg';
 import refresh from '@material-symbols/svg-400/outlined/refresh.svg';
 import search from '@material-symbols/svg-400/outlined/search.svg';
 import settings from '@material-symbols/svg-400/outlined/settings.svg';
+import domain from '@material-symbols/svg-400/outlined/domain.svg';
+import history from '@material-symbols/svg-400/outlined/history.svg';
+import tune from '@material-symbols/svg-400/outlined/tune.svg';
+import upload from '@material-symbols/svg-400/outlined/upload.svg';
+import filterList from '@material-symbols/svg-400/outlined/filter_list.svg';
 import visibility from '@material-symbols/svg-400/outlined/visibility.svg';
 import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg';
 
@@ -60,6 +65,11 @@ export const ICONS = {
   refresh,
   search,
   settings,
+  domain,
+  history,
+  tune,
+  upload,
+  filter_list: filterList,
   visibility,
   visibility_off: visibilityOff,
 } as const;

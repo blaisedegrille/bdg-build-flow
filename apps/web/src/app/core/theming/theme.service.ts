@@ -1,4 +1,4 @@
-import { DOCUMENT, Injectable, effect, inject, signal } from '@angular/core';
+import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
@@ -11,31 +11,38 @@ const STORAGE_KEY = 'bf.theme';
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
-  readonly preference = signal<ThemePreference>(this.read());
+  /** The user's own choice on this device, or null to follow the company default. */
+  private readonly own = signal<ThemePreference | null>(this.read());
+  private readonly companyDefault = signal<ThemePreference>('system');
+  readonly preference = computed(() => this.own() ?? this.companyDefault());
 
   constructor() {
     effect(() => {
       const preference = this.preference();
       const root = this.document.documentElement;
       root.style.colorScheme = preference === 'system' ? 'light dark' : preference;
-      try {
-        localStorage.setItem(STORAGE_KEY, preference);
-      } catch {
-        // Storage may be unavailable (private mode); the choice then lasts for this visit.
-      }
     });
   }
 
   set(preference: ThemePreference): void {
-    this.preference.set(preference);
+    this.own.set(preference);
+    try {
+      localStorage.setItem(STORAGE_KEY, preference);
+    } catch {
+      // Storage may be unavailable (private mode); the choice then lasts for this visit.
+    }
   }
 
-  private read(): ThemePreference {
+  setCompanyDefault(preference: ThemePreference): void {
+    this.companyDefault.set(preference);
+  }
+
+  private read(): ThemePreference | null {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      return stored === 'light' || stored === 'dark' ? stored : 'system';
+      return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : null;
     } catch {
-      return 'system';
+      return null;
     }
   }
 }

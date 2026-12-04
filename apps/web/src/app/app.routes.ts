@@ -38,6 +38,18 @@ export const routes: Routes = [
         loadChildren: () => import('./features/users/users.routes').then((m) => m.USERS_ROUTES),
       },
       {
+        path: 'settings',
+        canMatch: [permissionGuard('settings.read')],
+        loadChildren: () =>
+          import('./features/settings/settings.routes').then((m) => m.SETTINGS_ROUTES),
+      },
+      {
+        path: 'admin/activity-log',
+        canMatch: [permissionGuard('activity-log.read')],
+        loadChildren: () =>
+          import('./features/activity-log/activity-log.routes').then((m) => m.ACTIVITY_LOG_ROUTES),
+      },
+      {
         path: 'account',
         title: $localize`Fiókom · BuildFlow`,
         loadComponent: () => import('./features/account/account-page').then((m) => m.AccountPage),

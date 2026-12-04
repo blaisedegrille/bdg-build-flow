@@ -13,6 +13,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { hasPermission } from '@buildflow/contracts';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
+import { BrandMark } from '../../shared/ui/brand-mark';
 import { AuthActions } from '../../store/auth/auth.actions';
 import { selectPermissions, selectUser } from '../../store/auth/auth.feature';
 import { ThemeService, type ThemePreference } from '../theming/theme.service';
@@ -33,6 +34,7 @@ import { NAVIGATION } from './navigation';
     MatMenuModule,
     MatDividerModule,
     MatTooltipModule,
+    BrandMark,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',

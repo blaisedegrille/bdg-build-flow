@@ -6,7 +6,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Store } from '@ngrx/store';
+import { BrandMark } from '../../shared/ui/brand-mark';
 import { AuthActions } from '../../store/auth/auth.actions';
+import { selectBranding } from '../../store/branding/branding.feature';
 import { selectLoginError, selectLoginPending } from '../../store/auth/auth.feature';
 
 @Component({
@@ -18,17 +20,21 @@ import { selectLoginError, selectLoginPending } from '../../store/auth/auth.feat
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    BrandMark,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './auth-layout.scss',
   template: `
     <section class="card" aria-labelledby="login-title">
-      <div class="brand">
-        <span class="mark" aria-hidden="true">B</span>
-        <span class="name">BuildFlow</span>
-      </div>
+      <bf-brand-mark class="brand" [size]="40" />
       <h1 id="login-title" i18n>Bejelentkezés</h1>
-      <p class="lead" i18n>Jelentkezz be a céges fiókoddal.</p>
+      <p class="lead">
+        @if (branding().loginTagline; as tagline) {
+          {{ tagline }}
+        } @else {
+          <ng-container i18n>Jelentkezz be a céges fiókoddal.</ng-container>
+        }
+      </p>
 
       @if (error()) {
         <p class="alert" role="alert">{{ error() }}</p>
@@ -95,6 +101,7 @@ export class LoginPage {
 
   protected readonly pending = this.store.selectSignal(selectLoginPending);
   protected readonly error = this.store.selectSignal(selectLoginError);
+  protected readonly branding = this.store.selectSignal(selectBranding);
   protected readonly showPassword = signal(false);
   protected readonly showLabel = $localize`Jelszó megjelenítése`;
   protected readonly hideLabel = $localize`Jelszó elrejtése`;
