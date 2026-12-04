@@ -1,15 +1,21 @@
-# Local development database. Production deployment files arrive in Phase 7.
-#   pnpm db:up    start (first start runs postgres/init/*.sql)
+# Local development database only (the API and web app run on the host with hot reload).
+#   pnpm db:up    start (first start runs postgres/init/*)
 #   pnpm db:down  stop (data is kept in the named volume)
+# To run the whole system in containers instead, see deploy/README.md.
 name: buildflow-dev
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:18-alpine3.24
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
+      # Development-only passwords, matching apps/api/.env.example.
+      BUILDFLOW_OWNER_PASSWORD: buildflow_owner
+      BUILDFLOW_APP_PASSWORD: buildflow_app
+      BUILDFLOW_DB: buildflow
+      BUILDFLOW_EXTRA_DATABASES: buildflow_test
     ports:
       # 5433 on the host, so it does not clash with another local PostgreSQL on 5432.
       - '5433:5432'

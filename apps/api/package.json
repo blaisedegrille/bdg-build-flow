@@ -5,6 +5,9 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "nest build",
     "start": "nest start",
@@ -18,7 +21,7 @@
     "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "typeorm": "typeorm -d dist/database/data-source.js",
-    "migration:run": "nest build && pnpm typeorm migration:run",
+    "migration:run": "nest build && node dist/database/migrate.js",
     "migration:revert": "nest build && pnpm typeorm migration:revert",
     "migration:show": "nest build && pnpm typeorm migration:show",
     "migration:create": "node scripts/create-migration.mjs"

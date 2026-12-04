@@ -1,0 +1,100 @@
+# One complete BuildFlow installation: database, migrations, API and web server.
+#
+#   cp deploy/.env.example deploy/.env      # then set the passwords
+#   docker compose -f deploy/compose.yaml up -d --build
+#
+# Start-up order: db (healthy) → migrate (runs once, must succeed) → api (healthy) → web.
+# Only the web server publishes a port; the database and API stay on the internal network.
+name: ${COMPOSE_PROJECT_NAME:-buildflow}
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: '10m'
+      max-file: '5'
+
+services:
+  db:
+    image: postgres:18-alpine3.24
+    restart: unless-stopped
+    <<: *logging
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: postgres
+      BUILDFLOW_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in deploy/.env}
+      BUILDFLOW_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in deploy/.env}
+      BUILDFLOW_DB: buildflow
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    shm_size: 256mb
+    security_opt: ['no-new-privileges:true']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d buildflow']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  migrate:
+    image: buildflow-api:${BUILDFLOW_VERSION:-local}
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+      args:
+        BUILDFLOW_VERSION: ${BUILDFLOW_VERSION:-local}
+    command: ['node', 'dist/database/migrate.js']
+    restart: 'no'
+    <<: [*hardening, *logging]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://buildflow_owner:${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in deploy/.env}@db:5432/buildflow
+      MIGRATION_DATABASE_URL: postgres://buildflow_owner:${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in deploy/.env}@db:5432/buildflow
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: buildflow-api:${BUILDFLOW_VERSION:-local}
+    restart: unless-stopped
+    <<: [*hardening, *logging]
+    environment:
+      NODE_ENV: production
+      PORT: '3001'
+      DATABASE_URL: postgres://buildflow_app:${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in deploy/.env}@db:5432/buildflow
+      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+    volumes:
+      - storage:/app/storage
+    tmpfs:
+      - /tmp
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: buildflow-web:${BUILDFLOW_VERSION:-local}
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        BUILDFLOW_VERSION: ${BUILDFLOW_VERSION:-local}
+    restart: unless-stopped
+    <<: [*hardening, *logging]
+    ports:
+      - '${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080'
+    tmpfs:
+      - /tmp
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  storage:

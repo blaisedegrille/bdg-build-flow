@@ -37,6 +37,16 @@ pnpm dev:web                            # web app on http://localhost:4201 (prox
 
 Check it: `curl http://localhost:3001/api/v1/health`.
 
+## Running the whole system in containers
+
+```bash
+cp deploy/.env.example deploy/.env      # set the three passwords
+pnpm stack:up                           # builds images, migrates, starts db, api and web
+curl http://127.0.0.1:8080/api/v1/health
+```
+
+Installation, HTTPS, upgrades and backups: [`deploy/README.md`](deploy/README.md).
+
 ## Common commands
 
 | Command                                                                      | What it does                                         |
