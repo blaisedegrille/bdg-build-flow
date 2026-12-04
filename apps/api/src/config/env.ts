@@ -12,15 +12,19 @@ export type NodeEnv = (typeof NODE_ENVS)[number];
 export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 
-export interface AppEnv {
+/** What database tools need (migrations, CLI scripts): no app secrets. */
+export interface DatabaseEnv {
   NODE_ENV: NodeEnv;
-  PORT: number;
   /** Connection string for the application role (DML only). */
   DATABASE_URL: string;
   /** Connection string for the schema owner role, used to run migrations. */
   MIGRATION_DATABASE_URL: string;
   DATABASE_SSL: boolean;
   DATABASE_POOL_MAX: number;
+}
+
+export interface AppEnv extends DatabaseEnv {
+  PORT: number;
   LOG_LEVEL: LogLevel;
   /** Human-readable logs (development); JSON lines otherwise. Needs pino-pretty. */
   LOG_PRETTY: boolean;
@@ -89,7 +93,30 @@ function readPostgresUrl(name: string, raw: string | undefined): string {
 }
 
 /** Validates raw environment variables. Used by ConfigModule and the migration CLI. */
+/** Full validation for the API server. */
 export function validateEnv(raw: Record<string, string | undefined>): AppEnv {
+  return validate(raw, 'app') as AppEnv;
+}
+
+/**
+ * Validates only the database settings, so migrations and CLI scripts run without the
+ * API's secrets (the migrate container never receives JWT_SECRET).
+ */
+export function validateDatabaseEnv(raw: Record<string, string | undefined>): DatabaseEnv {
+  const env = validate(raw, 'database');
+  return {
+    NODE_ENV: env.NODE_ENV,
+    DATABASE_URL: env.DATABASE_URL,
+    MIGRATION_DATABASE_URL: env.MIGRATION_DATABASE_URL,
+    DATABASE_SSL: env.DATABASE_SSL,
+    DATABASE_POOL_MAX: env.DATABASE_POOL_MAX,
+  };
+}
+
+function validate(
+  raw: Record<string, string | undefined>,
+  scope: 'database' | 'app',
+): DatabaseEnv & Partial<AppEnv> {
   const errors: string[] = [];
   const attempt = <T>(fn: () => T): T | undefined => {
     try {
@@ -99,6 +126,8 @@ export function validateEnv(raw: Record<string, string | undefined>): AppEnv {
       return undefined;
     }
   };
+  /** Settings only the API server needs: skipped for database tools. */
+  const appAttempt = <T>(fn: () => T): T | undefined => (scope === 'app' ? attempt(fn) : undefined);
 
   const nodeEnvRaw = raw['NODE_ENV'] ?? 'development';
   const nodeEnv = attempt(() => {
@@ -107,7 +136,7 @@ export function validateEnv(raw: Record<string, string | undefined>): AppEnv {
     }
     return nodeEnvRaw as NodeEnv;
   });
-  const port = attempt(() => readInt('PORT', raw['PORT'], DEFAULT_PORT, 1, 65535));
+  const port = appAttempt(() => readInt('PORT', raw['PORT'], DEFAULT_PORT, 1, 65535));
   const databaseUrl = attempt(() => readPostgresUrl('DATABASE_URL', raw['DATABASE_URL']));
   const migrationUrl = attempt(() =>
     raw['MIGRATION_DATABASE_URL'] === undefined || raw['MIGRATION_DATABASE_URL'] === ''
@@ -119,44 +148,46 @@ export function validateEnv(raw: Record<string, string | undefined>): AppEnv {
     readInt('DATABASE_POOL_MAX', raw['DATABASE_POOL_MAX'], DEFAULT_POOL_MAX, 1, 200),
   );
 
-  const logLevel = attempt(() => {
+  const logLevel = appAttempt(() => {
     const raw_ = raw['LOG_LEVEL'] ?? 'info';
     if (!LOG_LEVELS.includes(raw_ as LogLevel)) {
       throw new Error(`LOG_LEVEL must be one of ${LOG_LEVELS.join(', ')}, got "${raw_}"`);
     }
     return raw_ as LogLevel;
   });
-  const logPretty = attempt(() =>
+  const logPretty = appAttempt(() =>
     readBool('LOG_PRETTY', raw['LOG_PRETTY'], nodeEnv === 'development'),
   );
-  const swagger = attempt(() =>
+  const swagger = appAttempt(() =>
     readBool('SWAGGER_ENABLED', raw['SWAGGER_ENABLED'], nodeEnv !== 'production'),
   );
   const trustProxy = raw['TRUST_PROXY'] || 'loopback, uniquelocal';
-  const throttleLimit = attempt(() =>
+  const throttleLimit = appAttempt(() =>
     readInt('THROTTLE_LIMIT', raw['THROTTLE_LIMIT'], 300, 1, 100_000),
   );
-  const throttleTtl = attempt(() =>
+  const throttleTtl = appAttempt(() =>
     readInt('THROTTLE_TTL_SECONDS', raw['THROTTLE_TTL_SECONDS'], 60, 1, 86_400),
   );
 
-  const jwtSecret = attempt(() => {
+  const jwtSecret = appAttempt(() => {
     const value = raw['JWT_SECRET'];
     if (value === undefined || value === '') throw new Error('JWT_SECRET is required');
     if (value.length < 32) throw new Error('JWT_SECRET must be at least 32 characters');
     return value;
   });
-  const accessTtl = attempt(() =>
+  const accessTtl = appAttempt(() =>
     readInt('ACCESS_TOKEN_TTL_SECONDS', raw['ACCESS_TOKEN_TTL_SECONDS'], 900, 60, 3600),
   );
-  const idleDays = attempt(() =>
+  const idleDays = appAttempt(() =>
     readInt('SESSION_IDLE_DAYS', raw['SESSION_IDLE_DAYS'], 14, 1, 365),
   );
-  const maxDays = attempt(() => readInt('SESSION_MAX_DAYS', raw['SESSION_MAX_DAYS'], 90, 1, 365));
+  const maxDays = appAttempt(() =>
+    readInt('SESSION_MAX_DAYS', raw['SESSION_MAX_DAYS'], 90, 1, 365),
+  );
   if (idleDays !== undefined && maxDays !== undefined && idleDays > maxDays) {
     errors.push('SESSION_IDLE_DAYS must not exceed SESSION_MAX_DAYS');
   }
-  const cookieSecure = attempt(() => readBool('COOKIE_SECURE', raw['COOKIE_SECURE'], true));
+  const cookieSecure = appAttempt(() => readBool('COOKIE_SECURE', raw['COOKIE_SECURE'], true));
 
   if (errors.length > 0) {
     throw new Error(`Invalid environment configuration:\n  - ${errors.join('\n  - ')}`);

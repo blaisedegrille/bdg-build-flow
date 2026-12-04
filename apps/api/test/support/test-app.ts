@@ -11,7 +11,7 @@ import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/app.setup.js';
-import { validateEnv } from '../../src/config/env.js';
+import { validateDatabaseEnv } from '../../src/config/env.js';
 import { buildDataSourceOptions } from '../../src/database/database.options.js';
 
 export interface TestApp {
@@ -45,7 +45,7 @@ export async function createTestApp(env: Record<string, string> = {}): Promise<T
     ...env,
   });
 
-  const db = new DataSource(buildDataSourceOptions(validateEnv(process.env), 'migration'));
+  const db = new DataSource(buildDataSourceOptions(validateDatabaseEnv(process.env), 'migration'));
   await db.initialize();
   await db.runMigrations({ transaction: 'each' });
 

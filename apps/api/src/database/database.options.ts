@@ -1,5 +1,5 @@
 import type { DataSourceOptions } from 'typeorm';
-import type { AppEnv } from '../config/env.js';
+import type { DatabaseEnv } from '../config/env.js';
 import { MIGRATIONS } from './migrations/index.js';
 import { SnakeNamingStrategy } from './snake-naming.strategy.js';
 
@@ -13,7 +13,7 @@ export type ConnectionRole = 'app' | 'migration';
  * - Migrations are listed explicitly (not globbed) so they load the same way
  *   from compiled output, from tests and from the CLI.
  */
-export function buildDataSourceOptions(env: AppEnv, role: ConnectionRole): DataSourceOptions {
+export function buildDataSourceOptions(env: DatabaseEnv, role: ConnectionRole): DataSourceOptions {
   return {
     type: 'postgres',
     url: role === 'migration' ? env.MIGRATION_DATABASE_URL : env.DATABASE_URL,

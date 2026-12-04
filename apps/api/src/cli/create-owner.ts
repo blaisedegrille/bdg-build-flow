@@ -9,7 +9,7 @@ import 'reflect-metadata';
 import { parseArgs } from 'node:util';
 import { DataSource } from 'typeorm';
 import { loadEnvFile } from '../config/load-env-file.js';
-import { validateEnv } from '../config/env.js';
+import { validateDatabaseEnv } from '../config/env.js';
 import { buildDataSourceOptions } from '../database/database.options.js';
 import { createOpaqueToken } from '../common/security/opaque-token.js';
 import {
@@ -28,7 +28,7 @@ if (!email || !/^[^@\s]+@[^@\s]+$/.test(email) || !name) {
 }
 
 loadEnvFile();
-const db = new DataSource(buildDataSourceOptions(validateEnv(process.env), 'app'));
+const db = new DataSource(buildDataSourceOptions(validateDatabaseEnv(process.env), 'app'));
 await db.initialize();
 try {
   const link = await db.transaction(async (tx) => {

@@ -6,7 +6,7 @@
  * against a half-migrated database.
  */
 import { DataSource } from 'typeorm';
-import { validateEnv } from '../config/env.js';
+import { validateDatabaseEnv } from '../config/env.js';
 import { loadEnvFile } from '../config/load-env-file.js';
 import { buildDataSourceOptions } from './database.options.js';
 
@@ -16,7 +16,9 @@ const log = (message: string): void => {
   process.stdout.write(`[migrate] ${message}\n`);
 };
 
-const dataSource = new DataSource(buildDataSourceOptions(validateEnv(process.env), 'migration'));
+const dataSource = new DataSource(
+  buildDataSourceOptions(validateDatabaseEnv(process.env), 'migration'),
+);
 
 await dataSource.initialize();
 try {

@@ -1,4 +1,4 @@
-import { validateEnv } from './env.js';
+import { validateDatabaseEnv, validateEnv } from './env.js';
 
 const base = {
   DATABASE_URL: 'postgres://app:secret@localhost:5433/buildflow',
@@ -86,5 +86,17 @@ describe('validateEnv', () => {
 
   it('rejects non-integer ports', () => {
     expect(() => validateEnv({ ...base, PORT: '30.5' })).toThrowError(/PORT must be an integer/);
+  });
+
+  it('validates only database settings for migrations and CLI tools', () => {
+    const env = validateDatabaseEnv({ DATABASE_URL: base.DATABASE_URL, JWT_SECRET: undefined });
+    expect(env).toEqual({
+      NODE_ENV: 'development',
+      DATABASE_URL: base.DATABASE_URL,
+      MIGRATION_DATABASE_URL: base.DATABASE_URL,
+      DATABASE_SSL: false,
+      DATABASE_POOL_MAX: 10,
+    });
+    expect(() => validateDatabaseEnv({ DATABASE_URL: 'mysql://x/y' })).toThrowError(/DATABASE_URL/);
   });
 });
