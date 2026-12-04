@@ -1,0 +1,27 @@
+# Local development database. Production deployment files arrive in Phase 7.
+#   pnpm db:up    start (first start runs postgres/init/*.sql)
+#   pnpm db:down  stop (data is kept in the named volume)
+name: buildflow-dev
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      # 5433 on the host, so it does not clash with another local PostgreSQL on 5432.
+      - '5433:5432'
+    volumes:
+      # PostgreSQL 18 images keep data under /var/lib/postgresql/<major>/docker.
+      - db-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:

@@ -1,0 +1,30 @@
+{
+  "name": "buildflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BuildFlow: construction business management system",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @buildflow/api test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm build && pnpm lint && pnpm typecheck && pnpm test",
+    "dev:api": "pnpm --filter @buildflow/api start:dev",
+    "dev:web": "pnpm --filter @buildflow/web start",
+    "db:up": "docker compose -f deploy/compose.dev.yaml up -d",
+    "db:down": "docker compose -f deploy/compose.dev.yaml down",
+    "db:migrate": "pnpm --filter @buildflow/api migration:run",
+    "db:revert": "pnpm --filter @buildflow/api migration:revert"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}

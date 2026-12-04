@@ -1,0 +1,24 @@
+# Architecture decision records
+
+Short records of decisions that shape the codebase. Add a new numbered file for each
+significant decision; never rewrite an accepted record. To change course, add a new
+record that supersedes the old one and update the old record's status line.
+
+| ADR                                             | Title                               | Status   |
+| ----------------------------------------------- | ----------------------------------- | -------- |
+| [0001](0001-foundational-decisions.md)          | Foundational architecture decisions | Accepted |
+| [0002](0002-toolchain-and-local-environment.md) | Toolchain and local environment     | Accepted |
+
+Template:
+
+```markdown
+# NNNN. Title
+
+**Status:** Proposed | Accepted | Superseded by NNNN · **Date:** YYYY-MM-DD
+
+## Context
+
+## Decision
+
+## Consequences
+```
