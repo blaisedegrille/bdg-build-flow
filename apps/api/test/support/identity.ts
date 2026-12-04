@@ -1,0 +1,72 @@
+import {
+  CSRF_HEADER,
+  CSRF_HEADER_VALUE,
+  type AuthSession,
+  type SystemRoleKey,
+} from '@buildflow/contracts';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import request from 'supertest';
+import type { DataSource } from 'typeorm';
+import { PasswordHasher } from '../../src/common/security/password-hasher.js';
+import { first } from './test-app.js';
+
+export const TEST_PASSWORD = 'egy hosszú tesztjelszó';
+const hasher = new PasswordHasher();
+
+/** Removes every user and session (roles and permissions stay). */
+export async function resetIdentity(db: DataSource): Promise<void> {
+  await db.query(
+    'TRUNCATE users, employees, employee_cost_rates, user_sessions, password_tokens, user_roles, user_preferences CASCADE',
+  );
+}
+
+export async function createUser(
+  db: DataSource,
+  options: { email: string; roles: SystemRoleKey[]; password?: string | null; fullName?: string },
+): Promise<string> {
+  const password = options.password === undefined ? TEST_PASSWORD : options.password;
+  const { id } = first(
+    await db.query<{ id: string }[]>(
+      'INSERT INTO users (email, full_name, password_hash) VALUES ($1, $2, $3) RETURNING id',
+      [
+        options.email,
+        options.fullName ?? 'Teszt Felhasználó',
+        password ? await hasher.hash(password) : null,
+      ],
+    ),
+  );
+  await db.query(
+    'INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE key = ANY($2::text[])',
+    [id, options.roles],
+  );
+  return id;
+}
+
+export interface SignedIn {
+  session: AuthSession;
+  token: string;
+  /** Raw `bf_refresh=…` cookie pair. */
+  cookie: string;
+}
+
+export function refreshCookieOf(res: request.Response): string {
+  const setCookie = ([] as string[]).concat(res.headers['set-cookie'] ?? []);
+  const cookie = setCookie.find((c) => c.startsWith('bf_refresh='));
+  if (!cookie) throw new Error('No refresh cookie set');
+  return cookie.split(';')[0]!;
+}
+
+export async function signIn(
+  app: NestExpressApplication,
+  email: string,
+  password = TEST_PASSWORD,
+): Promise<SignedIn> {
+  const res = await request(app.getHttpServer())
+    .post('/api/v1/auth/login')
+    .send({ email, password })
+    .expect(200);
+  const session = res.body.data as AuthSession;
+  return { session, token: session.accessToken, cookie: refreshCookieOf(res) };
+}
+
+export const csrf = { [CSRF_HEADER]: CSRF_HEADER_VALUE };

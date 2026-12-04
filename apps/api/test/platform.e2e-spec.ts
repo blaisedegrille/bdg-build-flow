@@ -59,9 +59,10 @@ describe('Platform behaviour (e2e)', () => {
     const limited = await createTestApp({ THROTTLE_LIMIT: '2' });
     try {
       const server = limited.app.getHttpServer();
-      await request(server).get('/api/v1/does-not-exist').expect(404);
-      await request(server).get('/api/v1/does-not-exist').expect(404);
-      const res = await request(server).get('/api/v1/does-not-exist').expect(429);
+      // Guards (and so rate limiting) run only for matched routes: use a real public one.
+      await request(server).post('/api/v1/auth/logout').expect(403);
+      await request(server).post('/api/v1/auth/logout').expect(403);
+      const res = await request(server).post('/api/v1/auth/logout').expect(429);
       expect(res.body.type).toBe(PROBLEM_TYPES.rateLimited);
     } finally {
       await limited.close();

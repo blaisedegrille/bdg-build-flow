@@ -35,7 +35,9 @@ pnpm dev:api                            # API on http://localhost:3001/api/v1
 pnpm dev:web                            # web app on http://localhost:4201 (proxies /api)
 ```
 
-Check it: `curl http://localhost:3001/api/v1/health`.
+Check it: `curl http://localhost:3001/api/v1/health`. Create the first account with
+`pnpm --filter @buildflow/api cli:create-owner --email you@example.com --name "Your Name"`
+and open the printed link on the web app to set its password.
 
 ## Running the whole system in containers
 

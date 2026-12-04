@@ -8,6 +8,8 @@ record that supersedes the old one and update the old record's status line.
 | ----------------------------------------------- | ----------------------------------- | -------- |
 | [0001](0001-foundational-decisions.md)          | Foundational architecture decisions | Accepted |
 | [0002](0002-toolchain-and-local-environment.md) | Toolchain and local environment     | Accepted |
+| [0003](0003-containerized-deployment.md)        | Containerized deployment            | Accepted |
+| [0004](0004-authentication-implementation.md)   | Authentication implementation       | Accepted |
 
 Template:
 

@@ -33,10 +33,19 @@ Prerequisites: Docker Engine with the Compose plugin.
 ```bash
 cp deploy/.env.example deploy/.env
 # Edit deploy/.env: set POSTGRES_PASSWORD, DB_OWNER_PASSWORD, DB_APP_PASSWORD
-#   (letters and digits only, e.g. `openssl rand -hex 24`), and COMPOSE_PROJECT_NAME.
+#   (letters and digits only, e.g. `openssl rand -hex 24`), JWT_SECRET
+#   (`openssl rand -hex 32`) and COMPOSE_PROJECT_NAME.
 docker compose -f deploy/compose.yaml up -d --build      # or: pnpm stack:up
 docker compose -f deploy/compose.yaml ps                 # all services healthy, migrate exited 0
 curl http://127.0.0.1:8180/api/v1/health
+```
+
+Create the first owner account. It prints a one-time link (valid 72 hours) for setting
+the password; the owner then creates every other user in the app:
+
+```bash
+docker compose -f deploy/compose.yaml run --rm api \
+  node dist/cli/create-owner.js --email owner@example.com --name "Kovács Anna"
 ```
 
 The passwords are applied when the database volume is first created. Changing them in

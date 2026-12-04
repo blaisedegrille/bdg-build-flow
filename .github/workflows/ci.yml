@@ -75,6 +75,7 @@ jobs:
           sed -i "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" deploy/.env
           sed -i "s/^DB_OWNER_PASSWORD=$/DB_OWNER_PASSWORD=$(openssl rand -hex 16)/" deploy/.env
           sed -i "s/^DB_APP_PASSWORD=$/DB_APP_PASSWORD=$(openssl rand -hex 16)/" deploy/.env
+          sed -i "s/^JWT_SECRET=$/JWT_SECRET=$(openssl rand -hex 32)/" deploy/.env
 
       - name: Build images and start the stack
         run: docker compose -f deploy/compose.yaml up -d --build

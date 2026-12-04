@@ -1,0 +1,59 @@
+import { Controller, Get, Post } from '@nestjs/common';
+import { DiscoveryModule, DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
+import { Test } from '@nestjs/testing';
+import { HealthController } from '../../health/health.controller.js';
+import { AuthController } from '../auth/auth.controller.js';
+import { EmployeesController } from '../employees/employees.controller.js';
+import { UsersController } from '../users/users.controller.js';
+import { Public, RequirePermissions } from './access.decorators.js';
+import { findUnprotectedRoutes } from './route-access-audit.js';
+
+@Controller('demo')
+class DemoController {
+  @Get('open')
+  @Public()
+  open(): void {}
+
+  @Post('forgotten')
+  forgotten(): void {}
+
+  @Get('guarded')
+  @RequirePermissions('projects.read')
+  guarded(): void {}
+
+  helper(): void {}
+}
+
+@Controller('all')
+@Public()
+class ClassLevelController {
+  @Get()
+  list(): void {}
+}
+
+async function unprotected(
+  ...controllers: (new (...args: never[]) => unknown)[]
+): Promise<string[]> {
+  const moduleRef = await Test.createTestingModule({ imports: [DiscoveryModule], controllers })
+    .useMocker(() => ({}))
+    .compile();
+  return findUnprotectedRoutes(
+    moduleRef.get(DiscoveryService),
+    new MetadataScanner(),
+    new Reflector(),
+  );
+}
+
+describe('findUnprotectedRoutes', () => {
+  it('reports route handlers without a rule, honouring class-level rules', async () => {
+    await expect(unprotected(DemoController, ClassLevelController)).resolves.toEqual([
+      'DemoController.forgotten',
+    ]);
+  });
+
+  it('finds no unprotected route in the application controllers', async () => {
+    await expect(
+      unprotected(HealthController, AuthController, UsersController, EmployeesController),
+    ).resolves.toEqual([]);
+  });
+});

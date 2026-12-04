@@ -35,6 +35,16 @@ export interface AppEnv {
   /** Default rate limit: requests per window per client IP. */
   THROTTLE_LIMIT: number;
   THROTTLE_TTL_SECONDS: number;
+  /** Secret for signing access tokens (HS256). At least 32 characters; keep it private. */
+  JWT_SECRET: string;
+  /** Access token lifetime. Short: the refresh cookie renews it. */
+  ACCESS_TOKEN_TTL_SECONDS: number;
+  /** A session ends after this many days without use. */
+  SESSION_IDLE_DAYS: number;
+  /** A session ends this many days after login, however active. */
+  SESSION_MAX_DAYS: number;
+  /** Mark the refresh cookie Secure (HTTPS only). Browsers also accept it on http://localhost. */
+  COOKIE_SECURE: boolean;
 }
 
 const DEFAULT_PORT = 3001;
@@ -130,6 +140,24 @@ export function validateEnv(raw: Record<string, string | undefined>): AppEnv {
     readInt('THROTTLE_TTL_SECONDS', raw['THROTTLE_TTL_SECONDS'], 60, 1, 86_400),
   );
 
+  const jwtSecret = attempt(() => {
+    const value = raw['JWT_SECRET'];
+    if (value === undefined || value === '') throw new Error('JWT_SECRET is required');
+    if (value.length < 32) throw new Error('JWT_SECRET must be at least 32 characters');
+    return value;
+  });
+  const accessTtl = attempt(() =>
+    readInt('ACCESS_TOKEN_TTL_SECONDS', raw['ACCESS_TOKEN_TTL_SECONDS'], 900, 60, 3600),
+  );
+  const idleDays = attempt(() =>
+    readInt('SESSION_IDLE_DAYS', raw['SESSION_IDLE_DAYS'], 14, 1, 365),
+  );
+  const maxDays = attempt(() => readInt('SESSION_MAX_DAYS', raw['SESSION_MAX_DAYS'], 90, 1, 365));
+  if (idleDays !== undefined && maxDays !== undefined && idleDays > maxDays) {
+    errors.push('SESSION_IDLE_DAYS must not exceed SESSION_MAX_DAYS');
+  }
+  const cookieSecure = attempt(() => readBool('COOKIE_SECURE', raw['COOKIE_SECURE'], true));
+
   if (errors.length > 0) {
     throw new Error(`Invalid environment configuration:\n  - ${errors.join('\n  - ')}`);
   }
@@ -147,5 +175,10 @@ export function validateEnv(raw: Record<string, string | undefined>): AppEnv {
     TRUST_PROXY: trustProxy,
     THROTTLE_LIMIT: throttleLimit!,
     THROTTLE_TTL_SECONDS: throttleTtl!,
+    JWT_SECRET: jwtSecret!,
+    ACCESS_TOKEN_TTL_SECONDS: accessTtl!,
+    SESSION_IDLE_DAYS: idleDays!,
+    SESSION_MAX_DAYS: maxDays!,
+    COOKIE_SECURE: cookieSecure!,
   };
 }

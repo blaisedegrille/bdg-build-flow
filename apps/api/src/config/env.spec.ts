@@ -1,6 +1,9 @@
 import { validateEnv } from './env.js';
 
-const base = { DATABASE_URL: 'postgres://app:secret@localhost:5433/buildflow' };
+const base = {
+  DATABASE_URL: 'postgres://app:secret@localhost:5433/buildflow',
+  JWT_SECRET: 'x'.repeat(32),
+};
 
 describe('validateEnv', () => {
   it('applies defaults when optional values are missing', () => {
@@ -17,7 +20,25 @@ describe('validateEnv', () => {
       TRUST_PROXY: 'loopback, uniquelocal',
       THROTTLE_LIMIT: 300,
       THROTTLE_TTL_SECONDS: 60,
+      JWT_SECRET: base.JWT_SECRET,
+      ACCESS_TOKEN_TTL_SECONDS: 900,
+      SESSION_IDLE_DAYS: 14,
+      SESSION_MAX_DAYS: 90,
+      COOKIE_SECURE: true,
     });
+  });
+
+  it('requires a long JWT secret', () => {
+    expect(() => validateEnv({ ...base, JWT_SECRET: undefined })).toThrowError(
+      /JWT_SECRET is required/,
+    );
+    expect(() => validateEnv({ ...base, JWT_SECRET: 'short' })).toThrowError(/at least 32/);
+  });
+
+  it('rejects an idle timeout longer than the maximum session age', () => {
+    expect(() =>
+      validateEnv({ ...base, SESSION_IDLE_DAYS: '30', SESSION_MAX_DAYS: '7' }),
+    ).toThrowError(/SESSION_IDLE_DAYS must not exceed/);
   });
 
   it('turns off pretty logs and API docs in production by default', () => {
@@ -48,12 +69,17 @@ describe('validateEnv', () => {
 
   it('reports every problem at once', () => {
     expect(() =>
-      validateEnv({ NODE_ENV: 'staging', PORT: '70000', DATABASE_SSL: 'yes' }),
+      validateEnv({
+        NODE_ENV: 'staging',
+        PORT: '70000',
+        DATABASE_SSL: 'yes',
+        JWT_SECRET: 'x'.repeat(32),
+      }),
     ).toThrowError(/NODE_ENV[\s\S]*PORT[\s\S]*DATABASE_URL is required[\s\S]*DATABASE_SSL/);
   });
 
   it('rejects non-postgres connection strings', () => {
-    expect(() => validateEnv({ DATABASE_URL: 'mysql://localhost/db' })).toThrowError(
+    expect(() => validateEnv({ ...base, DATABASE_URL: 'mysql://localhost/db' })).toThrowError(
       /postgres:\/\/ scheme/,
     );
   });

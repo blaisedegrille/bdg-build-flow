@@ -70,6 +70,8 @@ services:
       PORT: '3001'
       DATABASE_URL: postgres://buildflow_app:${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in deploy/.env}@db:5432/buildflow
       DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deploy/.env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
     volumes:
       - storage:/app/storage
     tmpfs:

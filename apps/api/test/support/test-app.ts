@@ -40,6 +40,8 @@ export async function createTestApp(env: Record<string, string> = {}): Promise<T
     MIGRATION_DATABASE_URL: url,
     LOG_LEVEL: 'silent',
     LOG_PRETTY: 'false',
+    JWT_SECRET: 'test-secret-that-is-at-least-32-characters',
+    COOKIE_SECURE: 'false',
     ...env,
   });
 

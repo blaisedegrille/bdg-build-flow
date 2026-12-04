@@ -6,6 +6,7 @@ import type { HealthStatus } from '@buildflow/contracts';
 import type { Response } from 'express';
 import { DataSource } from 'typeorm';
 import { APP_VERSION } from '../app-version.js';
+import { Public } from '../modules/access-control/access.decorators.js';
 
 /**
  * Liveness and readiness check for nginx, Docker and monitoring.
@@ -14,6 +15,7 @@ import { APP_VERSION } from '../app-version.js';
  */
 @ApiTags('health')
 @SkipThrottle()
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
