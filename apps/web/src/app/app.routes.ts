@@ -1,5 +1,5 @@
 import type { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/guards';
+import { authGuard, guestGuard, permissionGuard } from './core/auth/guards';
 
 export const routes: Routes = [
   {
@@ -25,6 +25,17 @@ export const routes: Routes = [
         title: $localize`Irányítópult · BuildFlow`,
         loadComponent: () =>
           import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
+      },
+      {
+        path: 'employees',
+        canMatch: [permissionGuard('employees.read')],
+        loadChildren: () =>
+          import('./features/employees/employees.routes').then((m) => m.EMPLOYEES_ROUTES),
+      },
+      {
+        path: 'admin/users',
+        canMatch: [permissionGuard('users.read')],
+        loadChildren: () => import('./features/users/users.routes').then((m) => m.USERS_ROUTES),
       },
       {
         path: 'account',
