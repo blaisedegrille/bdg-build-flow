@@ -5,6 +5,7 @@ import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adap
 import { StaleVersionProblem, ValidationProblem } from '../../common/errors/problem.exception.js';
 import { pageOffset, parseSort, toListResponse } from '../../common/pagination/pagination.js';
 import type { AuthUser } from '../access-control/auth-user.js';
+import { ActivityLogService, diffChanges } from '../activity-log/activity-log.service.js';
 import { EmployeeEntity } from '../identity/entities/index.js';
 import type { CreateEmployeeDto, EmployeeQueryDto, UpdateEmployeeDto } from './employees.dto.js';
 
@@ -37,7 +38,10 @@ const blankToNull = (v: string | null | undefined): string | null | undefined =>
 
 @Injectable()
 export class EmployeesService {
-  constructor(private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>) {}
+  constructor(
+    private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,
+    private readonly activity: ActivityLogService,
+  ) {}
 
   private get repo() {
     return this.txHost.tx.getRepository(EmployeeEntity);
@@ -98,7 +102,14 @@ export class EmployeesService {
       createdBy: actor.id,
       updatedBy: actor.id,
     });
-    return this.get((result.identifiers[0] as { id: string }).id);
+    const employee = await this.get((result.identifiers[0] as { id: string }).id);
+    await this.activity.record({
+      action: 'employee.created',
+      entityType: 'employee',
+      entityId: employee.id,
+      summary: `Új munkatárs: ${employee.fullName}`,
+    });
+    return employee;
   }
 
   @Transactional()
@@ -124,6 +135,22 @@ export class EmployeesService {
     };
     this.checkDates(next.hiredOn, next.leftOn);
     await this.repo.update({ id }, { ...next, updatedBy: actor.id, version: current.version + 1 });
+    const {
+      createdAt: _c,
+      updatedAt: _u,
+      createdBy: _cb,
+      updatedBy: _ub,
+      version: _v,
+      id: _id,
+      ...before
+    } = current;
+    await this.activity.record({
+      action: 'employee.updated',
+      entityType: 'employee',
+      entityId: id,
+      summary: `Munkatárs módosítva: ${next.fullName}`,
+      changes: diffChanges(before, next),
+    });
     return this.get(id);
   }
 

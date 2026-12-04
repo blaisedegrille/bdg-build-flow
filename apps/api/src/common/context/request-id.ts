@@ -21,3 +21,6 @@ export function resolveRequestId(req: IncomingMessage): string {
   request.id = id;
   return id;
 }
+
+/** Key of the client IP in the request context (nestjs-cls). */
+export const CLS_CLIENT_IP = 'client.ip';

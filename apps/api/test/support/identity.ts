@@ -13,11 +13,23 @@ import { first } from './test-app.js';
 export const TEST_PASSWORD = 'egy hosszú tesztjelszó';
 const hasher = new PasswordHasher();
 
-/** Removes every user and session (roles and permissions stay). */
+/**
+ * Removes users, employees, sessions, files and log entries, keeping reference data
+ * (roles, units, VAT rates, statuses, company profile). Not TRUNCATE … CASCADE: that would
+ * also empty every table that references users.
+ */
 export async function resetIdentity(db: DataSource): Promise<void> {
+  await db.query('UPDATE company_profile SET updated_by = NULL, logo_file_id = NULL');
+  for (const table of ['units', 'vat_rates', 'project_statuses', 'roles', 'employees']) {
+    await db.query(`UPDATE ${table} SET created_by = NULL, updated_by = NULL`);
+  }
+  await db.query('UPDATE app_settings SET updated_by = NULL');
   await db.query(
-    'TRUNCATE users, employees, employee_cost_rates, user_sessions, password_tokens, user_roles, user_preferences CASCADE',
+    'TRUNCATE activity_logs, number_sequences, user_sessions, password_tokens, user_roles, user_preferences, employee_cost_rates',
   );
+  await db.query('DELETE FROM file_objects');
+  await db.query('DELETE FROM users');
+  await db.query('DELETE FROM employees');
 }
 
 export async function createUser(

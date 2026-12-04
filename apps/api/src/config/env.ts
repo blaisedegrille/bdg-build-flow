@@ -49,6 +49,8 @@ export interface AppEnv extends DatabaseEnv {
   SESSION_MAX_DAYS: number;
   /** Mark the refresh cookie Secure (HTTPS only). Browsers also accept it on http://localhost. */
   COOKIE_SECURE: boolean;
+  /** Directory for uploaded files (logo, documents). A Docker volume in production. */
+  STORAGE_DIR: string;
 }
 
 const DEFAULT_PORT = 3001;
@@ -188,6 +190,7 @@ function validate(
     errors.push('SESSION_IDLE_DAYS must not exceed SESSION_MAX_DAYS');
   }
   const cookieSecure = appAttempt(() => readBool('COOKIE_SECURE', raw['COOKIE_SECURE'], true));
+  const storageDir = scope === 'app' ? raw['STORAGE_DIR'] || './storage' : undefined;
 
   if (errors.length > 0) {
     throw new Error(`Invalid environment configuration:\n  - ${errors.join('\n  - ')}`);
@@ -211,5 +214,6 @@ function validate(
     SESSION_IDLE_DAYS: idleDays!,
     SESSION_MAX_DAYS: maxDays!,
     COOKIE_SECURE: cookieSecure!,
+    STORAGE_DIR: storageDir!,
   };
 }

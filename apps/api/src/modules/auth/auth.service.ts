@@ -6,6 +6,7 @@ import { ValidationProblem } from '../../common/errors/problem.exception.js';
 import { PasswordHasher } from '../../common/security/password-hasher.js';
 import { checkPasswordPolicy } from '../../common/security/password-policy.js';
 import { type AuthUser, toCurrentUser } from '../access-control/auth-user.js';
+import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import { PrincipalLoader } from '../access-control/principal-loader.js';
 import { TokenService } from '../access-control/token.service.js';
 import { UserEntity } from '../identity/entities/index.js';
@@ -37,6 +38,7 @@ export class AuthService {
     private readonly links: PasswordLinkService,
     private readonly tokens: TokenService,
     private readonly principals: PrincipalLoader,
+    private readonly activity: ActivityLogService,
   ) {}
 
   private get users() {
@@ -74,6 +76,14 @@ export class AuthService {
           ? { failedLoginCount: 0, lockedUntil: new Date(now.getTime() + LOCKOUT_MS) }
           : { failedLoginCount: failed },
       );
+      if (failed >= MAX_FAILED_LOGINS) {
+        await this.activity.record({
+          action: 'auth.locked',
+          entityType: 'user',
+          entityId: user.id,
+          summary: `Fiók zárolva ${MAX_FAILED_LOGINS} sikertelen belépés után: ${user.fullName}`,
+        });
+      }
       throw new UnauthorizedException(INVALID_CREDENTIALS);
     }
 
@@ -89,6 +99,12 @@ export class AuthService {
       },
     );
     const issued = await this.sessions.start(user.id, client, now);
+    await this.activity.record({
+      action: 'auth.login',
+      entityType: 'user',
+      entityId: user.id,
+      summary: `Bejelentkezés: ${user.fullName}`,
+    });
     return this.result(user.id, issued.familyId, issued.refreshToken, issued.expiresAt);
   }
 
@@ -131,6 +147,12 @@ export class AuthService {
     }
     await this.setPassword(row, newPassword);
     await this.sessions.revokeAllForUser(user.id, 'password_changed', user.sessionFamilyId);
+    await this.activity.record({
+      action: 'auth.password-changed',
+      entityType: 'user',
+      entityId: user.id,
+      summary: 'Jelszó módosítva',
+    });
   }
 
   /** Sets a password from an invite or reset link and ends all sessions of the user. */
@@ -145,6 +167,15 @@ export class AuthService {
     if (!row?.isActive) throw invalid;
     await this.setPassword(row, newPassword);
     await this.sessions.revokeAllForUser(row.id, 'password_changed');
+    await this.activity.record({
+      action: link.purpose === 'invite' ? 'auth.invite-accepted' : 'auth.password-reset',
+      entityType: 'user',
+      entityId: row.id,
+      summary:
+        link.purpose === 'invite'
+          ? `Meghívó elfogadva: ${row.fullName}`
+          : `Jelszó visszaállítva: ${row.fullName}`,
+    });
   }
 
   private async setPassword(user: UserEntity, newPassword: string): Promise<void> {

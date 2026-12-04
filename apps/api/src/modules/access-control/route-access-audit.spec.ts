@@ -4,6 +4,9 @@ import { Test } from '@nestjs/testing';
 import { HealthController } from '../../health/health.controller.js';
 import { AuthController } from '../auth/auth.controller.js';
 import { EmployeesController } from '../employees/employees.controller.js';
+import { ActivityLogController } from '../activity-log/activity-log.controller.js';
+import { CompanyController } from '../company/company.controller.js';
+import { ReferenceDataController } from '../reference-data/reference-data.controller.js';
 import { UsersController } from '../users/users.controller.js';
 import { Public, RequirePermissions } from './access.decorators.js';
 import { findUnprotectedRoutes } from './route-access-audit.js';
@@ -53,7 +56,15 @@ describe('findUnprotectedRoutes', () => {
 
   it('finds no unprotected route in the application controllers', async () => {
     await expect(
-      unprotected(HealthController, AuthController, UsersController, EmployeesController),
+      unprotected(
+        HealthController,
+        AuthController,
+        UsersController,
+        EmployeesController,
+        CompanyController,
+        ReferenceDataController,
+        ActivityLogController,
+      ),
     ).resolves.toEqual([]);
   });
 });

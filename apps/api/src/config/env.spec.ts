@@ -25,6 +25,7 @@ describe('validateEnv', () => {
       SESSION_IDLE_DAYS: 14,
       SESSION_MAX_DAYS: 90,
       COOKIE_SECURE: true,
+      STORAGE_DIR: './storage',
     });
   });
 

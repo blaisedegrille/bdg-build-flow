@@ -4,5 +4,10 @@
  */
 import { Baseline1796411663269 } from './1796411663269-Baseline.js';
 import { Identity1796416783030 } from './1796416783030-Identity.js';
+import { CompanyAndReference1796419549096 } from './1796419549096-CompanyAndReference.js';
 
-export const MIGRATIONS = [Baseline1796411663269, Identity1796416783030];
+export const MIGRATIONS = [
+  Baseline1796411663269,
+  Identity1796416783030,
+  CompanyAndReference1796419549096,
+];

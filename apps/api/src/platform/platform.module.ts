@@ -6,7 +6,8 @@ import { ClsPluginTransactional } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { ClsModule } from 'nestjs-cls';
 import { LoggerModule } from 'nestjs-pino';
-import { resolveRequestId } from '../common/context/request-id.js';
+import type { Request } from 'express';
+import { CLS_CLIENT_IP, resolveRequestId } from '../common/context/request-id.js';
 import { ProblemDetailsFilter } from '../common/errors/problem-details.filter.js';
 import { createValidationPipe } from '../common/validation/validation.js';
 import { AppConfig, AppConfigModule } from '../config/app-config.js';
@@ -30,7 +31,12 @@ import { buildLoggerParams } from './logging.js';
     // @Transactional() / TransactionHost for TypeORM, without passing EntityManagers around.
     ClsModule.forRoot({
       global: true,
-      middleware: { mount: true, generateId: true, idGenerator: resolveRequestId },
+      middleware: {
+        mount: true,
+        generateId: true,
+        idGenerator: resolveRequestId,
+        setup: (cls, req: Request) => cls.set(CLS_CLIENT_IP, req.ip ?? null),
+      },
       plugins: [
         new ClsPluginTransactional({
           adapter: new TransactionalAdapterTypeOrm({ dataSourceToken: getDataSourceToken() }),

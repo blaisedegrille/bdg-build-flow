@@ -72,6 +72,7 @@ services:
       DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deploy/.env}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      STORAGE_DIR: /app/storage
     volumes:
       - storage:/app/storage
     tmpfs:

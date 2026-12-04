@@ -21,6 +21,7 @@ import {
 import { type PageQueryDto } from '../../common/pagination/page-query.dto.js';
 import { pageOffset, parseSort, toListResponse } from '../../common/pagination/pagination.js';
 import type { AuthUser } from '../access-control/auth-user.js';
+import { ActivityLogService, diffChanges } from '../activity-log/activity-log.service.js';
 import { PasswordLinkService } from '../auth/password-link.service.js';
 import { SessionService } from '../auth/session.service.js';
 import { checkOwnershipRules, OWNER_ROLE } from './user-rules.js';
@@ -82,6 +83,7 @@ export class UsersService {
     private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,
     private readonly links: PasswordLinkService,
     private readonly sessions: SessionService,
+    private readonly activity: ActivityLogService,
   ) {}
 
   private query<T>(sql: string, params: unknown[] = []): Promise<T> {
@@ -134,7 +136,14 @@ export class UsersService {
     );
     await this.setRoles(created!.id, roleIds, actor.id);
     const passwordLink = await this.links.create(created!.id, 'invite', actor.id);
-    return { user: await this.get(created!.id), passwordLink };
+    const user = await this.get(created!.id);
+    await this.activity.record({
+      action: 'user.invited',
+      entityType: 'user',
+      entityId: user.id,
+      summary: `${user.fullName} meghívva (${user.roles.map((r) => r.name).join(', ')})`,
+    });
+    return { user, passwordLink };
   }
 
   @Transactional()
@@ -177,7 +186,26 @@ export class UsersService {
     );
     if (dto.roleKeys) await this.setRoles(id, await this.resolveRoles(dto.roleKeys), actor.id);
     if (row.is_active && !nextIsActive) await this.sessions.revokeAllForUser(id, 'deactivated');
-    return this.get(id);
+    const after = await this.get(id);
+    const snapshot = (u: {
+      fullName: string;
+      isActive: boolean;
+      employeeId: string | null;
+      roles: { key: string }[];
+    }) => ({
+      fullName: u.fullName,
+      isActive: u.isActive,
+      employeeId: u.employeeId,
+      roles: u.roles.map((r) => r.key).sort(),
+    });
+    await this.activity.record({
+      action: row.is_active && !nextIsActive ? 'user.deactivated' : 'user.updated',
+      entityType: 'user',
+      entityId: id,
+      summary: `${after.fullName} módosítva`,
+      changes: diffChanges(snapshot(toDetail(row)), snapshot(after)),
+    });
+    return after;
   }
 
   /** A one-time link the admin hands to the user to set a new password. */
@@ -191,7 +219,14 @@ export class UsersService {
         'Only an owner can create a password link for an owner account.',
       );
     }
-    return this.links.create(id, user.hasPassword ? 'reset' : 'invite', actor.id);
+    const link = await this.links.create(id, user.hasPassword ? 'reset' : 'invite', actor.id);
+    await this.activity.record({
+      action: 'user.password-link-created',
+      entityType: 'user',
+      entityId: id,
+      summary: `Jelszó-link készült: ${user.fullName}`,
+    });
+    return link;
   }
 
   async listRoles(): Promise<RoleDetail[]> {
