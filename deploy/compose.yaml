@@ -88,7 +88,7 @@ services:
     restart: unless-stopped
     <<: [*hardening, *logging]
     ports:
-      - '${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080'
+      - '${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8180}:8080'
     tmpfs:
       - /tmp
     depends_on:

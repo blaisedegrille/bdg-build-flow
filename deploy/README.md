@@ -4,7 +4,7 @@ Each client company gets its own installation: its own containers, database, fil
 settings, all from the same images. `compose.yaml` describes one installation.
 
 ```text
-            host :8080 (127.0.0.1 by default)
+            host :8180 (127.0.0.1 by default)
                      │
               ┌──────▼──────┐   /api/*   ┌─────────┐        ┌──────────────┐
   browser ───►│ web (nginx) │──────────►│   api   │───────►│ db (Postgres │
@@ -36,7 +36,7 @@ cp deploy/.env.example deploy/.env
 #   (letters and digits only, e.g. `openssl rand -hex 24`), and COMPOSE_PROJECT_NAME.
 docker compose -f deploy/compose.yaml up -d --build      # or: pnpm stack:up
 docker compose -f deploy/compose.yaml ps                 # all services healthy, migrate exited 0
-curl http://127.0.0.1:8080/api/v1/health
+curl http://127.0.0.1:8180/api/v1/health
 ```
 
 The passwords are applied when the database volume is first created. Changing them in
@@ -51,7 +51,7 @@ obtains certificates automatically:
 
 ```text
 buildflow.example-client.hu {
-    reverse_proxy 127.0.0.1:8080
+    reverse_proxy 127.0.0.1:8180
 }
 ```
 
@@ -90,7 +90,7 @@ docker compose -f deploy/compose.yaml start api web
 ## Several installations on one host
 
 Give each its own directory (or env file) with a different `COMPOSE_PROJECT_NAME` and
-`WEB_PORT`. Containers, networks and volumes are prefixed with the project name, so the
+`WEB_PORT` (default 8180; pick any free port). Containers, networks and volumes are prefixed with the project name, so the
 installations never share data.
 
 ```bash

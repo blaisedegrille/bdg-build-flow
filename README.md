@@ -42,7 +42,7 @@ Check it: `curl http://localhost:3001/api/v1/health`.
 ```bash
 cp deploy/.env.example deploy/.env      # set the three passwords
 pnpm stack:up                           # builds images, migrates, starts db, api and web
-curl http://127.0.0.1:8080/api/v1/health
+curl http://127.0.0.1:8180/api/v1/health
 ```
 
 Installation, HTTPS, upgrades and backups: [`deploy/README.md`](deploy/README.md).
@@ -57,12 +57,14 @@ Installation, HTTPS, upgrades and backups: [`deploy/README.md`](deploy/README.md
 | `pnpm format`                                                                | Format with Prettier                                 |
 | `pnpm db:up` / `db:down`                                                     | Start or stop the development database               |
 | `pnpm db:migrate` / `db:revert`                                              | Apply all migrations or revert the last one          |
+| `pnpm stack:up` / `stack:down` / `stack:logs` / `stack:ps`                   | Run the whole system in containers                   |
 | `pnpm --filter @buildflow/api migration:create src/database/migrations/Name` | New migration (then add it to `migrations/index.ts`) |
 
-## Ports (development)
+## Ports
 
-| Service    | Port |
-| ---------- | ---- |
-| PostgreSQL | 5433 |
-| API        | 3001 |
-| Web        | 4201 |
+| Service                          | Port |
+| -------------------------------- | ---- |
+| PostgreSQL (development)         | 5433 |
+| API (development)                | 3001 |
+| Web (development)                | 4201 |
+| Full stack in containers (`web`) | 8180 |
