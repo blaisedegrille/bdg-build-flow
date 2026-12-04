@@ -1,0 +1,40 @@
+import type { PermissionKey } from '@buildflow/contracts';
+import type { IconName } from '../ui/icons';
+
+export interface NavItem {
+  path: string;
+  label: string;
+  icon: IconName;
+  /** Shown only with this permission; omitted = every signed-in user. */
+  permission?: PermissionKey;
+}
+
+export interface NavGroup {
+  label: string | null;
+  items: NavItem[];
+}
+
+/** Main menu. Add each feature here when its routes exist. */
+export const NAVIGATION: NavGroup[] = [
+  {
+    label: null,
+    items: [{ path: '/dashboard', label: $localize`Irányítópult`, icon: 'dashboard' }],
+  },
+  {
+    label: $localize`Adminisztráció`,
+    items: [
+      {
+        path: '/employees',
+        label: $localize`Munkatársak`,
+        icon: 'badge',
+        permission: 'employees.read',
+      },
+      {
+        path: '/admin/users',
+        label: $localize`Felhasználók`,
+        icon: 'manage_accounts',
+        permission: 'users.read',
+      },
+    ],
+  },
+];

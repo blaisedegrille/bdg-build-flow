@@ -1,0 +1,78 @@
+import { inject, provideAppInitializer, type EnvironmentProviders } from '@angular/core';
+import { MatIconRegistry } from '@angular/material/icon';
+import { DomSanitizer } from '@angular/platform-browser';
+import accountCircle from '@material-symbols/svg-400/outlined/account_circle.svg';
+import add from '@material-symbols/svg-400/outlined/add.svg';
+import arrowBack from '@material-symbols/svg-400/outlined/arrow_back.svg';
+import badge from '@material-symbols/svg-400/outlined/badge.svg';
+import block from '@material-symbols/svg-400/outlined/block.svg';
+import brightnessAuto from '@material-symbols/svg-400/outlined/brightness_auto.svg';
+import check from '@material-symbols/svg-400/outlined/check.svg';
+import close from '@material-symbols/svg-400/outlined/close.svg';
+import contentCopy from '@material-symbols/svg-400/outlined/content_copy.svg';
+import darkMode from '@material-symbols/svg-400/outlined/dark_mode.svg';
+import dashboard from '@material-symbols/svg-400/outlined/dashboard.svg';
+import devices from '@material-symbols/svg-400/outlined/devices.svg';
+import edit from '@material-symbols/svg-400/outlined/edit.svg';
+import lightMode from '@material-symbols/svg-400/outlined/light_mode.svg';
+import link from '@material-symbols/svg-400/outlined/link.svg';
+import lock from '@material-symbols/svg-400/outlined/lock.svg';
+import logout from '@material-symbols/svg-400/outlined/logout.svg';
+import manageAccounts from '@material-symbols/svg-400/outlined/manage_accounts.svg';
+import menu from '@material-symbols/svg-400/outlined/menu.svg';
+import moreVert from '@material-symbols/svg-400/outlined/more_vert.svg';
+import password from '@material-symbols/svg-400/outlined/password.svg';
+import personAdd from '@material-symbols/svg-400/outlined/person_add.svg';
+import refresh from '@material-symbols/svg-400/outlined/refresh.svg';
+import search from '@material-symbols/svg-400/outlined/search.svg';
+import settings from '@material-symbols/svg-400/outlined/settings.svg';
+import visibility from '@material-symbols/svg-400/outlined/visibility.svg';
+import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg';
+
+/**
+ * The icons the app uses, bundled as inline SVG (Material Symbols, Apache-2.0). Only these
+ * are shipped, instead of a multi-megabyte icon font: site workers use phones on mobile data.
+ * Use as `<mat-icon svgIcon="menu" />`. Add new icons here.
+ */
+export const ICONS = {
+  account_circle: accountCircle,
+  add,
+  arrow_back: arrowBack,
+  badge,
+  block,
+  brightness_auto: brightnessAuto,
+  check,
+  close,
+  content_copy: contentCopy,
+  dark_mode: darkMode,
+  dashboard,
+  devices,
+  edit,
+  light_mode: lightMode,
+  link,
+  lock,
+  logout,
+  manage_accounts: manageAccounts,
+  menu,
+  more_vert: moreVert,
+  password,
+  person_add: personAdd,
+  refresh,
+  search,
+  settings,
+  visibility,
+  visibility_off: visibilityOff,
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+export function provideIcons(): EnvironmentProviders {
+  return provideAppInitializer(() => {
+    const registry = inject(MatIconRegistry);
+    const sanitizer = inject(DomSanitizer);
+    for (const [name, svg] of Object.entries(ICONS)) {
+      // Trusted: build-time constants from the icon package, never user input.
+      registry.addSvgIconLiteral(name, sanitizer.bypassSecurityTrustHtml(svg));
+    }
+  });
+}

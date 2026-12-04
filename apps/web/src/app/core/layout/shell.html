@@ -1,0 +1,102 @@
+<a class="skip-link" href="#main" i18n>Ugrás a tartalomra</a>
+<mat-sidenav-container class="container">
+  <mat-sidenav
+    #sidenav
+    [mode]="handset() ? 'over' : 'side'"
+    [opened]="!handset()"
+    class="sidenav"
+    [attr.role]="handset() ? 'dialog' : 'navigation'"
+    i18n-aria-label
+    aria-label="Főmenü"
+  >
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span class="brand-name">BuildFlow</span>
+    </div>
+    <nav>
+      @for (group of navigation(); track group.label) {
+        @if (group.label) {
+          <h2 class="group-label">{{ group.label }}</h2>
+        }
+        <mat-nav-list>
+          @for (item of group.items; track item.path) {
+            <a
+              mat-list-item
+              [routerLink]="item.path"
+              routerLinkActive
+              #rla="routerLinkActive"
+              [activated]="rla.isActive"
+              [attr.aria-current]="rla.isActive ? 'page' : null"
+              (click)="closeOnHandset()"
+            >
+              <mat-icon matListItemIcon [svgIcon]="item.icon" />
+              <span matListItemTitle>{{ item.label }}</span>
+            </a>
+          }
+        </mat-nav-list>
+      }
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <mat-toolbar class="topbar">
+      @if (handset()) {
+        <button mat-icon-button (click)="sidenav.toggle()" i18n-aria-label aria-label="Menü">
+          <mat-icon svgIcon="menu" />
+        </button>
+        <span class="topbar-title">BuildFlow</span>
+      }
+      <span class="spacer"></span>
+      <button
+        mat-button
+        class="user-button"
+        [matMenuTriggerFor]="userMenu"
+        i18n-aria-label
+        aria-label="Felhasználói menü"
+      >
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        @if (!handset()) {
+          <span>{{ user()?.fullName }}</span>
+        }
+      </button>
+    </mat-toolbar>
+
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <div class="menu-header" role="presentation">
+        <strong>{{ user()?.fullName }}</strong>
+        <span>{{ user()?.email }}</span>
+      </div>
+      <mat-divider />
+      <a mat-menu-item routerLink="/account">
+        <mat-icon svgIcon="account_circle" />
+        <span i18n>Fiókom</span>
+      </a>
+      <mat-divider />
+      @for (option of themeOptions; track option.value) {
+        <button
+          mat-menu-item
+          role="menuitemradio"
+          [attr.aria-checked]="theme.preference() === option.value"
+          (click)="theme.set(option.value)"
+        >
+          <mat-icon [svgIcon]="option.icon" />
+          <span class="menu-option">
+            {{ option.label }}
+            @if (theme.preference() === option.value) {
+              <mat-icon svgIcon="check" class="check" />
+            }
+          </span>
+        </button>
+      }
+      <mat-divider />
+      <button mat-menu-item (click)="logout()">
+        <mat-icon svgIcon="logout" />
+        <span i18n>Kijelentkezés</span>
+      </button>
+    </mat-menu>
+
+    <main id="main" class="page" tabindex="-1">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

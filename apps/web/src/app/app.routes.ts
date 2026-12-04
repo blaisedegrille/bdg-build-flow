@@ -1,9 +1,47 @@
 import type { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/auth/guards';
 
 export const routes: Routes = [
   {
-    path: '',
-    loadComponent: () => import('./features/status/status-page').then((m) => m.StatusPage),
+    path: 'login',
+    canMatch: [guestGuard],
+    title: $localize`Bejelentkezés · BuildFlow`,
+    loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
   },
-  { path: '**', redirectTo: '' },
+  {
+    // Opened from invite and reset links; works signed in or out.
+    path: 'auth/set-password',
+    title: $localize`Jelszó beállítása · BuildFlow`,
+    loadComponent: () => import('./features/auth/set-password-page').then((m) => m.SetPasswordPage),
+  },
+  {
+    path: '',
+    canMatch: [authGuard],
+    loadComponent: () => import('./core/layout/shell').then((m) => m.Shell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        title: $localize`Irányítópult · BuildFlow`,
+        loadComponent: () =>
+          import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
+      },
+      {
+        path: 'account',
+        title: $localize`Fiókom · BuildFlow`,
+        loadComponent: () => import('./features/account/account-page').then((m) => m.AccountPage),
+      },
+      {
+        path: 'forbidden',
+        title: $localize`Nincs jogosultság · BuildFlow`,
+        loadComponent: () => import('./features/errors').then((m) => m.ForbiddenPage),
+      },
+      {
+        path: '**',
+        title: $localize`Nem található · BuildFlow`,
+        loadComponent: () => import('./features/errors').then((m) => m.NotFoundPage),
+      },
+    ],
+  },
+  { path: '**', redirectTo: 'login' },
 ];
