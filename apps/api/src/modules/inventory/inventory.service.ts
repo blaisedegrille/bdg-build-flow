@@ -31,6 +31,7 @@ import type {
 } from './inventory.dto.js';
 import {
   InsufficientStockError,
+  averageCost,
   type Valued,
   returnValue,
   valueIn,
@@ -103,6 +104,7 @@ interface PlannedMovement {
   reservationId?: string | null;
   transferGroupId?: string | null;
   reasonCode?: AdjustmentReason | null;
+  reversalOfId?: string | null;
 }
 
 interface Header {
@@ -237,6 +239,99 @@ export class InventoryService {
 
   @Transactional()
   async receipt(user: AuthUser, dto: ReceiptDto): Promise<MovementBatch> {
+    return this.batch(user, await this.receive(dto));
+  }
+
+  /**
+   * Receives stock for a posted expense (W5, W7); returns the movement ids in line order.
+   * Call inside the expense's transaction.
+   */
+  async receiveForExpense(
+    warehouseId: string,
+    supplierId: string | null,
+    documentRef: string,
+    lines: { materialId: string; quantity: string; unitCost: string }[],
+  ): Promise<string[]> {
+    return this.receive({ warehouseId, supplierId, documentRef, lines } as ReceiptDto);
+  }
+
+  /**
+   * Takes back a receipt (a voided expense): its quantity and cost leave the warehouse.
+   * Refused when the stock was already used or reserved; then the stock is corrected with
+   * an adjustment instead.
+   */
+  async reverseReceipt(movementId: string, reason: string): Promise<string> {
+    const [m] = await this.query<
+      {
+        movement_type: MovementType;
+        material_id: string;
+        warehouse_id: string;
+        qty_delta: string;
+        unit_cost: string;
+        total_cost: string;
+        supplier_id: string | null;
+        movement_no: string;
+        reversed: boolean;
+      }[]
+    >(
+      `SELECT movement_type, material_id, warehouse_id, qty_delta::text, unit_cost::text, total_cost::text,
+              supplier_id, movement_no,
+              EXISTS (SELECT 1 FROM inventory_movements r WHERE r.reversal_of_id = m.id) AS reversed
+         FROM inventory_movements m WHERE id = $1`,
+      [movementId],
+    );
+    if (!m || m.movement_type !== 'receipt' || m.reversed) {
+      throw new BusinessRuleProblem('This stock receipt cannot be taken back.', [
+        { field: 'movementId', code: 'notReversible', message: 'Not an open receipt.' },
+      ]);
+    }
+    const stocks = await this.lockStocks([
+      { materialId: m.material_id, warehouseId: m.warehouse_id },
+    ]);
+    const s = stocks.get(key(m.material_id, m.warehouse_id))!;
+    const qty = dec(m.qty_delta);
+    const free = dec(s.qty_on_hand).minus(dec(s.qty_reserved));
+    if (qty.greaterThan(free)) {
+      throw new BusinessRuleProblem(
+        'Part of this delivery was already used or reserved; correct the stock with an adjustment.',
+        [insufficient('lines', free)],
+      );
+    }
+    const qtyAfter = dec(s.qty_on_hand).minus(qty);
+    const value = dec(s.stock_value);
+    // The delivery's cost leaves with it; never more than is left, and all of it when empty.
+    const received = dec(m.total_cost);
+    const totalCost = qtyAfter.isZero() || received.greaterThan(value) ? value : received;
+    const valueAfter = value.minus(totalCost);
+    const valued: Valued = {
+      qtyAfter,
+      valueAfter,
+      totalCost,
+      unitCost: dec(m.unit_cost),
+      avgAfter: averageCost(qtyAfter, valueAfter),
+    };
+    apply(s, valued);
+    const header = await this.header({ documentRef: m.movement_no, notes: reason });
+    const [id] = await this.write(
+      [
+        {
+          type: 'receipt',
+          materialId: m.material_id,
+          warehouseId: m.warehouse_id,
+          qtyDelta: qty.negated(),
+          valued,
+          supplierId: m.supplier_id,
+          reversalOfId: movementId,
+        },
+      ],
+      header,
+    );
+    await this.saveStocks(stocks);
+    await this.log('inventory.receipt-reversed', `Bevételezés visszavonva: ${m.movement_no}`, null);
+    return id!;
+  }
+
+  private async receive(dto: ReceiptDto): Promise<string[]> {
     const header = await this.header(dto);
     await this.activeWarehouse(dto.warehouseId, 'warehouseId');
     if (dto.supplierId) await this.assertSupplier(dto.supplierId);
@@ -271,7 +366,7 @@ export class InventoryService {
       }
     }
     await this.log('inventory.receipt', `Bevételezés: ${summary(planned, materials)}`, null);
-    return this.batch(user, ids);
+    return ids;
   }
 
   @Transactional()
@@ -665,8 +760,8 @@ export class InventoryService {
         `INSERT INTO inventory_movements
            (movement_no, movement_type, material_id, warehouse_id, qty_delta, qty_after, unit_cost,
             total_cost, value_after, project_id, phase_id, supplier_id, reservation_id, transfer_group_id,
-            reason_code, document_ref, notes, occurred_at, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+            reason_code, document_ref, notes, occurred_at, created_by, reversal_of_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
          RETURNING id`,
         [
           planned.length > 1 ? `${base}/${i + 1}` : base,
@@ -688,6 +783,7 @@ export class InventoryService {
           h.notes,
           h.occurredAt,
           this.context.userId,
+          p.reversalOfId ?? null,
         ],
       );
       ids.push(row!.id);
