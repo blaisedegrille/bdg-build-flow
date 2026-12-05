@@ -396,6 +396,7 @@ export class ProjectsService {
     const before = await this.lockAndCheck(id, dto.version);
     if (before.status.id === dto.statusId) return before;
     const status = await this.assertStatus(dto.statusId);
+    if (status.category === 'closed') await this.assertNothingOut(id);
     const today = new Date().toISOString().slice(0, 10);
     // Starting work and finishing it fill in the actual dates unless they were set by hand.
     const actualStart =
@@ -789,6 +790,33 @@ export class ProjectsService {
   }
 
   // ---------------------------------------------------------------- helpers
+
+  /** A project is closed only when no stock is reserved for it and no equipment is out on it. */
+  private async assertNothingOut(id: string): Promise<void> {
+    const [row] = await this.query<{ reservations: number; equipment: number }[]>(
+      `SELECT (SELECT count(*)::int FROM material_reservations WHERE project_id = $1 AND status = 'active') AS reservations,
+              (SELECT count(*)::int FROM equipment_assignments WHERE project_id = $1 AND returned_at IS NULL) AS equipment`,
+      [id],
+    );
+    const errors = [];
+    if (row && row.reservations > 0) {
+      errors.push({
+        field: 'statusId',
+        code: 'openReservations',
+        message: `${row.reservations} active material reservation(s); issue or release them first.`,
+      });
+    }
+    if (row && row.equipment > 0) {
+      errors.push({
+        field: 'statusId',
+        code: 'equipmentOut',
+        message: `${row.equipment} equipment item(s) still on the project; return them first.`,
+      });
+    }
+    if (errors.length > 0) {
+      throw new BusinessRuleProblem('The project still has reserved stock or equipment.', errors);
+    }
+  }
 
   private async lockAndCheck(id: string, version: number): Promise<Project> {
     const [locked] = await this.query<{ version: number }[]>(

@@ -58,6 +58,8 @@ import output from '@material-symbols/svg-400/outlined/output.svg';
 import swapHoriz from '@material-symbols/svg-400/outlined/swap_horiz.svg';
 import bookmarkAdd from '@material-symbols/svg-400/outlined/bookmark_add.svg';
 import receiptLong from '@material-symbols/svg-400/outlined/receipt_long.svg';
+import build from '@material-symbols/svg-400/outlined/build.svg';
+import handyman from '@material-symbols/svg-400/outlined/handyman.svg';
 import tableView from '@material-symbols/svg-400/outlined/table_view.svg';
 import archive from '@material-symbols/svg-400/outlined/archive.svg';
 
@@ -124,6 +126,8 @@ export const ICONS = {
   swap_horiz: swapHoriz,
   bookmark_add: bookmarkAdd,
   receipt_long: receiptLong,
+  build,
+  handyman,
   table_view: tableView,
   archive,
 } as const;

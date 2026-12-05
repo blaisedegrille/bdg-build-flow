@@ -5,6 +5,7 @@ export * from './colors.js';
 export * from './commercials.js';
 export * from './company.js';
 export * from './inventory.js';
+export * from './equipment.js';
 export * from './customers.js';
 export * from './dashboard.js';
 export * from './estimates.js';

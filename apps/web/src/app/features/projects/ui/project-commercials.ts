@@ -36,6 +36,7 @@ import { DecimalPipe, MoneyPipe } from '../../../shared/format/decimal';
 import { QUOTATION_KIND_LABELS } from '../../../shared/ui/labels';
 import { StatusChip } from '../../../shared/ui/status-chip';
 import { selectPermissions } from '../../../store/auth/auth.feature';
+import { EquipmentApi } from '../../equipment/data-access/equipment.api';
 import { EstimatesApi } from '../../estimates/data-access/estimates.api';
 import { ESTIMATE_STATUS_COLORS, ESTIMATE_STATUS_LABELS } from '../../estimates/ui/estimate-labels';
 import { NewEstimateDialog, type NewEstimateData } from '../../estimates/ui/new-estimate-dialog';
@@ -341,6 +342,32 @@ const BUDGET_SOURCE_LABELS: Record<BudgetSource, string> = {
             </section>
           }
 
+          @if (canSeeEquipment()) {
+            <section class="card">
+              <h2 i18n>Eszközök a projekten</h2>
+              @for (eq of equipment.value() ?? []; track eq.id) {
+                <a class="quote" [routerLink]="['/equipment', eq.id]">
+                  <span>
+                    {{ eq.name }}
+                    <span class="secondary block">
+                      {{ eq.internalCode }}
+                      @if (eq.currentAssignment?.employee; as emp) {
+                        · {{ emp.fullName }}
+                      }
+                    </span>
+                  </span>
+                  @if (eq.currentAssignment?.expectedReturnAt; as back) {
+                    <span class="num secondary" [class.over]="eq.currentAssignment?.overdue">
+                      {{ back | date: 'MM. dd.' }}
+                    </span>
+                  }
+                </a>
+              } @empty {
+                <p class="empty" i18n>Nincs kiadott eszköz.</p>
+              }
+            </section>
+          }
+
           @if (canSeeEstimates()) {
             <section class="card">
               <h2>
@@ -480,6 +507,7 @@ export class ProjectCommercials {
   readonly project = input.required<Project>();
   private readonly api = inject(ProjectsApi);
   private readonly estimatesApi = inject(EstimatesApi);
+  private readonly equipmentApi = inject(EquipmentApi);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly grants = inject(Store).selectSignal(selectPermissions);
@@ -493,6 +521,9 @@ export class ProjectCommercials {
   protected readonly generalLabel = $localize`Általános`;
 
   protected readonly canSeeFinance = computed(() => hasPermission(this.grants(), 'finance.read'));
+  protected readonly canSeeEquipment = computed(() =>
+    hasPermission(this.grants(), 'equipment.read'),
+  );
   protected readonly canMove = computed(() =>
     hasPermission(this.grants(), 'inventory.stock-movement'),
   );
@@ -524,6 +555,17 @@ export class ProjectCommercials {
               map((r) => r.data),
               catchError(() => of([])),
             )
+        : of([]),
+  });
+
+  protected readonly equipment = rxResource({
+    params: () => (this.canSeeEquipment() ? this.project().id : null),
+    stream: ({ params }) =>
+      params
+        ? this.equipmentApi.list({ page: 1, pageSize: 50, filters: { projectId: params } }).pipe(
+            map((r) => r.data),
+            catchError(() => of([])),
+          )
         : of([]),
   });
 

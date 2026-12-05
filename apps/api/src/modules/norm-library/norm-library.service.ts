@@ -247,20 +247,20 @@ export class NormLibraryService {
   async saveWorkCategory(id: string | null, dto: SaveWorkCategoryDto): Promise<WorkCategory> {
     const parentId = dto.parentId ?? null;
     if (parentId) {
-      const [row] = await this.query<{ cycle: boolean | null }[]>(
+      const [row] = await this.query<{ found: boolean; cycle: boolean }[]>(
         `WITH RECURSIVE up AS (
            SELECT id, parent_id FROM work_categories WHERE id = $1
            UNION ALL
            SELECT c.id, c.parent_id FROM work_categories c JOIN up ON c.id = up.parent_id
-         ) SELECT bool_or(id = $2) AS cycle FROM up`,
+         ) SELECT count(*) > 0 AS found, coalesce(bool_or(id = $2), false) AS cycle FROM up`,
         [parentId, id],
       );
-      if (row?.cycle === null || row?.cycle === undefined) {
+      if (!row?.found) {
         throw new ValidationProblem([
           { field: 'parentId', code: 'notFound', message: 'Parent category not found.' },
         ]);
       }
-      if (row.cycle) {
+      if (id && row.cycle) {
         throw new ValidationProblem([
           { field: 'parentId', code: 'cycle', message: 'A category cannot be inside itself.' },
         ]);

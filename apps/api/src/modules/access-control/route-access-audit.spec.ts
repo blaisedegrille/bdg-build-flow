@@ -12,6 +12,10 @@ import { DashboardController } from '../dashboard/dashboard.module.js';
 import { ProjectsController } from '../projects/projects.controller.js';
 import { ProjectSetupController } from '../project-setup/project-setup.controller.js';
 import { CostLedgerController } from '../cost-ledger/cost-ledger.controller.js';
+import {
+  EquipmentCategoriesController,
+  EquipmentController,
+} from '../equipment/equipment.controller.js';
 import { InventoryController, WarehousesController } from '../inventory/inventory.controller.js';
 import {
   MaterialCategoriesController,
@@ -100,6 +104,8 @@ describe('findUnprotectedRoutes', () => {
         CostLedgerController,
         InventoryController,
         WarehousesController,
+        EquipmentController,
+        EquipmentCategoriesController,
         DashboardController,
       ),
     ).resolves.toEqual([]);

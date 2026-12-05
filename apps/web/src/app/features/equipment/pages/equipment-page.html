@@ -1,0 +1,329 @@
+<a mat-button routerLink="/equipment" class="back">
+  <mat-icon svgIcon="arrow_back" />
+  <ng-container i18n>Eszközök</ng-container>
+</a>
+@if (equipment.isLoading() && !equipment.value()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (loadError()) {
+  <p class="alert" role="alert">{{ loadError() }}</p>
+}
+
+@if (equipment.value(); as e) {
+  <bf-page-header [title]="e.name" [subtitle]="e.internalCode">
+    @if (canManage()) {
+      @switch (e.status) {
+        @case ('available') {
+          <button mat-flat-button (click)="assign(e, 'assign')">
+            <mat-icon svgIcon="output" />
+            <ng-container i18n>Kiadás</ng-container>
+          </button>
+        }
+        @case ('assigned') {
+          <button mat-stroked-button (click)="assign(e, 'transfer')">
+            <mat-icon svgIcon="swap_horiz" />
+            <ng-container i18n>Átadás</ng-container>
+          </button>
+          <button mat-flat-button (click)="returnItem(e)">
+            <mat-icon svgIcon="input" />
+            <ng-container i18n>Visszavétel</ng-container>
+          </button>
+        }
+      }
+      <button mat-stroked-button (click)="recordService(e)">
+        <mat-icon svgIcon="build" />
+        <ng-container i18n>Szerviz, kár</ng-container>
+      </button>
+      <button
+        mat-icon-button
+        [matMenuTriggerFor]="more"
+        i18n-aria-label
+        aria-label="További műveletek"
+      >
+        <mat-icon svgIcon="more_vert" />
+      </button>
+      <mat-menu #more="matMenu" xPosition="before">
+        <button mat-menu-item (click)="edit(e)">
+          <mat-icon svgIcon="edit" />
+          <span i18n>Szerkesztés</span>
+        </button>
+        @if (e.status === 'retired' || e.status === 'lost') {
+          <button mat-menu-item (click)="setStatus(e, 'available')">
+            <mat-icon svgIcon="undo" />
+            <span i18n>Visszaállítás használatba</span>
+          </button>
+        } @else {
+          <button mat-menu-item (click)="setStatus(e, 'lost')">
+            <mat-icon svgIcon="warning" />
+            <span i18n>Elveszett</span>
+          </button>
+          @if (e.status !== 'assigned') {
+            <button mat-menu-item (click)="setStatus(e, 'retired')">
+              <mat-icon svgIcon="archive" />
+              <span i18n>Selejtezés</span>
+            </button>
+          }
+        }
+        <button mat-menu-item (click)="remove(e)">
+          <mat-icon svgIcon="delete" />
+          <span i18n>Törlés</span>
+        </button>
+      </mat-menu>
+    }
+  </bf-page-header>
+
+  <div class="badges">
+    <bf-status-chip [name]="statusName(e.status)" [color]="statusColor(e.status)" />
+    <span class="chip">{{ conditionLabels[e.condition] }}</span>
+    @if (e.maintenanceDue) {
+      <span class="chip warn" i18n>Karbantartás esedékes</span>
+    }
+  </div>
+
+  <div class="layout">
+    <div>
+      @if (openRecords().length > 0) {
+        <section class="card attention">
+          <h2 i18n>Nyitott szervizesemények</h2>
+          @for (r of openRecords(); track r.id) {
+            <div class="record">
+              <div class="what">
+                <strong>{{ kindLabels[r.kind] }}</strong>
+                <bf-status-chip
+                  [name]="serviceStatusName(r.status)"
+                  [color]="serviceStatusColor(r.status)"
+                />
+                <div class="pre">{{ r.description }}</div>
+                <div class="secondary">
+                  {{ r.reportedAt | date: 'yyyy. MM. dd. HH:mm' }}
+                  @if (r.createdBy) {
+                    · {{ r.createdBy.fullName }}
+                  }
+                </div>
+              </div>
+              @if (canManage()) {
+                <div class="record-actions">
+                  @if (r.status === 'open') {
+                    <button mat-button (click)="start(e, r)" i18n>Megkezdés</button>
+                  }
+                  <button mat-stroked-button (click)="recordService(e, { record: r })" i18n>
+                    Lezárás
+                  </button>
+                  <button mat-button (click)="cancelRecord(e, r)" i18n>Elvetés</button>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      <section class="card">
+        <h2 i18n>Adatok</h2>
+        <dl class="facts">
+          <dt i18n>Kategória</dt>
+          <dd>{{ e.category?.name ?? '–' }}</dd>
+          <dt i18n>Gyártó, típus</dt>
+          <dd>{{ e.manufacturer ?? '' }} {{ e.model ?? '' }}</dd>
+          <dt i18n>Gyári szám</dt>
+          <dd>{{ e.serialNumber ?? '–' }}</dd>
+          <dt i18n>Telephely</dt>
+          <dd>
+            {{ e.homeWarehouse?.name ?? '–' }}
+            @if (e.storageLocation) {
+              <span class="secondary">· {{ e.storageLocation }}</span>
+            }
+          </dd>
+          <dt i18n>Beszerzés</dt>
+          <dd>
+            {{ e.purchaseDate ? (e.purchaseDate | date: 'yyyy. MM. dd.') : '–' }}
+            @if (e.purchasePrice) {
+              · {{ e.purchasePrice | bfMoney }}
+            }
+          </dd>
+          @if (e.internalHourlyRate || e.internalDailyRate) {
+            <dt i18n>Belső díj</dt>
+            <dd>
+              @if (e.internalHourlyRate) {
+                {{ e.internalHourlyRate | bfMoney }} <ng-container i18n>/ óra</ng-container>
+              }
+              @if (e.internalDailyRate) {
+                · {{ e.internalDailyRate | bfMoney }} <ng-container i18n>/ nap</ng-container>
+              }
+            </dd>
+          }
+          @if (e.notes) {
+            <dt i18n>Megjegyzés</dt>
+            <dd class="pre">{{ e.notes }}</dd>
+          }
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2 i18n>Kiadások</h2>
+        @for (a of e.assignments; track a.id) {
+          <div class="history" [class.open]="!a.returnedAt">
+            <div>
+              @if (a.project) {
+                @if (canSeeProjects()) {
+                  <a [routerLink]="['/projects', a.project.id]">{{ a.project.projectNo }}</a>
+                } @else {
+                  {{ a.project.projectNo }}
+                }
+                {{ a.project.name }}
+              }
+              @if (a.employee) {
+                <div [class.secondary]="a.project">{{ a.employee.fullName }}</div>
+              }
+              @if (a.notes) {
+                <div class="secondary">{{ a.notes }}</div>
+              }
+            </div>
+            <div class="when">
+              {{ a.assignedAt | date: 'yyyy. MM. dd.' }} –
+              @if (a.returnedAt) {
+                {{ a.returnedAt | date: 'yyyy. MM. dd.' }}
+              } @else {
+                <strong i18n>kint van</strong>
+              }
+              <div class="secondary">
+                {{ conditionLabels[a.conditionOut] }}
+                @if (a.conditionIn) {
+                  → {{ conditionLabels[a.conditionIn] }}
+                }
+                @if (a.returnNotes) {
+                  · {{ a.returnNotes }}
+                }
+              </div>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty" i18n>Még nem volt kiadva.</p>
+        }
+      </section>
+
+      <section class="card">
+        <h2 i18n>Szerviztörténet</h2>
+        @for (r of pastRecords(); track r.id) {
+          <div class="history">
+            <div>
+              <strong>{{ kindLabels[r.kind] }}</strong>
+              @if (r.status === 'cancelled') {
+                <span class="secondary"> · <ng-container i18n>elvetve</ng-container></span>
+              }
+              <div>{{ r.resolution ?? r.description }}</div>
+              <div class="secondary">
+                @if (r.plan) {
+                  {{ r.plan.name }} ·
+                }
+                @if (r.supplier) {
+                  {{ r.supplier.name }} ·
+                }
+                @if (r.performedBy) {
+                  {{ r.performedBy }} ·
+                }
+                @if (r.project) {
+                  <ng-container i18n>terhelve:</ng-container> {{ r.project.projectNo }}
+                }
+              </div>
+            </div>
+            <div class="when">
+              {{ r.performedAt ?? r.reportedAt | date: 'yyyy. MM. dd.' }}
+              @if (r.costNet) {
+                <div>{{ r.costNet | bfMoney }}</div>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="empty" i18n>Nincs lezárt szervizesemény.</p>
+        }
+      </section>
+    </div>
+
+    <aside>
+      <section class="card">
+        <h2 i18n>Hol van most</h2>
+        @if (e.currentAssignment; as a) {
+          @if (a.project) {
+            <p class="where">
+              @if (canSeeProjects()) {
+                <a [routerLink]="['/projects', a.project.id]">{{ a.project.projectNo }}</a>
+              } @else {
+                {{ a.project.projectNo }}
+              }
+              <span class="secondary block">{{ a.project.name }}</span>
+            </p>
+          }
+          @if (a.employee) {
+            <p class="where">{{ a.employee.fullName }}</p>
+          }
+          <p class="secondary">
+            <ng-container i18n>Kiadva:</ng-container> {{ a.assignedAt | date: 'yyyy. MM. dd.' }}
+            @if (a.expectedReturnAt) {
+              <br />
+              <span [class.warn]="a.overdue">
+                <ng-container i18n>Várható vissza:</ng-container>
+                {{ a.expectedReturnAt | date: 'yyyy. MM. dd.' }}
+              </span>
+            }
+          </p>
+        } @else {
+          <p class="where">
+            {{ e.homeWarehouse?.name ?? telephely }}
+            @if (e.storageLocation) {
+              <span class="secondary block">{{ e.storageLocation }}</span>
+            }
+          </p>
+        }
+      </section>
+
+      <section class="card">
+        <h2>
+          <ng-container i18n>Karbantartás</ng-container>
+          @if (canManage()) {
+            <button mat-button (click)="editPlan(e, null)" i18n>+ Terv</button>
+          }
+        </h2>
+        @for (p of e.maintenancePlans; track p.id) {
+          <div class="plan" [class.inactive]="!p.isActive">
+            <div>
+              @if (canManage()) {
+                <button class="link" type="button" (click)="editPlan(e, p)">{{ p.name }}</button>
+              } @else {
+                {{ p.name }}
+              }
+              <div class="secondary">
+                @if (p.intervalDays) {
+                  <ng-container i18n>{{ p.intervalDays }} naponta</ng-container>
+                }
+                @if (p.lastDoneAt) {
+                  · <ng-container i18n>utoljára</ng-container>
+                  {{ p.lastDoneAt | date: 'yyyy. MM. dd.' }}
+                }
+              </div>
+            </div>
+            <div class="when" [class.warn]="p.due">
+              {{ p.nextDueAt ? (p.nextDueAt | date: 'yyyy. MM. dd.') : '–' }}
+              @if (p.due && canManage()) {
+                <button
+                  mat-button
+                  (click)="recordService(e, { kind: 'maintenance', planId: p.id })"
+                  i18n
+                >
+                  Elvégezve
+                </button>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="empty" i18n>Nincs karbantartási terv.</p>
+        }
+      </section>
+
+      <section class="card">
+        <h2 i18n>Azonosító</h2>
+        <p class="secondary" i18n>QR-címke kódja (későbbi címkenyomtatáshoz):</p>
+        <code class="token">{{ e.qrToken }}</code>
+      </section>
+    </aside>
+  </div>
+}

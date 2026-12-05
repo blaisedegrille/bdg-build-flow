@@ -68,6 +68,12 @@ export const routes: Routes = [
           import('./features/inventory/inventory.routes').then((m) => m.INVENTORY_ROUTES),
       },
       {
+        path: 'equipment',
+        canMatch: [permissionGuard('equipment.read')],
+        loadChildren: () =>
+          import('./features/equipment/equipment.routes').then((m) => m.EQUIPMENT_ROUTES),
+      },
+      {
         path: 'suppliers',
         canMatch: [permissionGuard('suppliers.read')],
         loadChildren: () =>

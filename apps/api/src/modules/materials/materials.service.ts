@@ -182,16 +182,16 @@ export class MaterialsService {
 
   /** The parent must exist and must not be the category itself or one of its descendants. */
   private async assertCategoryParent(id: string | null, parentId: string): Promise<void> {
-    const [row] = await this.query<{ cycle: boolean }[]>(
+    const [row] = await this.query<{ found: boolean; cycle: boolean }[]>(
       `WITH RECURSIVE up AS (
          SELECT id, parent_id FROM material_categories WHERE id = $1
          UNION ALL
          SELECT c.id, c.parent_id FROM material_categories c JOIN up ON c.id = up.parent_id
        )
-       SELECT bool_or(id = $2) AS cycle FROM up`,
+       SELECT count(*) > 0 AS found, coalesce(bool_or(id = $2), false) AS cycle FROM up`,
       [parentId, id],
     );
-    if (row?.cycle === null || row?.cycle === undefined) {
+    if (!row?.found) {
       throw new ValidationProblem([
         { field: 'parentId', code: 'notFound', message: 'Parent category not found.' },
       ]);

@@ -18,6 +18,7 @@ import { CostEstimatesModule } from './modules/cost-estimates/cost-estimates.mod
 import { ProjectSetupModule } from './modules/project-setup/project-setup.module.js';
 import { CostLedgerModule } from './modules/cost-ledger/cost-ledger.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
+import { EquipmentModule } from './modules/equipment/equipment.module.js';
 import { QuotationsModule } from './modules/quotations/quotations.module.js';
 import { SuppliersModule } from './modules/suppliers/suppliers.module.js';
 import { ReferenceDataModule } from './modules/reference-data/reference-data.module.js';
@@ -52,6 +53,7 @@ import { PlatformModule } from './platform/platform.module.js';
     ProjectSetupModule,
     CostLedgerModule,
     InventoryModule,
+    EquipmentModule,
     DashboardModule,
   ],
 })
