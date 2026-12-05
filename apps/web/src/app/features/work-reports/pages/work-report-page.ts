@@ -16,7 +16,7 @@ import { PageHeader } from '../../../shared/ui/page-header';
 import { StatusChip } from '../../../shared/ui/status-chip';
 import { selectPermissions } from '../../../store/auth/auth.feature';
 import { WorkReportsApi } from '../data-access/work-reports.api';
-import { ReasonDialog, type ReasonData } from '../ui/reason-dialog';
+import { ReasonDialog, type ReasonData } from '../../../shared/ui/reason-dialog';
 import { WORK_REPORT_STATUS_COLORS, WORK_REPORT_STATUS_LABELS } from '../ui/work-report-labels';
 
 /** One work report, with the actions its status allows: edit, submit, approve, reject, reopen. */

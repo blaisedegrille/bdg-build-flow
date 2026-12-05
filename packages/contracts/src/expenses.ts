@@ -113,3 +113,20 @@ export interface ExpenseQuery {
   from?: string;
   to?: string;
 }
+
+/** Live amounts for the expense editor: the server does the arithmetic. */
+export interface CalculateExpenseRequest {
+  lines: { quantity: string; unitPriceNet: string; vatRateId: string }[];
+}
+
+export interface ExpenseAmounts {
+  net: string;
+  vat: string;
+  gross: string;
+}
+
+export interface ExpenseCalculation {
+  /** Per line; null where the line is incomplete or the VAT rate unknown. */
+  lines: (ExpenseAmounts | null)[];
+  totals: ExpenseAmounts;
+}

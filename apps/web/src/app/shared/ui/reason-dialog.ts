@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { DIALOG_STYLES } from '../../../shared/ui/dialog-styles';
+import { DIALOG_STYLES } from './dialog-styles';
 
 export interface ReasonData {
   title: string;
@@ -13,7 +13,7 @@ export interface ReasonData {
   confirm: string;
 }
 
-/** Asks for a reason (rejecting or reopening a report); closes with the trimmed text. */
+/** Asks for a reason (rejecting, reopening, voiding); closes with the trimmed text. */
 @Component({
   selector: 'bf-reason-dialog',
   imports: [

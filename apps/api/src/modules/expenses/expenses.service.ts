@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CostCategory,
   Expense,
+  ExpenseCalculation,
   ExpenseAllocation,
   ExpenseStatus,
   ExpenseSummary,
@@ -11,6 +12,7 @@ import type {
 import { TransactionHost, Transactional } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { SqlParams, clean, containsPattern } from '../../common/database/sql.js';
+import { decimalStringPattern, DECIMAL_LIMITS } from '../../common/decimal/is-decimal-string.js';
 import { dec, toFixedString } from '../../common/decimal/decimal.js';
 import {
   BusinessRuleProblem,
@@ -25,7 +27,12 @@ import { CostLedgerService } from '../cost-ledger/cost-ledger.service.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { NumberingService } from '../numbering/numbering.service.js';
 import { type LineAmounts, lineAmounts, totals } from './expense-rules.js';
-import type { ExpenseQueryDto, SaveExpenseDto, VoidExpenseDto } from './expenses.dto.js';
+import type {
+  CalculateExpenseDto,
+  ExpenseQueryDto,
+  SaveExpenseDto,
+  VoidExpenseDto,
+} from './expenses.dto.js';
 
 const NUMBER = { key: 'expense', prefix: 'KI' };
 
@@ -234,6 +241,27 @@ export class ExpensesService {
         : null,
       version: row.version,
     };
+  }
+
+  /**
+   * Amounts for lines being typed: incomplete lines (unparsable numbers, unknown VAT rate)
+   * come back as null and count as zero in the totals.
+   */
+  async calculate(dto: CalculateExpenseDto): Promise<ExpenseCalculation> {
+    const quantity = decimalStringPattern(DECIMAL_LIMITS.quantity);
+    const price = decimalStringPattern(DECIMAL_LIMITS.unitPrice);
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const vats = await this.lookup<{ id: string; rate_percent: string }>(
+      'SELECT id, rate_percent::text FROM vat_rates WHERE id = ANY($1::uuid[])',
+      dto.lines.flatMap((l) => (uuid.test(l.vatRateId) ? [l.vatRateId] : [])),
+    );
+    const lines = dto.lines.map((l) => {
+      const vat = vats.get(l.vatRateId);
+      return vat && quantity.test(l.quantity) && price.test(l.unitPriceNet)
+        ? lineAmounts(l.quantity, l.unitPriceNet, vat.rate_percent)
+        : null;
+    });
+    return { lines, totals: totals(lines.filter((l): l is LineAmounts => l !== null)) };
   }
 
   @Transactional()

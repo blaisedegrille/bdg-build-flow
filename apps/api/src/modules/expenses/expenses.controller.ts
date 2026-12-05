@@ -12,9 +12,16 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import type { Expense, ExpenseSummary, ItemResponse, ListResponse } from '@buildflow/contracts';
+import type {
+  Expense,
+  ExpenseCalculation,
+  ExpenseSummary,
+  ItemResponse,
+  ListResponse,
+} from '@buildflow/contracts';
 import { RequirePermissions } from '../access-control/access.decorators.js';
 import {
+  CalculateExpenseDto,
   ExpenseQueryDto,
   ExpenseVersionDto,
   SaveExpenseDto,
@@ -32,6 +39,13 @@ export class ExpensesController {
   @RequirePermissions('finance.read')
   list(@Query() q: ExpenseQueryDto): Promise<ListResponse<ExpenseSummary>> {
     return this.expenses.list(q);
+  }
+
+  @Post('calculate')
+  @RequirePermissions('finance.manage')
+  @HttpCode(HttpStatus.OK)
+  async calculate(@Body() body: CalculateExpenseDto): Promise<ItemResponse<ExpenseCalculation>> {
+    return { data: await this.expenses.calculate(body) };
   }
 
   @Get(':id')

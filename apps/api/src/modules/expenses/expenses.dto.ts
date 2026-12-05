@@ -3,6 +3,7 @@ import {
   EXPENSE_ALLOCATIONS,
   EXPENSE_STATUSES,
   PAYMENT_STATUSES,
+  type CalculateExpenseRequest,
   type CostCategory,
   type ExpenseAllocation,
   type ExpenseLineInput,
@@ -171,4 +172,26 @@ export class ExpenseQueryDto extends PageQueryDto {
   @IsOptional()
   @Matches(DATE, { message: 'to must be a date (YYYY-MM-DD)' })
   to?: string;
+}
+
+class CalculateLineDto {
+  @IsString()
+  @MaxLength(40)
+  quantity!: string;
+
+  @IsString()
+  @MaxLength(40)
+  unitPriceNet!: string;
+
+  @IsString()
+  @MaxLength(40)
+  vatRateId!: string;
+}
+
+export class CalculateExpenseDto implements CalculateExpenseRequest {
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => CalculateLineDto)
+  lines!: CalculateLineDto[];
 }

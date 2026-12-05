@@ -1,12 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   type OnInit,
   inject,
   input,
   signal,
 } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -69,6 +70,7 @@ export interface MaterialRef {
 export class MaterialPicker implements OnInit {
   readonly control = input.required<FormControl<MaterialRef | null>>();
   private readonly api = inject(CatalogApi);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly text = new FormControl('', { nonNullable: true });
   private readonly started = signal(false);
@@ -90,6 +92,12 @@ export class MaterialPicker implements OnInit {
     const v = this.control().value;
     this.text.setValue(v ? `${v.name}` : '', { emitEvent: false });
     if (this.control().disabled) this.text.disable();
+    // Follow values set from outside, e.g. a form filled after loading.
+    this.control()
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((m) => {
+        if (m) this.text.setValue(m.name, { emitEvent: false });
+      });
   }
 
   protected readonly display = (v: MaterialRef | string | null): string =>
