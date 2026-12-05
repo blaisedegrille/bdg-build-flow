@@ -78,6 +78,19 @@
         >{{ q.project.projectNo }} · {{ q.project.name }}</a
       >
     }
+    @if (r.sourceEstimate; as src) {
+      <span class="source">
+        <ng-container i18n>Költségvetésből:</ng-container>
+        <a [routerLink]="['/estimates', src.estimateId]" [queryParams]="{ rev: src.revisionId }"
+          >{{ src.estimateNo }} ({{ src.revisionNo }}.)</a
+        >
+        @if (src.netPrice !== r.netTotal) {
+          <span class="differs" i18n
+            >eltér: a költségvetés nettó ára {{ src.netPrice | bfMoney: r.currency }}</span
+          >
+        }
+      </span>
+    }
     @if (q.revisions.length > 1) {
       <mat-form-field class="revision" subscriptSizing="dynamic">
         <mat-label i18n>Változat</mat-label>

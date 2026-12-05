@@ -19,6 +19,7 @@ import type {
   CostEstimate,
   CostEstimateSummary,
   ItemResponse,
+  Quotation,
   ListResponse,
 } from '@buildflow/contracts';
 import type { Response } from 'express';
@@ -37,8 +38,10 @@ import {
   SaveSectionDto,
   UpdateCostEstimateDto,
   VersionDto,
+  GenerateQuotationDto,
 } from './cost-estimates.dto.js';
 import { CostEstimatesService } from './cost-estimates.service.js';
+import { EstimateQuotationService } from './estimate-quotation.service.js';
 
 /** RFC 6266 attachment header with an ASCII fallback and the UTF-8 name. */
 function attachment(name: string): string {
@@ -59,6 +62,7 @@ export class CostEstimatesController {
   constructor(
     private readonly estimates: CostEstimatesService,
     private readonly exports: CostEstimateExportsService,
+    private readonly generation: EstimateQuotationService,
   ) {}
 
   @Get()
@@ -249,6 +253,18 @@ export class CostEstimatesController {
     @CurrentAuthUser() user: AuthUser,
   ): Result {
     return { data: await this.estimates.duplicate(user, id, query.revisionId) };
+  }
+
+  /** W2: a draft quotation from the shown (finalized) revision. */
+  @Post(':id/quotation')
+  @RequirePermissions('cost-estimation.read', 'quotations.create')
+  async generateQuotation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: GenerateQuotationDto,
+    @Query() query: EstimateRevisionQueryDto,
+    @CurrentAuthUser() user: AuthUser,
+  ): Promise<ItemResponse<Quotation>> {
+    return { data: await this.generation.generate(user, id, body, query.revisionId) };
   }
 
   // Exports -------------------------------------------------------------------------------

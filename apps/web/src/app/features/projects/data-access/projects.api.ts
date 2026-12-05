@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
+  ProjectCommercials,
   ActivityLogEntry,
   AddProjectMemberRequest,
   ChangeProjectStatusRequest,
@@ -82,6 +83,15 @@ export class ProjectsApi {
     return this.http
       .delete<ListResponse<ProjectMember>>(this.url(`/${id}/members/${employeeId}`))
       .pipe(map(rows));
+  }
+
+  /** Contract value, budget and planned materials; parts the user may not see are null. */
+  commercials(id: string, budgetId?: string): Observable<ProjectCommercials> {
+    return this.http
+      .get<ItemResponse<ProjectCommercials>>(this.url(`/${id}/commercials`), {
+        params: budgetId ? { budgetId } : {},
+      })
+      .pipe(map(data));
   }
 
   phases(id: string): Observable<ProjectPhase[]> {

@@ -19,6 +19,7 @@ import {
   type EstimateItem,
   type EstimateSection,
   type EstimateStatus,
+  type Quotation,
 } from '@buildflow/contracts';
 import { Store } from '@ngrx/store';
 import type { Observable } from 'rxjs';
@@ -36,6 +37,7 @@ import {
   ESTIMATE_STATUS_LABELS,
 } from '../ui/estimate-labels';
 import { EstimateSettingsDialog } from '../ui/estimate-settings-dialog';
+import { GenerateQuotationDialog } from '../ui/generate-quotation-dialog';
 import { ItemDialog, type ItemDialogData } from '../ui/item-dialog';
 import { SectionDialog, type SectionDialogData } from '../ui/section-dialog';
 
@@ -81,6 +83,7 @@ export class EstimatePage {
       update: hasPermission(g, 'cost-estimation.update'),
       finalize: hasPermission(g, 'cost-estimation.finalize'),
       internal: hasPermission(g, 'cost-estimation.view-internal'),
+      quote: hasPermission(g, 'quotations.create'),
     };
   });
 
@@ -283,6 +286,24 @@ export class EstimatePage {
     }).subscribe((ok) => {
       if (ok) this.run(this.api.archive(e.id), $localize`Archiválva.`);
     });
+  }
+
+  protected generateQuotation(e: CostEstimate): void {
+    this.dialog
+      .open<GenerateQuotationDialog, CostEstimate, Quotation>(GenerateQuotationDialog, {
+        data: e,
+        width: '640px',
+        maxWidth: '96vw',
+        autoFocus: false,
+      })
+      .afterClosed()
+      .subscribe((q) => {
+        if (!q) return;
+        this.snackBar.open($localize`Ajánlat készült: ${q.quotationNo}`, undefined, {
+          duration: 3000,
+        });
+        void this.router.navigate(['/quotations', q.id]);
+      });
   }
 
   protected duplicate(e: CostEstimate): void {

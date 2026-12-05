@@ -4,6 +4,8 @@ import {
   ADDITION_METHODS,
   ESTIMATE_STATUSES,
   PRICING_MODES,
+  QUOTATION_DETAIL_LEVELS,
+  QUOTATION_KINDS,
   RATE_BASES,
   USAGE_MODES,
   type AdditionBase,
@@ -15,8 +17,11 @@ import {
   type EstimateLaborInput,
   type EstimateMaterialInput,
   type EstimateStatus,
+  type GenerateQuotationRequest,
   type MoveRequest,
   type PricingMode,
+  type QuotationDetailLevel,
+  type QuotationKind,
   type RateBasis,
   type RefreshPricesRequest,
   type SaveAdditionsRequest,
@@ -357,4 +362,27 @@ export class EstimatePdfQueryDto extends EstimateRevisionQueryDto {
   @IsOptional()
   @IsIn(['internal', 'external'])
   variant?: 'internal' | 'external';
+}
+
+export class GenerateQuotationDto implements GenerateQuotationRequest {
+  @IsIn(QUOTATION_DETAIL_LEVELS)
+  detail!: QuotationDetailLevel;
+
+  @IsOptional()
+  @IsIn(QUOTATION_KINDS)
+  kind?: QuotationKind;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  title?: string;
+
+  @IsOptional()
+  @IsUUID()
+  customerId?: string | null;
+
+  @IsOptional()
+  @IsUUID()
+  projectId?: string | null;
 }

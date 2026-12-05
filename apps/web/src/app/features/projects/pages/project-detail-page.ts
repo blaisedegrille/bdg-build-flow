@@ -41,8 +41,10 @@ import { MemberDialog, type MemberDialogData } from '../ui/member-dialog';
 import { PhaseDialog, type PhaseDialogData } from '../ui/phase-dialog';
 import { ProjectDialog, type ProjectDialogData } from '../ui/project-dialog';
 import { StatusDialog } from '../ui/status-dialog';
+import { ProjectCommercials } from '../ui/project-commercials';
 
-export const PROJECT_TABS = ['overview', 'phases', 'tasks', 'notes', 'history'] as const;
+export const PROJECT_TABS = ['overview', 'phases', 'tasks', 'finance', 'notes', 'history'] as const;
+const tab = (name: (typeof PROJECT_TABS)[number]) => PROJECT_TABS.indexOf(name);
 
 const DIALOG = { width: '720px', maxWidth: '95vw' };
 
@@ -62,6 +64,7 @@ const DIALOG = { width: '720px', maxWidth: '95vw' };
     MatProgressBarModule,
     MatTabsModule,
     MatTooltipModule,
+    ProjectCommercials,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './project-detail-page.html',
@@ -109,7 +112,7 @@ export class ProjectDetailPage {
     stream: ({ params }) => this.api.phases(params),
   });
   protected readonly tasks = rxResource({
-    params: () => (this.tabIndex() === 2 ? this.id() : null),
+    params: () => (this.tabIndex() === tab('tasks') ? this.id() : null),
     stream: ({ params }) =>
       params
         ? this.tasksApi.list({
@@ -121,16 +124,17 @@ export class ProjectDetailPage {
         : of(null),
   });
   protected readonly history = rxResource({
-    params: () => (this.tabIndex() === 4 ? this.id() : null),
+    params: () => (this.tabIndex() === tab('history') ? this.id() : null),
     stream: ({ params }) => (params ? this.api.statusHistory(params) : of(null)),
   });
   protected readonly activity = rxResource({
-    params: () => (this.tabIndex() === 4 ? this.id() : null),
+    params: () => (this.tabIndex() === tab('history') ? this.id() : null),
     stream: ({ params }) => (params ? this.api.activity(params, 1, 50) : of(null)),
   });
 
   protected readonly quotations = rxResource({
-    params: () => (this.tabIndex() === 0 && this.canSeeQuotations() ? this.id() : null),
+    params: () =>
+      this.tabIndex() === tab('overview') && this.canSeeQuotations() ? this.id() : null,
     stream: ({ params }) =>
       params
         ? this.quotationsApi.list({

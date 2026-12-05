@@ -4,9 +4,11 @@ import type {
   CostEstimate,
   CostEstimateSummary,
   CreateCostEstimateRequest,
+  GenerateQuotationRequest,
   ItemResponse,
   ListResponse,
   MoveRequest,
+  Quotation,
   RefreshPricesRequest,
   SaveAdditionsRequest,
   SaveItemRequest,
@@ -160,6 +162,19 @@ export class EstimatesApi {
         params: revisionId ? { revisionId } : {},
       }),
     );
+  }
+
+  /** W2: a draft quotation from the given (finalized) revision. */
+  generateQuotation(
+    id: string,
+    body: GenerateQuotationRequest,
+    revisionId?: string,
+  ): Observable<Quotation> {
+    return this.http
+      .post<ItemResponse<Quotation>>(apiUrl(`cost-estimates/${id}/quotation`), body, {
+        params: revisionId ? { revisionId } : {},
+      })
+      .pipe(map((r) => r.data));
   }
 
   /** Downloads as blobs, so the access token header is sent. */

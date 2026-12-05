@@ -30,6 +30,7 @@ import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import { FileStorageService } from '../files/file-storage.service.js';
 import { NumberingService } from '../numbering/numbering.service.js';
 import { PdfRenderer } from '../pdf/pdf-renderer.js';
+import { ProjectSetupService } from '../project-setup/project-setup.service.js';
 import {
   type DiscountType as EngineDiscountType,
   QUOTATION_CALC_ENGINE_VERSION,
@@ -91,6 +92,7 @@ interface RevisionRow {
   company_snapshot: QuotationPartySnapshot | null;
   pdf_file_id: string | null;
   calc_engine_version: string;
+  source_ce_revision_id: string | null;
   sent_at: Date | null;
   decided_at: Date | null;
   decided_by: string | null;
@@ -148,6 +150,28 @@ interface PricedItem {
   vatRateId: string;
   vatRateCode: string;
   vatRatePercent: string;
+  sourceCeSectionId?: string | null;
+  sourceCeItemId?: string | null;
+}
+
+/** A quotation generated from a finalized estimate revision (W2). */
+export interface GeneratedQuotation {
+  customerId: string;
+  projectId: string | null;
+  kind: QuotationKind;
+  title: string;
+  currency: string;
+  sourceCeRevisionId: string;
+  vatRateId: string;
+  lines: {
+    description: string;
+    quantity: string;
+    unitId: string | null;
+    unitCode: string;
+    unitPrice: string;
+    sourceSectionId: string | null;
+    sourceItemId: string | null;
+  }[];
 }
 
 const SUMMARY_SELECT = `
@@ -226,6 +250,7 @@ export class QuotationsService {
     private readonly numbering: NumberingService,
     private readonly files: FileStorageService,
     private readonly pdf: PdfRenderer,
+    private readonly projectSetup: ProjectSetupService,
   ) {}
 
   private query<T>(sql: string, params: unknown[] = []): Promise<T> {
@@ -424,8 +449,37 @@ export class QuotationsService {
       lockedAt: r.locked_at?.toISOString() ?? null,
       hasPdf: r.pdf_file_id !== null,
       calcEngineVersion: r.calc_engine_version,
+      sourceEstimate: await this.sourceEstimate(r.source_ce_revision_id),
       version: r.version,
     };
+  }
+
+  private async sourceEstimate(
+    revisionId: string | null,
+  ): Promise<QuotationRevision['sourceEstimate']> {
+    if (!revisionId) return null;
+    const [row] = await this.query<
+      {
+        estimate_id: string;
+        estimate_no: string;
+        revision_no: number;
+        net_price: string;
+      }[]
+    >(
+      `SELECT e.id AS estimate_id, e.estimate_no, r.revision_no, r.net_price::text
+         FROM cost_estimate_revisions r JOIN cost_estimates e ON e.id = r.cost_estimate_id
+        WHERE r.id = $1`,
+      [revisionId],
+    );
+    return row
+      ? {
+          estimateId: row.estimate_id,
+          estimateNo: row.estimate_no,
+          revisionId,
+          revisionNo: row.revision_no,
+          netPrice: row.net_price,
+        }
+      : null;
   }
 
   // ------------------------------------------------------------------ writing
@@ -486,6 +540,92 @@ export class QuotationsService {
       entityId: q!.id,
       projectId: dto.projectId ?? null,
       summary: `Új ajánlat: ${quotationNo} ${dto.title.trim()}`,
+    });
+    return this.load(await this.header(user, q!.id, 'quotations.read'));
+  }
+
+  /**
+   * W2: a draft quotation from a finalized estimate revision. The caller (cost estimates)
+   * has checked the estimate; this checks the parties and writes the quotation.
+   */
+  @Transactional()
+  async createGenerated(user: AuthUser, g: GeneratedQuotation): Promise<Quotation> {
+    if (!user.permissions['quotations.create']) throw forbidden();
+    await this.assertCustomer(g.customerId);
+    if (g.projectId) await this.assertProject(user, g.projectId, g.customerId);
+    if (g.kind !== 'original' && !g.projectId) {
+      throw new ValidationProblem([
+        { field: 'projectId', code: 'required', message: 'A change order belongs to a project.' },
+      ]);
+    }
+    const codes = [...new Set(g.lines.filter((l) => !l.unitId).map((l) => l.unitCode))];
+    const byCode = new Map(
+      (
+        await this.query<{ id: string; code: string }[]>(
+          `SELECT id, code FROM units WHERE code = ANY($1::text[]) AND is_active`,
+          [codes],
+        )
+      ).map((u) => [u.code, u.id]),
+    );
+    const missing = codes.filter((c) => !byCode.has(c));
+    if (missing.length > 0) {
+      throw new BusinessRuleProblem(`Unknown unit: ${missing.join(', ')}.`, [
+        { field: 'unitCode', code: 'notFound', message: 'Unknown unit.' },
+      ]);
+    }
+    const resolved = await this.resolveItems(
+      g.lines.map((l) => ({
+        description: l.description,
+        quantity: l.quantity,
+        unitId: l.unitId ?? byCode.get(l.unitCode)!,
+        unitPrice: l.unitPrice,
+        vatRateId: g.vatRateId,
+      })),
+    );
+    const items = resolved.map((item, i) => ({
+      ...item,
+      sourceCeSectionId: g.lines[i]!.sourceSectionId,
+      sourceCeItemId: g.lines[i]!.sourceItemId,
+    }));
+    const [defaults] = await this.query<
+      { today: string; validity: number; payment_terms: string | null; terms: string | null }[]
+    >(
+      `SELECT ${TODAY}::text AS today, quotation_validity_days AS validity,
+              default_payment_terms AS payment_terms, default_quotation_terms AS terms
+         FROM company_profile WHERE id = 1`,
+    );
+    const quotationNo = await this.numbering.next(QUOTATION_NUMBER);
+    const [q] = await this.query<{ id: string }[]>(
+      `INSERT INTO quotations (quotation_no, customer_id, project_id, kind, title, created_by, updated_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $6) RETURNING id`,
+      [quotationNo, g.customerId, g.projectId, g.kind, g.title, this.userId],
+    );
+    const revisionId = await this.insertRevision(q!.id, 1, {
+      title: g.title,
+      description: null,
+      notes: defaults!.terms,
+      paymentTerms: defaults!.payment_terms,
+      issueDate: defaults!.today,
+      validUntil: addDays(defaults!.today, defaults!.validity),
+      currency: g.currency,
+      discountType: 'none',
+      discountValue: '0',
+    });
+    await this.query(`UPDATE quotation_revisions SET source_ce_revision_id = $1 WHERE id = $2`, [
+      g.sourceCeRevisionId,
+      revisionId,
+    ]);
+    await this.writeItems(revisionId, items, 'none', '0');
+    await this.query(`UPDATE quotations SET current_revision_id = $1 WHERE id = $2`, [
+      revisionId,
+      q!.id,
+    ]);
+    await this.activity.record({
+      action: 'quotation.created',
+      entityType: 'quotation',
+      entityId: q!.id,
+      projectId: g.projectId,
+      summary: `Ajánlat költségvetésből: ${quotationNo} ${g.title}`,
     });
     return this.load(await this.header(user, q!.id, 'quotations.read'));
   }
@@ -656,7 +796,7 @@ export class QuotationsService {
     return this.load(await this.header(user, id, 'quotations.read'));
   }
 
-  /** Records the customer's answer to the sent revision. Project setup follows in Phase 3d. */
+  /** Records the customer's answer to the sent revision; acceptance runs project setup (W4). */
   @Transactional()
   async decide(user: AuthUser, id: string, dto: QuotationDecisionDto): Promise<Quotation> {
     const h = await this.header(user, id, 'quotations.approve', true);
@@ -680,11 +820,13 @@ export class QuotationsService {
       ]);
     }
     await this.setStatus(id, dto.decision);
+    // W4/W8: project, status, budget and material requirements, in this transaction.
+    if (dto.decision === 'accepted') await this.projectSetup.quotationAccepted(id);
     await this.activity.record({
       action: `quotation.${dto.decision}`,
       entityType: 'quotation',
       entityId: id,
-      projectId: h.project_id,
+      projectId: (await this.header(user, id, 'quotations.read')).project_id,
       summary:
         dto.decision === 'accepted'
           ? `Ajánlat elfogadva: ${h.quotation_no}`
@@ -897,6 +1039,12 @@ export class QuotationsService {
       discountType: rev.discount_type,
       discountValue: rev.discount_value,
     });
+    if (rev.source_ce_revision_id) {
+      await this.query(`UPDATE quotation_revisions SET source_ce_revision_id = $1 WHERE id = $2`, [
+        rev.source_ce_revision_id,
+        newId,
+      ]);
+    }
     await this.query(
       `INSERT INTO quotation_items (revision_id, sort_order, category, description, quantity, unit_id, unit_code,
                                     unit_price, discount_percent, vat_rate_id, vat_rate_code, vat_rate_percent,
@@ -992,8 +1140,9 @@ export class QuotationsService {
       await this.query(
         `INSERT INTO quotation_items (revision_id, sort_order, category, description, quantity, unit_id, unit_code,
                                       unit_price, discount_percent, vat_rate_id, vat_rate_code, vat_rate_percent,
-                                      net_amount, document_discount_amount, vat_amount, gross_amount)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
+                                      net_amount, document_discount_amount, vat_amount, gross_amount,
+                                      source_ce_section_id, source_ce_item_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
         [
           revisionId,
           i + 1,
@@ -1011,6 +1160,8 @@ export class QuotationsService {
           toFixedString(p.documentDiscountAmount),
           toFixedString(p.vatAmount),
           toFixedString(p.grossAmount),
+          item.sourceCeSectionId ?? null,
+          item.sourceCeItemId ?? null,
         ],
       );
     }

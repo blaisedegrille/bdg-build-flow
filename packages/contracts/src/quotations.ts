@@ -106,7 +106,18 @@ export interface QuotationRevision extends QuotationRevisionRef {
   lockedAt: string | null;
   hasPdf: boolean;
   calcEngineVersion: string;
+  /** The finalized estimate revision this one was generated from (Phase 3d). */
+  sourceEstimate: QuotationEstimateSource | null;
   version: number;
+}
+
+export interface QuotationEstimateSource {
+  estimateId: string;
+  estimateNo: string;
+  revisionId: string;
+  revisionNo: number;
+  /** The estimate's net price; the quotation may differ after later edits. */
+  netPrice: string;
 }
 
 export interface Quotation {

@@ -62,11 +62,17 @@
           </button>
         }
         @if (can().update) {
-          <button mat-flat-button (click)="revise(e)" [disabled]="busy()">
+          <button mat-stroked-button (click)="revise(e)" [disabled]="busy()">
             <mat-icon svgIcon="edit" />
             <ng-container i18n>Új változat</ng-container>
           </button>
         }
+      }
+      @if (r.finalizedAt && can().quote) {
+        <button mat-flat-button (click)="generateQuotation(e)" [disabled]="busy()">
+          <mat-icon svgIcon="request_quote" />
+          <ng-container i18n>Ajánlat készítése</ng-container>
+        </button>
       }
     }
   </bf-page-header>

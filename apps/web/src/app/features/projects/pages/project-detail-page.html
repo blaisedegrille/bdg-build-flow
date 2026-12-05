@@ -285,6 +285,14 @@
       </div>
     </mat-tab>
 
+    <mat-tab i18n-label label="Pénzügy">
+      <ng-template matTabContent>
+        <div class="tab-body">
+          <bf-project-commercials [project]="p" />
+        </div>
+      </ng-template>
+    </mat-tab>
+
     <mat-tab i18n-label label="Jegyzetek">
       <div class="tab-body narrow">
         <section class="card">

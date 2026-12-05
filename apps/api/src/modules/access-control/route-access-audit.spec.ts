@@ -10,6 +10,7 @@ import { CustomersController } from '../customers/customers.controller.js';
 import { CostEstimatesController } from '../cost-estimates/cost-estimates.controller.js';
 import { DashboardController } from '../dashboard/dashboard.module.js';
 import { ProjectsController } from '../projects/projects.controller.js';
+import { ProjectSetupController } from '../project-setup/project-setup.controller.js';
 import {
   MaterialCategoriesController,
   MaterialsController,
@@ -93,6 +94,7 @@ describe('findUnprotectedRoutes', () => {
         WorkCategoriesController,
         WorkItemTemplatesController,
         CostEstimatesController,
+        ProjectSetupController,
         DashboardController,
       ),
     ).resolves.toEqual([]);

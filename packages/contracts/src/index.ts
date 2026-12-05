@@ -2,6 +2,7 @@ export * from './api.js';
 export * from './auth.js';
 export * from './catalog.js';
 export * from './colors.js';
+export * from './commercials.js';
 export * from './company.js';
 export * from './customers.js';
 export * from './dashboard.js';

@@ -34,7 +34,9 @@ export interface DecisionDialogData {
         @if (data.decision === 'accepted') {
           <ng-container i18n
             >A(z) {{ data.quotationNo }} ajánlatot az ügyfél elfogadta. Ez a változat ezután nem
-            módosítható; eltérésekre pótmunka-ajánlat készíthető.</ng-container
+            módosítható; eltérésekre pótmunka-ajánlat készíthető. Ha nincs még projekt, létrejön; a
+            költségvetéssel készült ajánlatból a projekt költségkerete és tervezett anyagszükséglete
+            is.</ng-container
           >
         } @else {
           <ng-container i18n
