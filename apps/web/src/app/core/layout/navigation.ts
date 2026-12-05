@@ -60,6 +60,12 @@ export const NAVIGATION: NavGroup[] = [
         permission: 'inventory.read',
       },
       {
+        path: '/inventory',
+        label: $localize`Készlet`,
+        icon: 'warehouse',
+        permission: 'inventory.read',
+      },
+      {
         path: '/suppliers',
         label: $localize`Szállítók`,
         icon: 'local_shipping',

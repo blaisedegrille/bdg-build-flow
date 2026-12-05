@@ -1,0 +1,380 @@
+<bf-page-header
+  i18n-title
+  title="Készlet"
+  i18n-subtitle
+  subtitle="Raktárkészlet átlagáron, mozgások, projektfoglalások."
+>
+  @if (can().move) {
+    <button mat-stroked-button [matMenuTriggerFor]="moveMenu">
+      <mat-icon svgIcon="swap_horiz" />
+      <ng-container i18n>Mozgás</ng-container>
+    </button>
+    <mat-menu #moveMenu="matMenu" xPosition="before">
+      <button mat-menu-item (click)="record('issue')">
+        <mat-icon svgIcon="output" />
+        <span i18n>Kiadás projektre</span>
+      </button>
+      <button mat-menu-item (click)="record('return')">
+        <mat-icon svgIcon="undo" />
+        <span i18n>Visszavét projektről</span>
+      </button>
+      <button mat-menu-item (click)="record('transfer')">
+        <mat-icon svgIcon="swap_horiz" />
+        <span i18n>Áthelyezés</span>
+      </button>
+      @if (can().adjust) {
+        <button mat-menu-item (click)="record('adjust')">
+          <mat-icon svgIcon="tune" />
+          <span i18n>Korrekció, selejt</span>
+        </button>
+      }
+    </mat-menu>
+    <button mat-flat-button (click)="record('receipt')">
+      <mat-icon svgIcon="input" />
+      <ng-container i18n>Bevételezés</ng-container>
+    </button>
+  }
+</bf-page-header>
+
+<mat-tab-group
+  [selectedIndex]="tabIndex()"
+  (selectedIndexChange)="selectTab($event)"
+  mat-stretch-tabs="false"
+  animationDuration="0"
+>
+  <mat-tab i18n-label label="Készlet" />
+  <mat-tab i18n-label label="Mozgások" />
+  <mat-tab i18n-label label="Foglalások" />
+  <mat-tab i18n-label label="Raktárak" />
+</mat-tab-group>
+
+<div class="toolbar">
+  @if (tab() === 'stock') {
+    <mat-form-field class="search" subscriptSizing="dynamic">
+      <mat-icon matPrefix svgIcon="search" />
+      <mat-label i18n>Anyag neve vagy cikkszáma</mat-label>
+      <input
+        matInput
+        type="search"
+        [ngModel]="list.query().filters['search'] ?? ''"
+        (keyup.enter)="setFilter('search', searchInput.value.trim())"
+        (search)="setFilter('search', searchInput.value.trim())"
+        #searchInput
+      />
+    </mat-form-field>
+  }
+  @if (tab() === 'stock' || tab() === 'movements') {
+    <mat-form-field class="filter" subscriptSizing="dynamic">
+      <mat-label i18n>Raktár</mat-label>
+      <mat-select
+        [value]="list.query().filters['warehouseId'] ?? ''"
+        (valueChange)="setFilter('warehouseId', $event)"
+      >
+        <mat-option value="" i18n>Mind</mat-option>
+        @for (w of warehouses.value() ?? []; track w.id) {
+          <mat-option [value]="w.id">{{ w.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  @if (tab() === 'stock') {
+    <mat-slide-toggle
+      [checked]="list.query().filters['belowMinimum'] === 'true'"
+      (change)="setFilter('belowMinimum', $event.checked ? 'true' : '')"
+      i18n
+      >Minimum alatt</mat-slide-toggle
+    >
+  }
+  @if (tab() === 'movements') {
+    <mat-form-field class="filter" subscriptSizing="dynamic">
+      <mat-label i18n>Fajta</mat-label>
+      <mat-select
+        [value]="list.query().filters['type'] ?? ''"
+        (valueChange)="setFilter('type', $event)"
+      >
+        <mat-option value="" i18n>Mind</mat-option>
+        @for (t of movementTypes; track t) {
+          <mat-option [value]="t">{{ typeLabels[t] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  @if (tab() === 'reservations') {
+    <mat-form-field class="filter" subscriptSizing="dynamic">
+      <mat-label i18n>Állapot</mat-label>
+      <mat-select
+        [value]="list.query().filters['status'] ?? ''"
+        (valueChange)="setFilter('status', $event)"
+      >
+        <mat-option value="" i18n>Mind</mat-option>
+        <mat-option value="active" i18n>Aktív</mat-option>
+        <mat-option value="fulfilled" i18n>Teljesült</mat-option>
+        <mat-option value="released" i18n>Feloldva</mat-option>
+      </mat-select>
+    </mat-form-field>
+  }
+  @if (tab() === 'warehouses' && can().manage) {
+    <span class="spacer"></span>
+    <button mat-stroked-button (click)="editWarehouse()">
+      <mat-icon svgIcon="add" />
+      <ng-container i18n>Új raktár</ng-container>
+    </button>
+  }
+</div>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<div class="table-card">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <div class="table-scroll">
+    @switch (tab()) {
+      @case ('stock') {
+        <table mat-table [dataSource]="stock.value()?.data ?? []">
+          <ng-container matColumnDef="material">
+            <th mat-header-cell *matHeaderCellDef i18n>Anyag</th>
+            <td mat-cell *matCellDef="let s">
+              <a [routerLink]="['/materials', s.material.id]">{{ s.material.name }}</a>
+              <div class="secondary">
+                {{ s.material.sku }}
+                @if (s.belowMinimum) {
+                  · <span class="warn" i18n>minimum alatt</span>
+                }
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="warehouse">
+            <th mat-header-cell *matHeaderCellDef i18n>Raktár</th>
+            <td mat-cell *matCellDef="let s">{{ s.warehouse.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="onHand">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Készleten</th>
+            <td mat-cell *matCellDef="let s" class="num nowrap">
+              {{ s.qtyOnHand | bfDecimal: 4 : true }} {{ s.material.unitCode }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="reserved">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Foglalt</th>
+            <td mat-cell *matCellDef="let s" class="num nowrap">
+              {{ s.qtyReserved | bfDecimal: 4 : true }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="available">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Szabad</th>
+            <td mat-cell *matCellDef="let s" class="num nowrap">
+              <strong>{{ s.qtyAvailable | bfDecimal: 4 : true }}</strong>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="avg">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Átlagár</th>
+            <td mat-cell *matCellDef="let s" class="num nowrap">{{ s.avgUnitCost | bfMoney }}</td>
+          </ng-container>
+          <ng-container matColumnDef="value">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Érték</th>
+            <td mat-cell *matCellDef="let s" class="num nowrap">{{ s.stockValue | bfMoney }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="stockColumns()"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: stockColumns()"
+            [class.clickable]="can().move"
+            [attr.tabindex]="can().move ? 0 : null"
+            (click)="can().move && record('issue', row)"
+            (keydown.enter)="can().move && record('issue', row)"
+          ></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="empty" [attr.colspan]="stockColumns().length" i18n>
+              Nincs készlet. Bevételezéssel vagy nyitókészlettel kezdhetsz.
+            </td>
+          </tr>
+        </table>
+      }
+      @case ('movements') {
+        <table mat-table [dataSource]="movements.value()?.data ?? []">
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef i18n>Dátum</th>
+            <td mat-cell *matCellDef="let m" class="nowrap">
+              {{ m.occurredAt | date: 'yyyy. MM. dd. HH:mm' }}
+              <div class="secondary">{{ m.movementNo }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef i18n>Mozgás</th>
+            <td mat-cell *matCellDef="let m">
+              {{ typeName(m.type) }}
+              @if (m.project) {
+                <div class="secondary">
+                  <a [routerLink]="['/projects', m.project.id]">{{ m.project.projectNo }}</a>
+                  {{ m.project.name }}
+                </div>
+              } @else if (m.supplier) {
+                <div class="secondary">{{ m.supplier.name }}</div>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="material">
+            <th mat-header-cell *matHeaderCellDef i18n>Anyag</th>
+            <td mat-cell *matCellDef="let m">
+              {{ m.material.name }}
+              <div class="secondary">{{ m.material.sku }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="warehouse">
+            <th mat-header-cell *matHeaderCellDef i18n>Raktár</th>
+            <td mat-cell *matCellDef="let m">{{ m.warehouse.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="qty">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Mennyiség</th>
+            <td
+              mat-cell
+              *matCellDef="let m"
+              class="num nowrap"
+              [class.out]="m.qtyDelta.startsWith('-')"
+            >
+              {{ m.qtyDelta.startsWith('-') ? '' : '+' }}{{ m.qtyDelta | bfDecimal: 4 : true }}
+              {{ m.material.unitCode }}
+              <div class="secondary">
+                <ng-container i18n>marad</ng-container> {{ m.qtyAfter | bfDecimal: 4 : true }}
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="cost">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Érték</th>
+            <td mat-cell *matCellDef="let m" class="num nowrap">
+              {{ m.totalCost | bfMoney }}
+              <div class="secondary">{{ m.unitCost | bfMoney }} / {{ m.material.unitCode }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="ref">
+            <th mat-header-cell *matHeaderCellDef i18n>Megjegyzés</th>
+            <td mat-cell *matCellDef="let m">
+              {{ m.documentRef }}
+              @if (m.notes) {
+                <div class="secondary">{{ m.notes }}</div>
+              }
+              <div class="secondary">{{ m.createdBy?.fullName }}</div>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="movementColumns()"></tr>
+          <tr mat-row *matRowDef="let row; columns: movementColumns()"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="empty" [attr.colspan]="movementColumns().length" i18n>
+              Nincs a szűrésnek megfelelő mozgás.
+            </td>
+          </tr>
+        </table>
+      }
+      @case ('reservations') {
+        <table mat-table [dataSource]="reservations.value()?.data ?? []">
+          <ng-container matColumnDef="project">
+            <th mat-header-cell *matHeaderCellDef i18n>Projekt</th>
+            <td mat-cell *matCellDef="let r">
+              <a [routerLink]="['/projects', r.project.id]" [queryParams]="{ tab: 'finance' }">{{
+                r.project.projectNo
+              }}</a>
+              <div class="secondary">
+                {{ r.project.name }}
+                @if (r.phase) {
+                  · {{ r.phase.name }}
+                }
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="material">
+            <th mat-header-cell *matHeaderCellDef i18n>Anyag</th>
+            <td mat-cell *matCellDef="let r">
+              {{ r.material.name }}
+              <div class="secondary">{{ r.material.sku }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="warehouse">
+            <th mat-header-cell *matHeaderCellDef i18n>Raktár</th>
+            <td mat-cell *matCellDef="let r">{{ r.warehouse.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="qty">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Kiadva / foglalva</th>
+            <td mat-cell *matCellDef="let r" class="num nowrap">
+              {{ r.qtyFulfilled | bfDecimal: 4 : true }} / {{ r.qtyReserved | bfDecimal: 4 : true }}
+              {{ r.material.unitCode }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef i18n>Állapot</th>
+            <td mat-cell *matCellDef="let r">
+              <bf-status-chip [name]="statusName(r.status)" [color]="statusColor(r.status)" />
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let r" class="num">
+              @if (r.status === 'active' && can().move) {
+                <button mat-button (click)="release(r)" i18n>Feloldás</button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="reservationColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: reservationColumns"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="empty" [attr.colspan]="reservationColumns.length" i18n>
+              Nincs foglalás. A projekt Pénzügy lapján, a tervezett anyagoknál foglalhatsz.
+            </td>
+          </tr>
+        </table>
+      }
+      @case ('warehouses') {
+        <table mat-table [dataSource]="warehouses.value() ?? []">
+          <ng-container matColumnDef="code">
+            <th mat-header-cell *matHeaderCellDef i18n>Kód</th>
+            <td mat-cell *matCellDef="let w">{{ w.code }}</td>
+          </ng-container>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef i18n>Megnevezés</th>
+            <td mat-cell *matCellDef="let w">
+              <strong>{{ w.name }}</strong>
+              @if (w.notes) {
+                <div class="secondary">{{ w.notes }}</div>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="address">
+            <th mat-header-cell *matHeaderCellDef i18n>Hely</th>
+            <td mat-cell *matCellDef="let w">{{ w.address }}</td>
+          </ng-container>
+          <ng-container matColumnDef="flags">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let w">
+              @if (w.isDefault) {
+                <span class="chip" i18n>Alapértelmezett</span>
+              }
+              @if (!w.isActive) {
+                <span class="chip muted" i18n>Inaktív</span>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="warehouseColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: warehouseColumns"
+            [class.clickable]="can().manage"
+            [class.inactive]="!row.isActive"
+            [attr.tabindex]="can().manage ? 0 : null"
+            (click)="can().manage && editWarehouse(row)"
+            (keydown.enter)="can().manage && editWarehouse(row)"
+          ></tr>
+        </table>
+      }
+    }
+  </div>
+  @if (tab() !== 'warehouses') {
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="list.query().page - 1"
+      [pageSize]="list.query().pageSize"
+      [pageSizeOptions]="pageSizes"
+      (page)="onPage($event)"
+    />
+  }
+</div>

@@ -3,7 +3,14 @@
  * lines; a change order adds its estimate's lines to the active version, a reduction
  * subtracts them, an original replaces it.
  */
-import type { BudgetCategory, QuotationItemCategory, QuotationKind } from '@buildflow/contracts';
+import {
+  BUDGET_CATEGORIES,
+  type ActualCosts,
+  type BudgetCategory,
+  type CostPerformance,
+  type QuotationItemCategory,
+  type QuotationKind,
+} from '@buildflow/contracts';
 import { type DecimalInput, dec, toFixedString } from '../../common/decimal/decimal.js';
 
 export interface BudgetLineInput {
@@ -56,4 +63,32 @@ export function categoryOfQuotationLine(category: QuotationItemCategory | null):
     default:
       return 'other';
   }
+}
+
+/**
+ * Budget against actual cost by category. Categories with neither a budget nor a cost are
+ * left out; overhead is budget only.
+ */
+export function costPerformance(
+  budget: Record<BudgetCategory, string> | null,
+  actual: ActualCosts,
+): CostPerformance {
+  const rows = BUDGET_CATEGORIES.map((category) => {
+    const planned = dec(budget?.[category] ?? 0);
+    const spent = dec(category === 'overhead' ? 0 : (actual.byCategory[category] ?? 0));
+    return { category, planned, spent };
+  }).filter((r) => !r.planned.isZero() || !r.spent.isZero());
+  const budgetTotal = rows.reduce((t, r) => t.plus(r.planned), dec(0));
+  const actualTotal = dec(actual.total);
+  return {
+    rows: rows.map((r) => ({
+      category: r.category,
+      budget: toFixedString(r.planned),
+      actual: toFixedString(r.spent),
+      remaining: toFixedString(r.planned.minus(r.spent)),
+    })),
+    budgetTotal: toFixedString(budgetTotal),
+    actualTotal: toFixedString(actualTotal),
+    remaining: toFixedString(budgetTotal.minus(actualTotal)),
+  };
 }

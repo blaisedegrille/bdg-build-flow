@@ -536,6 +536,27 @@ export class MaterialsService {
     );
   }
 
+  /** W5: a warehouse receipt becomes the latest purchase price (supplier-specific if given). */
+  async recordReceiptPrice(
+    materialId: string,
+    supplierId: string | null,
+    unitPrice: string,
+    occurredAt: string,
+    movementId: string,
+  ): Promise<void> {
+    await this.insertPrice(
+      materialId,
+      'purchase',
+      supplierId,
+      unitPrice,
+      occurredAt,
+      'receipt',
+      null,
+      movementId,
+    );
+    await this.refreshPriceCache(materialId);
+  }
+
   private async refreshPriceCache(materialId: string): Promise<void> {
     await this.query(
       `UPDATE materials m SET

@@ -1,17 +1,32 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import {
   type BudgetCategory,
   type BudgetSource,
   type CostEstimate,
+  type MaterialRequirement,
+  type MaterialReservation,
+  type MovementBatch,
   type Project,
+  type RequirementCoverage,
   hasPermission,
 } from '@buildflow/contracts';
 import { Store } from '@ngrx/store';
@@ -24,6 +39,12 @@ import { selectPermissions } from '../../../store/auth/auth.feature';
 import { EstimatesApi } from '../../estimates/data-access/estimates.api';
 import { ESTIMATE_STATUS_COLORS, ESTIMATE_STATUS_LABELS } from '../../estimates/ui/estimate-labels';
 import { NewEstimateDialog, type NewEstimateData } from '../../estimates/ui/new-estimate-dialog';
+import { MovementDialog, type MovementDialogData } from '../../inventory/ui/movement-dialog';
+import { ProjectCostEntries } from '../../inventory/ui/project-cost-entries';
+import {
+  ReservationDialog,
+  type ReservationDialogData,
+} from '../../inventory/ui/reservation-dialog';
 import { ProjectsApi } from '../data-access/projects.api';
 
 export const BUDGET_CATEGORY_LABELS: Record<BudgetCategory, string> = {
@@ -34,6 +55,10 @@ export const BUDGET_CATEGORY_LABELS: Record<BudgetCategory, string> = {
   other: $localize`Egyéb közvetlen`,
   overhead: $localize`Rezsi, kockázat`,
 };
+
+/** "12.5000" → "12.5" for an input field. */
+const trimZeros = (v: string): string =>
+  v.includes('.') ? v.replace(/0+$/, '').replace(/\.$/, '') : v;
 
 const BUDGET_SOURCE_LABELS: Record<BudgetSource, string> = {
   cost_estimate: $localize`költségvetésből`,
@@ -55,6 +80,9 @@ const BUDGET_SOURCE_LABELS: Record<BudgetSource, string> = {
     MatFormFieldModule,
     MatProgressBarModule,
     MatSelectModule,
+    MatIconModule,
+    MatTooltipModule,
+    ProjectCostEntries,
     MoneyPipe,
     DecimalPipe,
     StatusChip,
@@ -70,7 +98,53 @@ const BUDGET_SOURCE_LABELS: Record<BudgetSource, string> = {
     @if (data.value(); as c) {
       <div class="layout">
         <div>
-          @if (c.budget || c.budgets.length > 0 || canSeeInternal()) {
+          @if (c.performance; as perf) {
+            <section class="card">
+              <h2 i18n>Terv és tény</h2>
+              @if (perf.rows.length === 0) {
+                <p class="empty" i18n>Még nincs költségkeret és könyvelt költség.</p>
+              } @else {
+                <div class="table-scroll">
+                  <table class="lines perf">
+                    <thead>
+                      <tr>
+                        <th i18n>Kategória</th>
+                        <th class="num" i18n>Keret</th>
+                        <th class="num" i18n>Tény</th>
+                        <th class="num" i18n>Maradék</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (r of perf.rows; track r.category) {
+                        <tr>
+                          <td>{{ categoryLabels[r.category] }}</td>
+                          <td class="num nowrap">{{ r.budget | bfMoney }}</td>
+                          <td class="num nowrap">{{ r.actual | bfMoney }}</td>
+                          <td class="num nowrap" [class.over]="r.remaining.startsWith('-')">
+                            {{ r.remaining | bfMoney }}
+                          </td>
+                        </tr>
+                      }
+                      <tr class="total">
+                        <td i18n>Összesen</td>
+                        <td class="num nowrap">{{ perf.budgetTotal | bfMoney }}</td>
+                        <td class="num nowrap">{{ perf.actualTotal | bfMoney }}</td>
+                        <td class="num nowrap" [class.over]="perf.remaining.startsWith('-')">
+                          {{ perf.remaining | bfMoney }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="secondary note" i18n>
+                  Nettó összegek. A keret az érvényes változat; a tény a könyvelt költségtételek
+                  összege.
+                </p>
+              }
+            </section>
+          }
+
+          @if (c.budget || c.budgets.length > 0 || canSeeFinance()) {
             <section class="card">
               <h2>
                 <ng-container i18n>Költségkeret</ng-container>
@@ -158,9 +232,13 @@ const BUDGET_SOURCE_LABELS: Record<BudgetSource, string> = {
                       <tr>
                         <th i18n>Anyag</th>
                         <th i18n>Munkafázis</th>
-                        <th class="num" i18n>Mennyiség</th>
-                        @if (canSeeInternal()) {
-                          <th class="num" i18n>Tervezett érték</th>
+                        <th class="num" i18n>Tervezett</th>
+                        <th class="num" i18n>Foglalt / kiadva</th>
+                        @if (canSeeFinance()) {
+                          <th class="num hide-sm" i18n>Tervezett érték</th>
+                        }
+                        @if (canMove()) {
+                          <th></th>
                         }
                       </tr>
                     </thead>
@@ -177,8 +255,38 @@ const BUDGET_SOURCE_LABELS: Record<BudgetSource, string> = {
                           <td class="num nowrap">
                             {{ r.plannedQty | bfDecimal: 4 : true }} {{ r.unitCode }}
                           </td>
-                          @if (canSeeInternal()) {
-                            <td class="num">{{ r.plannedTotal | bfMoney }}</td>
+                          <td class="num nowrap">
+                            {{ r.reserved | bfDecimal: 4 : true }} /
+                            {{ r.issued | bfDecimal: 4 : true }}
+                          </td>
+                          @if (canSeeFinance()) {
+                            <td class="num hide-sm">{{ r.plannedTotal | bfMoney }}</td>
+                          }
+                          @if (canMove()) {
+                            <td class="num nowrap actions">
+                              @if (r.material) {
+                                <button
+                                  mat-icon-button
+                                  (click)="reserve(r)"
+                                  i18n-matTooltip
+                                  matTooltip="Foglalás raktárból"
+                                  i18n-aria-label
+                                  aria-label="Foglalás raktárból"
+                                >
+                                  <mat-icon svgIcon="bookmark_add" />
+                                </button>
+                                <button
+                                  mat-icon-button
+                                  (click)="issue(r)"
+                                  i18n-matTooltip
+                                  matTooltip="Kiadás a projektre"
+                                  i18n-aria-label
+                                  aria-label="Kiadás a projektre"
+                                >
+                                  <mat-icon svgIcon="output" />
+                                </button>
+                              }
+                            </td>
                           }
                         </tr>
                       }
@@ -187,6 +295,15 @@ const BUDGET_SOURCE_LABELS: Record<BudgetSource, string> = {
                 </div>
               }
             </section>
+          }
+
+          @if (c.actual) {
+            <bf-project-cost-entries
+              #costEntries
+              [projectId]="project().id"
+              [phases]="phases.value() ?? []"
+              (changed)="data.reload()"
+            />
           }
         </div>
 
@@ -308,6 +425,29 @@ const BUDGET_SOURCE_LABELS: Record<BudgetSource, string> = {
     .nowrap {
       white-space: nowrap;
     }
+    .over {
+      color: var(--mat-sys-error);
+      font-weight: 600;
+    }
+    tr.total td {
+      font-weight: 600;
+      border-bottom: none;
+    }
+    td.actions button {
+      margin: -8px 0;
+    }
+    @media (max-width: 599.98px) {
+      .hide-sm {
+        display: none;
+      }
+      table.perf {
+        font: var(--mat-sys-body-small);
+        th,
+        td {
+          padding: 6px 3px;
+        }
+      }
+    }
     .block {
       display: block;
     }
@@ -352,9 +492,12 @@ export class ProjectCommercials {
   protected readonly statusColors = ESTIMATE_STATUS_COLORS;
   protected readonly generalLabel = $localize`Általános`;
 
-  protected readonly canSeeInternal = computed(() =>
-    hasPermission(this.grants(), 'cost-estimation.view-internal'),
+  protected readonly canSeeFinance = computed(() => hasPermission(this.grants(), 'finance.read'));
+  protected readonly canMove = computed(() =>
+    hasPermission(this.grants(), 'inventory.stock-movement'),
   );
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly costEntries = viewChild<ProjectCostEntries>('costEntries');
   protected readonly canSeeEstimates = computed(() =>
     hasPermission(this.grants(), 'cost-estimation.read'),
   );
@@ -383,6 +526,60 @@ export class ProjectCommercials {
             )
         : of([]),
   });
+
+  protected readonly phases = rxResource({
+    params: () => (this.canSeeFinance() ? this.project().id : null),
+    stream: ({ params }) =>
+      params ? this.api.phases(params).pipe(catchError(() => of([]))) : of([]),
+  });
+
+  private materialOf(r: MaterialRequirement) {
+    return { id: r.material!.id, sku: r.material!.sku, name: r.name, unitCode: r.unitCode };
+  }
+
+  protected reserve(r: MaterialRequirement & RequirementCoverage): void {
+    this.dialog
+      .open<ReservationDialog, ReservationDialogData, MaterialReservation>(ReservationDialog, {
+        data: {
+          projectId: this.project().id,
+          phaseId: r.phase?.id ?? null,
+          requirementId: r.id,
+          material: this.materialOf(r),
+          quantity: trimZeros(r.missing),
+        },
+        width: '520px',
+        maxWidth: '96vw',
+      })
+      .afterClosed()
+      .subscribe((res) => {
+        if (!res) return;
+        this.snackBar.open($localize`Lefoglalva.`, undefined, { duration: 3000 });
+        this.data.reload();
+      });
+  }
+
+  protected issue(r: MaterialRequirement & RequirementCoverage): void {
+    const p = this.project();
+    this.dialog
+      .open<MovementDialog, MovementDialogData, MovementBatch>(MovementDialog, {
+        data: {
+          mode: 'issue',
+          project: { id: p.id, projectNo: p.projectNo, name: p.name },
+          phaseId: r.phase?.id ?? null,
+          lines: [{ material: this.materialOf(r) }],
+        },
+        width: '820px',
+        maxWidth: '96vw',
+        autoFocus: false,
+      })
+      .afterClosed()
+      .subscribe((batch) => {
+        if (!batch) return;
+        this.snackBar.open($localize`Kiadva.`, undefined, { duration: 3000 });
+        this.data.reload();
+        this.costEntries()?.reload();
+      });
+  }
 
   protected newEstimate(): void {
     const p = this.project();

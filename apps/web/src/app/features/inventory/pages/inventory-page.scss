@@ -1,0 +1,48 @@
+mat-tab-group {
+  margin: -8px 0 16px;
+}
+
+.filter {
+  width: 220px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.num {
+  text-align: right;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.warn {
+  color: var(--mat-sys-error);
+}
+
+td.out {
+  color: var(--mat-sys-error);
+}
+
+tr.inactive {
+  opacity: 0.6;
+}
+
+@media (max-width: 959.98px) {
+  .mat-column-warehouse,
+  .mat-column-ref,
+  .mat-column-reserved,
+  .mat-column-avg {
+    display: none;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .mat-column-value,
+  .mat-column-cost,
+  .mat-column-address {
+    display: none;
+  }
+}

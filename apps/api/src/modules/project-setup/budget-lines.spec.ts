@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryOfQuotationLine, combineBudget } from './budget-lines.js';
+import { categoryOfQuotationLine, combineBudget, costPerformance } from './budget-lines.js';
 
 const previous = [
   { phaseId: 'p1', category: 'material' as const, amount: '1000.00' },
@@ -43,5 +43,45 @@ describe('categoryOfQuotationLine', () => {
         categoryOfQuotationLine(c as never),
       ),
     ).toEqual(['labor', 'material', 'subcontract', 'other', 'other']);
+  });
+});
+
+describe('costPerformance', () => {
+  const zero = {
+    material: '0.00',
+    labor: '0.00',
+    equipment: '0.00',
+    subcontract: '0.00',
+    other: '0.00',
+  };
+  it('compares budget and actual by category and keeps overhead budget-only', () => {
+    const p = costPerformance(
+      {
+        material: '1000.00',
+        labor: '500.00',
+        equipment: '0.00',
+        subcontract: '0.00',
+        other: '0.00',
+        overhead: '200.00',
+      },
+      { byCategory: { ...zero, material: '1200.10', other: '50.00' }, total: '1250.10' },
+    );
+    expect(p.rows).toEqual([
+      { category: 'material', budget: '1000.00', actual: '1200.10', remaining: '-200.10' },
+      { category: 'labor', budget: '500.00', actual: '0.00', remaining: '500.00' },
+      { category: 'other', budget: '0.00', actual: '50.00', remaining: '-50.00' },
+      { category: 'overhead', budget: '200.00', actual: '0.00', remaining: '200.00' },
+    ]);
+    expect(p).toMatchObject({
+      budgetTotal: '1700.00',
+      actualTotal: '1250.10',
+      remaining: '449.90',
+    });
+  });
+
+  it('works without a budget', () => {
+    const p = costPerformance(null, { byCategory: { ...zero, labor: '10.00' }, total: '10.00' });
+    expect(p).toMatchObject({ budgetTotal: '0.00', remaining: '-10.00' });
+    expect(p.rows).toHaveLength(1);
   });
 });

@@ -11,6 +11,8 @@ import { CostEstimatesController } from '../cost-estimates/cost-estimates.contro
 import { DashboardController } from '../dashboard/dashboard.module.js';
 import { ProjectsController } from '../projects/projects.controller.js';
 import { ProjectSetupController } from '../project-setup/project-setup.controller.js';
+import { CostLedgerController } from '../cost-ledger/cost-ledger.controller.js';
+import { InventoryController, WarehousesController } from '../inventory/inventory.controller.js';
 import {
   MaterialCategoriesController,
   MaterialsController,
@@ -95,6 +97,9 @@ describe('findUnprotectedRoutes', () => {
         WorkItemTemplatesController,
         CostEstimatesController,
         ProjectSetupController,
+        CostLedgerController,
+        InventoryController,
+        WarehousesController,
         DashboardController,
       ),
     ).resolves.toEqual([]);

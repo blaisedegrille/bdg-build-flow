@@ -2,6 +2,7 @@
  * Phase 3d: the commercial chain from estimate to quotation to project
  * (docs/architecture.md 4.0, W2, W4, W8).
  */
+import type { ActualCosts } from './inventory.js';
 import type { QuotationKind } from './quotations.js';
 
 export const QUOTATION_DETAIL_LEVELS = ['sections', 'items', 'lump_sum'] as const;
@@ -87,14 +88,44 @@ export interface MaterialRequirement {
   plannedTotal: string | null;
 }
 
+/** Reservation progress of a planned material. */
+export interface RequirementCoverage {
+  /** Open (not yet issued) reserved quantity. */
+  reserved: string;
+  /** Net quantity issued to the project (issues minus returns). */
+  issued: string;
+  /** planned − reserved − issued, never negative: what still needs stock. */
+  missing: string;
+}
+
+/** Budget against actual cost for one category; overhead has no actual counterpart. */
+export interface CostPerformanceRow {
+  category: BudgetCategory;
+  budget: string;
+  actual: string;
+  /** budget − actual; negative when overspent. */
+  remaining: string;
+}
+
+/** The active budget against the cost ledger (W11). */
+export interface CostPerformance {
+  rows: CostPerformanceRow[];
+  budgetTotal: string;
+  actualTotal: string;
+  remaining: string;
+}
+
 /**
  * GET /projects/:id/commercials. Each part is null when the user lacks its permission:
- * contract (quotations.read), budget (cost-estimation.view-internal), requirements
- * (inventory.read).
+ * contract (quotations.read), budget and actual costs (finance.read), requirements
+ * (inventory.read; planned costs need finance.read).
  */
 export interface ProjectCommercials {
   contract: ContractValue | null;
   budget: ProjectBudget | null;
   budgets: ProjectBudgetRef[];
-  requirements: MaterialRequirement[] | null;
+  actual: ActualCosts | null;
+  /** Null without finance.read. Without an active budget every budget figure is zero. */
+  performance: CostPerformance | null;
+  requirements: (MaterialRequirement & RequirementCoverage)[] | null;
 }

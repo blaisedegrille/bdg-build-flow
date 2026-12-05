@@ -52,6 +52,12 @@ import undo from '@material-symbols/svg-400/outlined/undo.svg';
 import visibility from '@material-symbols/svg-400/outlined/visibility.svg';
 import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg';
 import calculate from '@material-symbols/svg-400/outlined/calculate.svg';
+import warehouse from '@material-symbols/svg-400/outlined/warehouse.svg';
+import input from '@material-symbols/svg-400/outlined/input.svg';
+import output from '@material-symbols/svg-400/outlined/output.svg';
+import swapHoriz from '@material-symbols/svg-400/outlined/swap_horiz.svg';
+import bookmarkAdd from '@material-symbols/svg-400/outlined/bookmark_add.svg';
+import receiptLong from '@material-symbols/svg-400/outlined/receipt_long.svg';
 import tableView from '@material-symbols/svg-400/outlined/table_view.svg';
 import archive from '@material-symbols/svg-400/outlined/archive.svg';
 
@@ -112,6 +118,12 @@ export const ICONS = {
   visibility,
   visibility_off: visibilityOff,
   calculate,
+  warehouse,
+  input,
+  output,
+  swap_horiz: swapHoriz,
+  bookmark_add: bookmarkAdd,
+  receipt_long: receiptLong,
   table_view: tableView,
   archive,
 } as const;

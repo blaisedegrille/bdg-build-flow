@@ -10,6 +10,7 @@ import { Quotations1796440000000 } from './1796440000000-Quotations.js';
 import { MasterData1796450000000 } from './1796450000000-MasterData.js';
 import { CostEstimates1796460000000 } from './1796460000000-CostEstimates.js';
 import { ProjectSetup1796470000000 } from './1796470000000-ProjectSetup.js';
+import { Inventory1796480000000 } from './1796480000000-Inventory.js';
 
 export const MIGRATIONS = [
   Baseline1796411663269,
@@ -20,4 +21,5 @@ export const MIGRATIONS = [
   MasterData1796450000000,
   CostEstimates1796460000000,
   ProjectSetup1796470000000,
+  Inventory1796480000000,
 ];

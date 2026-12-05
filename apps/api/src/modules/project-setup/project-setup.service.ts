@@ -10,18 +10,25 @@ import type {
   ProjectCommercials,
   QuotationItemCategory,
   QuotationKind,
+  RequirementCoverage,
 } from '@buildflow/contracts';
 import { BUDGET_CATEGORIES } from '@buildflow/contracts';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
-import { dec, sum, toFixedString } from '../../common/decimal/decimal.js';
+import { Decimal, dec, sum, toFixedString } from '../../common/decimal/decimal.js';
 import { BusinessRuleProblem } from '../../common/errors/problem.exception.js';
 import type { AuthUser } from '../access-control/auth-user.js';
 import { ProjectAccessPolicy } from '../access-control/project-access.policy.js';
 import { RequestContext } from '../access-control/request-context.js';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
+import { CostLedgerService } from '../cost-ledger/cost-ledger.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { type BudgetLineInput, categoryOfQuotationLine, combineBudget } from './budget-lines.js';
+import {
+  type BudgetLineInput,
+  categoryOfQuotationLine,
+  combineBudget,
+  costPerformance,
+} from './budget-lines.js';
 
 interface AcceptedQuotation {
   id: string;
@@ -49,6 +56,7 @@ export class ProjectSetupService {
     private readonly context: RequestContext,
     private readonly activity: ActivityLogService,
     private readonly projects: ProjectsService,
+    private readonly ledger: CostLedgerService,
   ) {}
 
   private query<T>(sql: string, params: unknown[] = []): Promise<T> {
@@ -427,18 +435,25 @@ export class ProjectSetupService {
     budgetId?: string,
   ): Promise<ProjectCommercials> {
     await this.access.assertCanAccess(user, projectId, 'projects.read');
-    const internal = !!user.permissions['cost-estimation.view-internal'];
-    const budgets = internal ? await this.budgetRefs(projectId) : [];
+    const finance = !!user.permissions['finance.read'];
+    const budgets = finance ? await this.budgetRefs(projectId) : [];
     const wanted = budgetId ?? budgets.find((b) => b.status === 'active')?.id;
     if (budgetId && !budgets.some((b) => b.id === budgetId)) {
       throw new NotFoundException('Budget not found.');
     }
+    const budget = wanted ? await this.budget(wanted, budgets) : null;
+    const activeId = budgets.find((b) => b.status === 'active')?.id;
+    const active =
+      budget?.id === activeId ? budget : activeId ? await this.budget(activeId, budgets) : null;
+    const actual = finance ? await this.ledger.actual(projectId) : null;
     return {
       contract: user.permissions['quotations.read'] ? await this.contract(projectId) : null,
-      budget: wanted ? await this.budget(wanted, budgets) : null,
+      budget,
       budgets,
+      actual,
+      performance: actual ? costPerformance(active?.byCategory ?? null, actual) : null,
       requirements: user.permissions['inventory.read']
-        ? await this.requirements(projectId, internal)
+        ? await this.requirements(projectId, finance)
         : null,
     };
   }
@@ -578,7 +593,14 @@ export class ProjectSetupService {
     };
   }
 
-  private async requirements(projectId: string, internal: boolean): Promise<MaterialRequirement[]> {
+  /**
+   * Planned materials with their progress: open reservations and net issues of the same
+   * material on the same phase (or both without a phase).
+   */
+  private async requirements(
+    projectId: string,
+    withCosts: boolean,
+  ): Promise<(MaterialRequirement & RequirementCoverage)[]> {
     const rows = await this.query<
       {
         id: string;
@@ -591,10 +613,18 @@ export class ProjectSetupService {
         planned_qty: string;
         planned_unit_cost: string | null;
         planned_total: string | null;
+        reserved: string;
+        issued: string;
       }[]
     >(
       `SELECT r.id, r.phase_id, ph.name AS phase_name, r.material_id, m.sku, r.name, r.unit_code,
-              r.planned_qty::text, r.planned_unit_cost::text, r.planned_total::text
+              r.planned_qty::text, r.planned_unit_cost::text, r.planned_total::text,
+              coalesce((SELECT sum(x.qty_reserved - x.qty_fulfilled) FROM material_reservations x
+                         WHERE x.project_id = r.project_id AND x.material_id = r.material_id
+                           AND x.phase_id IS NOT DISTINCT FROM r.phase_id AND x.status = 'active'), 0)::text AS reserved,
+              coalesce((SELECT sum(-mv.qty_delta) FROM inventory_movements mv
+                         WHERE mv.project_id = r.project_id AND mv.material_id = r.material_id
+                           AND mv.phase_id IS NOT DISTINCT FROM r.phase_id), 0)::text AS issued
          FROM project_material_requirements r
          LEFT JOIN project_phases ph ON ph.id = r.phase_id
          LEFT JOIN materials m ON m.id = r.material_id
@@ -609,8 +639,14 @@ export class ProjectSetupService {
       name: r.name,
       unitCode: r.unit_code,
       plannedQty: r.planned_qty,
-      plannedUnitCost: internal ? r.planned_unit_cost : null,
-      plannedTotal: internal ? r.planned_total : null,
+      plannedUnitCost: withCosts ? r.planned_unit_cost : null,
+      plannedTotal: withCosts ? r.planned_total : null,
+      reserved: toFixedString(r.reserved, 4),
+      issued: toFixedString(r.issued, 4),
+      missing: toFixedString(
+        Decimal.max(dec(r.planned_qty).minus(dec(r.reserved)).minus(dec(r.issued)), 0),
+        4,
+      ),
     }));
   }
 }
