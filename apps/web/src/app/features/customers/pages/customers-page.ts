@@ -40,7 +40,7 @@ import { CustomerDialog } from '../ui/customer-dialog';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customers-page.html',
-  styleUrl: '../../../shared/ui/list-page.scss',
+  styleUrls: ['../../../shared/ui/list-page.scss', './customers-page.scss'],
 })
 export class CustomersPage {
   private readonly api = inject(CustomersApi);

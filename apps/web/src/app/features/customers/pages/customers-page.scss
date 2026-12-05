@@ -1,0 +1,7 @@
+// On phones the name and the contact are what matter; the rest is one tap away.
+@media (max-width: 599.98px) {
+  .mat-column-city,
+  .mat-column-projectCount {
+    display: none;
+  }
+}
