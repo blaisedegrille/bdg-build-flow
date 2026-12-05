@@ -50,6 +50,7 @@ import type {
   SaveMaterialCategoryRequest,
   SaveSectionRequest,
   SaveWorkReportRequest,
+  UpdateProjectRequest,
 } from '@buildflow/contracts';
 
 // ---------------------------------------------------------------- arguments
@@ -62,18 +63,38 @@ const { values } = parseArgs({
     'demo-password': { type: 'string', default: 'Demo-jelszo-2026' },
     'demo-domain': { type: 'string', default: 'demo.example.hu' },
     force: { type: 'boolean', default: false },
+    /** "Full Name <e-mail>": a full-access (owner) user who also manages the demo projects. */
+    user: { type: 'string', multiple: true, default: [] },
   },
 });
 if (!values.email || !values.password) {
   process.stderr.write(
     'Usage: seed-demo --email <owner e-mail> --password <owner password> ' +
-      '[--url http://127.0.0.1:3001] [--demo-password …] [--demo-domain …] [--force]\n',
+      '[--url http://127.0.0.1:3001] [--demo-password …] [--demo-domain …] [--force]\n' +
+      '       [--user "Full Name <e-mail>"]…   full-access users who run the demo projects\n',
   );
   process.exit(2);
 }
 const BASE = `${values.url.replace(/\/+$/, '')}/api/v1`;
 const DEMO_PASSWORD = values['demo-password'];
 const DOMAIN = values['demo-domain'];
+
+interface NamedUser {
+  key: string;
+  fullName: string;
+  email: string;
+}
+const NAMED_USERS: NamedUser[] = (values.user ?? []).map((spec, n) => {
+  const m = /^\s*(.+?)\s*<\s*([^<>\s]+@[^<>\s]+)\s*>\s*$/.exec(spec);
+  if (!m) {
+    process.stderr.write(`--user must look like "Full Name <e-mail>", got: ${spec}\n`);
+    process.exit(2);
+  }
+  return { key: `named${n}`, fullName: m[1]!, email: m[2]!.toLowerCase() };
+});
+/** Who manages the projects: the named users if given, else the demo project manager. */
+const PM1 = NAMED_USERS[0]?.key ?? 'marta';
+const PM2 = NAMED_USERS[1]?.key ?? PM1;
 
 // ---------------------------------------------------------------- HTTP
 
@@ -246,8 +267,32 @@ const PEOPLE: Person[] = [
 
 const emp: Record<string, string> = {};
 
-async function seedPeople(): Promise<{ email: string; role: string }[]> {
+/** A random password for a named user: 16 letters and digits, after a fixed prefix. */
+function newPassword(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return `Bf-${[...bytes].map((b) => alphabet[b % alphabet.length]).join('')}`;
+}
+
+async function seedPeople(): Promise<{ email: string; role: string; password: string }[]> {
   log('Employees');
+  for (const [n, u] of NAMED_USERS.entries()) {
+    const body: CreateEmployeeRequest = {
+      fullName: u.fullName,
+      trade: n === 0 ? 'ügyvezető' : 'projektvezető',
+      phone: null,
+      email: u.email,
+      employmentType: 'employee',
+      hiredOn: day(-1500),
+      leftOn: null,
+      notes: null,
+    };
+    emp[u.key] = (await post<Ref>('employees', body)).id;
+    await post(`employees/${emp[u.key]}/cost-rates`, {
+      hourlyCost: n === 0 ? '9000' : '7500',
+      validFrom: day(-365),
+    } satisfies AddEmployeeCostRateRequest);
+  }
   for (const p of PEOPLE) {
     const body: CreateEmployeeRequest = {
       fullName: p.fullName,
@@ -265,17 +310,31 @@ async function seedPeople(): Promise<{ email: string; role: string }[]> {
   }
 
   log('Users');
-  const users: { email: string; role: string; employee: string | null; name: string }[] = [
-    {
-      email: `szabo.marta@${DOMAIN}`,
-      role: 'project_manager',
-      employee: emp['marta']!,
-      name: 'Szabó Márta',
-    },
-    { email: `kiss.bela@${DOMAIN}`, role: 'worker', employee: emp['bela']!, name: 'Kiss Béla' },
-    { email: `feher.judit@${DOMAIN}`, role: 'accountant', employee: null, name: 'Fehér Judit' },
-  ];
-  const created: { email: string; role: string }[] = [];
+  const users: {
+    email: string;
+    role: string;
+    employee: string | null;
+    name: string;
+    password?: string;
+  }[] = NAMED_USERS.length
+    ? NAMED_USERS.map((u) => ({
+        email: u.email,
+        role: 'owner',
+        employee: emp[u.key]!,
+        name: u.fullName,
+        password: newPassword(),
+      }))
+    : [
+        {
+          email: `szabo.marta@${DOMAIN}`,
+          role: 'project_manager',
+          employee: emp['marta']!,
+          name: 'Szabó Márta',
+        },
+        { email: `kiss.bela@${DOMAIN}`, role: 'worker', employee: emp['bela']!, name: 'Kiss Béla' },
+        { email: `feher.judit@${DOMAIN}`, role: 'accountant', employee: null, name: 'Fehér Judit' },
+      ];
+  const created: { email: string; role: string; password: string }[] = [];
   for (const u of users) {
     const body: CreateUserRequest = {
       email: u.email,
@@ -286,10 +345,10 @@ async function seedPeople(): Promise<{ email: string; role: string }[]> {
     const res = await post<CreateUserResponse>('users', body);
     const reset: ResetPasswordRequest = {
       token: res.passwordLink.token,
-      newPassword: DEMO_PASSWORD,
+      newPassword: u.password ?? DEMO_PASSWORD,
     };
     await post('auth/password/reset', reset);
-    created.push({ email: u.email, role: u.role });
+    created.push({ email: u.email, role: u.role, password: u.password ?? DEMO_PASSWORD });
   }
   return created;
 }
@@ -690,6 +749,23 @@ async function seedCustomers(): Promise<void> {
         },
       ],
     },
+    {
+      key: 'biro',
+      type: 'individual',
+      name: 'Bíró Gergely',
+      email: `biro.gergely@${DOMAIN}`,
+      phone: '+36 30 444 1290',
+      billingAddress: { postalCode: '2131', city: 'Göd', street: 'Pesti út 87.', country: 'HU' },
+      contacts: [
+        {
+          name: 'Bíró Gergelyné',
+          role: 'feleség',
+          email: null,
+          phone: '+36 30 444 1291',
+          isPrimary: false,
+        },
+      ],
+    },
   ];
   for (const { key, ...c } of customers) cust[key] = (await post<Ref>('customers', c)).id;
 }
@@ -928,6 +1004,83 @@ const KITCHEN: SectionSpec[] = [
   },
 ];
 
+/** A 1970s detached house: insulation and render, about 160 m² of wall. */
+const FACADE: SectionSpec[] = [
+  {
+    name: 'Előkészítés',
+    items: [
+      {
+        name: 'Homlokzati állvány bérlése és felállítása (6 hét)',
+        unit: 'm2',
+        quantity: '210',
+        labor: '900',
+        material: '1400',
+      },
+      {
+        name: 'Régi festék és laza vakolat eltávolítása',
+        unit: 'm2',
+        quantity: '160',
+        labor: '1500',
+        material: '150',
+      },
+      { name: 'Ablakpárkányok bontása', unit: 'fm', quantity: '24', labor: '1800', material: '0' },
+    ],
+  },
+  {
+    name: 'Hőszigetelés',
+    items: [
+      {
+        name: 'Grafitos EPS 15 cm ragasztása, dübelezése',
+        unit: 'm2',
+        quantity: '160',
+        labor: '5200',
+        material: '7900',
+      },
+      {
+        name: 'Üvegszövet háló beágyazása',
+        unit: 'm2',
+        quantity: '160',
+        labor: '1900',
+        material: '1100',
+      },
+      {
+        name: 'Kávák szigetelése, élvédők',
+        unit: 'fm',
+        quantity: '96',
+        labor: '2400',
+        material: '900',
+      },
+      { name: 'Lábazati XPS 8 cm', unit: 'm2', quantity: '28', labor: '5600', material: '6200' },
+    ],
+  },
+  {
+    name: 'Vakolás és befejezés',
+    items: [
+      {
+        name: 'Szilikon vékonyvakolat 1,5 mm, színezve',
+        unit: 'm2',
+        quantity: '160',
+        labor: '2600',
+        material: '3900',
+      },
+      {
+        name: 'Új alumínium ablakpárkányok',
+        unit: 'fm',
+        quantity: '24',
+        labor: '2200',
+        material: '6400',
+      },
+      {
+        name: 'Állványbontás, takarítás',
+        unit: 'klt',
+        quantity: '1',
+        labor: '85000',
+        material: '0',
+      },
+    ],
+  },
+];
+
 const OFFICE: SectionSpec[] = [
   {
     name: 'Festés',
@@ -958,6 +1111,14 @@ async function setStatus(id: string, key: string, comment: string): Promise<void
     comment,
   };
   await post(`projects/${id}/status`, body);
+}
+
+async function setManager(id: string, key: string): Promise<void> {
+  const p = await project(id);
+  await call('PATCH', `projects/${id}`, {
+    version: p.version,
+    managerEmployeeId: emp[key],
+  } satisfies UpdateProjectRequest);
 }
 
 async function phasesOf(id: string): Promise<(Ref & { name: string })[]> {
@@ -1089,6 +1250,29 @@ async function main(): Promise<void> {
   };
   await post('quotations', draft);
 
+  // Accepted, starts in about ten days: the next big job.
+  const facadeEst = await estimate(
+    {
+      name: 'Homlokzati hőszigetelés – Göd',
+      customerId: cust['biro'],
+      vatRateId: vat27(),
+      notes: '1978-as kockaház, 15 cm grafitos EPS, színezett szilikon vakolat.',
+    },
+    FACADE,
+    '14',
+  );
+  const facade =
+    (
+      await decide(
+        await quotationFrom(facadeEst, {
+          detail: 'sections',
+          title: 'Homlokzati hőszigetelés – Göd',
+        }),
+        'accepted',
+        'Szerződés aláírva, előleg a kezdés előtt.',
+      )
+    ).project ?? fail('No project.');
+
   // --- A lead without a quotation yet, and a finished job.
   log('Projects');
   const leadBody = {
@@ -1096,7 +1280,7 @@ async function main(): Promise<void> {
     customerId: cust['nemeth'],
     description: 'Kétállásos garázs, előzetes felmérés kell.',
     siteAddress: { postalCode: '2120', city: 'Dunakeszi', street: 'Táncsics utca 21.' },
-    managerEmployeeId: emp['marta'],
+    managerEmployeeId: emp[PM1],
     priority: 'normal',
     plannedStart: day(45),
     plannedEnd: day(120),
@@ -1105,7 +1289,7 @@ async function main(): Promise<void> {
   const doneBody = {
     name: 'Lakás festése – Budapest XI.',
     customerId: cust['kovacs'],
-    managerEmployeeId: emp['marta'],
+    managerEmployeeId: emp[PM2],
     plannedStart: day(-75),
     plannedEnd: day(-60),
     memberIds: [emp['laszlo'], emp['peter']],
@@ -1117,20 +1301,39 @@ async function main(): Promise<void> {
 
   // --- Running projects: team, status, phases.
   await addMembers(bath.id, [
-    ['marta', 'projektvezető'],
+    [PM1, 'projektvezető'],
     ['bela', 'burkoló'],
     ['gabor', 'vízszerelő'],
     ['peter', 'segédmunkás'],
   ]);
   await addMembers(roof.id, [
-    ['marta', 'projektvezető'],
+    [PM2, 'projektvezető'],
     ['laszlo', 'kőműves'],
     ['peter', 'segédmunkás'],
   ]);
   await addMembers(kitchen.id, [
+    [PM1, 'projektvezető'],
     ['laszlo', 'kőműves'],
     ['zoltan', 'villanyszerelő'],
   ]);
+  await setManager(bath.id, PM1);
+  await setManager(roof.id, PM2);
+  await setManager(kitchen.id, PM1);
+  await setManager(facade.id, PM2);
+  await addMembers(facade.id, [
+    [PM2, 'projektvezető'],
+    ['laszlo', 'kőműves'],
+    ['peter', 'segédmunkás'],
+  ]);
+  const facadeProject = await project(facade.id);
+  await call('PATCH', `projects/${facade.id}`, {
+    version: facadeProject.version,
+    siteAddress: { postalCode: '2131', city: 'Göd', street: 'Pesti út 87.' },
+    siteContact: { name: 'Bíró Gergely', phone: '+36 30 444 1290', email: null },
+    plannedStart: day(10),
+    plannedEnd: day(52),
+    priority: 'high',
+  } satisfies UpdateProjectRequest);
   await setStatus(bath.id, 'in_progress', 'Munkaterület átvéve.');
   await setStatus(roof.id, 'in_progress', 'Állványozás elkezdve.');
   const bathPhases = await phasesOf(bath.id);
@@ -1148,7 +1351,7 @@ async function main(): Promise<void> {
       status: 'completed',
       priority: 'high',
       dueDate: day(-10),
-      assigneeIds: [emp['marta']!],
+      assigneeIds: [emp[PM1]!],
     },
     {
       title: 'Vízszerelő egyeztetés',
@@ -1211,7 +1414,7 @@ async function main(): Promise<void> {
       status: 'review',
       priority: 'normal',
       dueDate: day(1),
-      assigneeIds: [emp['marta']!],
+      assigneeIds: [emp[PM2]!],
     },
     {
       title: 'Cserépbontás',
@@ -1228,7 +1431,7 @@ async function main(): Promise<void> {
       status: 'todo',
       priority: 'high',
       dueDate: day(5),
-      assigneeIds: [emp['marta']!],
+      assigneeIds: [emp[PM1]!],
     },
     {
       title: 'Elektromos tervrajz bekérése',
@@ -1243,7 +1446,7 @@ async function main(): Promise<void> {
       status: 'todo',
       priority: 'high',
       dueDate: day(6),
-      assigneeIds: [emp['marta']!],
+      assigneeIds: [emp[PM2]!],
     },
     {
       title: 'Raktár leltár',
@@ -1253,6 +1456,40 @@ async function main(): Promise<void> {
       assigneeIds: [emp['peter']!],
     },
   ];
+  tasks.push(
+    {
+      title: 'Állvány megrendelése (Gépkölcsönző Bt.)',
+      projectId: facade.id,
+      status: 'todo',
+      priority: 'high',
+      dueDate: day(5),
+      assigneeIds: [emp[PM2]!],
+    },
+    {
+      title: 'EPS és ragasztó ajánlatkérés két beszállítótól',
+      projectId: facade.id,
+      status: 'in_progress',
+      priority: 'normal',
+      dueDate: day(3),
+      assigneeIds: [emp[PM2]!],
+    },
+    {
+      title: 'Színminta egyeztetése az ügyféllel',
+      projectId: facade.id,
+      status: 'todo',
+      priority: 'normal',
+      dueDate: day(8),
+      assigneeIds: [emp[PM2]!],
+    },
+    {
+      title: 'Előlegszámla kiállítása – Göd',
+      projectId: facade.id,
+      status: 'todo',
+      priority: 'high',
+      dueDate: day(2),
+      assigneeIds: [emp[PM1]!],
+    },
+  );
   for (const t of tasks) await post('tasks', t);
 
   // --- Work reports: the last two weeks on the bathroom and the roof.
@@ -1535,7 +1772,7 @@ async function main(): Promise<void> {
       allDay: false,
       location: 'Dunakeszi, Táncsics utca 21.',
       customerId: cust['nemeth'],
-      attendeeIds: [emp['marta']!, emp['laszlo']!],
+      attendeeIds: [emp[PM1]!, emp['laszlo']!],
     },
     {
       type: 'meeting',
@@ -1545,7 +1782,7 @@ async function main(): Promise<void> {
       allDay: false,
       location: 'Csempe Centrum bemutatóterem',
       projectId: bath.id,
-      attendeeIds: [emp['marta']!, emp['bela']!],
+      attendeeIds: [emp[PM1]!, emp['bela']!],
     },
     {
       type: 'deadline',
@@ -1566,6 +1803,16 @@ async function main(): Promise<void> {
       attendeeIds: Object.values(emp),
     },
   ];
+  events.push({
+    type: 'site_visit',
+    title: 'Helyszíni bejárás – Göd, homlokzat',
+    start: at(6, '10:00'),
+    end: at(6, '11:30'),
+    allDay: false,
+    location: 'Göd, Pesti út 87.',
+    projectId: facade.id,
+    attendeeIds: [emp[PM2]!, emp['laszlo']!],
+  });
   for (const ev of events) await post('calendar/events', ev);
   const notes: [string, CreateNoteRequest][] = [
     [
@@ -1591,8 +1838,8 @@ async function main(): Promise<void> {
   for (const [path, note] of notes) await post(path, note);
 
   log(`\nDone: ${requests} requests.`);
-  log(`Demo users (password: ${DEMO_PASSWORD}):`);
-  for (const u of users) log(`  ${u.role.padEnd(16)} ${u.email}`);
+  log('Sign-in accounts:');
+  for (const u of users) log(`  ${u.role.padEnd(16)} ${u.email.padEnd(40)} ${u.password}`);
 }
 
 main().catch((error: unknown) => {
