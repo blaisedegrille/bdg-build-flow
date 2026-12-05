@@ -60,9 +60,13 @@ obtains certificates automatically:
 
 ```text
 buildflow.example-client.hu {
+    header Strict-Transport-Security "max-age=31536000"
     reverse_proxy 127.0.0.1:8180
 }
 ```
+
+HSTS belongs on the proxy, the only part that sees HTTPS. Add it once the certificate
+works: browsers then refuse plain HTTP for a year.
 
 ## Upgrading
 

@@ -43,6 +43,7 @@ import {
 import { CostEstimatesService } from './cost-estimates.service.js';
 import { EstimateQuotationService } from './estimate-quotation.service.js';
 import { attachment } from '../../common/http/content-disposition.js';
+import { HeavyEndpoint } from '../../common/http/throttle.js';
 
 type Result = Promise<ItemResponse<CostEstimate>>;
 
@@ -265,6 +266,7 @@ export class CostEstimatesController {
   // Exports -------------------------------------------------------------------------------
 
   @Get(':id/pdf')
+  @HeavyEndpoint()
   @RequirePermissions('cost-estimation.read')
   async pdf(
     @Param('id', ParseUUIDPipe) id: string,

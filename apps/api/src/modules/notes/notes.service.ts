@@ -102,10 +102,17 @@ export class NotesService {
     const userId = this.context.userId;
     if (dto.clientRef) {
       const [existing] = await this.txHost.tx.query<
-        { id: string; entity_type: string; entity_id: string }[]
-      >('SELECT id, entity_type, entity_id FROM notes WHERE client_ref = $1', [dto.clientRef]);
+        { id: string; entity_type: string; entity_id: string; created_by: string | null }[]
+      >('SELECT id, entity_type, entity_id, created_by FROM notes WHERE client_ref = $1', [
+        dto.clientRef,
+      ]);
       if (existing) {
-        if (existing.entity_type !== entityType || existing.entity_id !== entityId) {
+        // Only the author's own retry is answered with the stored note.
+        if (
+          existing.entity_type !== entityType ||
+          existing.entity_id !== entityId ||
+          existing.created_by !== userId
+        ) {
           throw new BusinessRuleProblem('This note was already saved elsewhere.', [
             { field: 'clientRef', code: 'used', message: 'Already used.' },
           ]);

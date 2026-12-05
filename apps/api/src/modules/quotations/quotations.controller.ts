@@ -28,6 +28,7 @@ import {
 } from './quotations.dto.js';
 import { QuotationsService } from './quotations.service.js';
 import { attachment } from '../../common/http/content-disposition.js';
+import { HeavyEndpoint } from '../../common/http/throttle.js';
 
 @ApiTags('quotations')
 @ApiBearerAuth()
@@ -140,6 +141,7 @@ export class QuotationsController {
 
   /** The archived PDF of a sent revision, or a watermarked preview of a draft. */
   @Get(':id/pdf')
+  @HeavyEndpoint()
   @RequirePermissions('quotations.read')
   async pdf(
     @Param('id', ParseUUIDPipe) id: string,

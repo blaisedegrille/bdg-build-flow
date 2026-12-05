@@ -8,6 +8,7 @@ import type { AuthUser } from '../access-control/auth-user.js';
 import { reportCsv, reportXlsx } from './report-export.js';
 import { ReportExportQueryDto, ReportQueryDto } from './reports.dto.js';
 import { EXPORT_ROWS, ReportsService } from './reports.service.js';
+import { HeavyEndpoint } from '../../common/http/throttle.js';
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -35,6 +36,7 @@ export class ReportsController {
   }
 
   @Get(':key/export')
+  @HeavyEndpoint()
   @RequirePermissions('reports.read')
   async export(
     @CurrentAuthUser() user: AuthUser,

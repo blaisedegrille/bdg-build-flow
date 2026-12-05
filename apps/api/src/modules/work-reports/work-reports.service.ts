@@ -252,11 +252,17 @@ export class WorkReportsService {
   @Transactional()
   async create(user: AuthUser, dto: SaveWorkReportDto): Promise<WorkReport> {
     if (dto.clientRef) {
-      const [existing] = await this.query<{ id: string }[]>(
-        'SELECT id FROM work_reports WHERE client_ref = $1',
+      const [existing] = await this.query<{ id: string; created_by: string | null }[]>(
+        'SELECT id, created_by FROM work_reports WHERE client_ref = $1',
         [dto.clientRef],
       );
-      if (existing) return this.get(user, existing.id);
+      // Only the author's own retry is answered with the stored report.
+      if (existing?.created_by === user.id) return this.get(user, existing.id);
+      if (existing) {
+        throw new BusinessRuleProblem('This client reference is already used.', [
+          { field: 'clientRef', code: 'used', message: 'Already used.' },
+        ]);
+      }
     }
     await this.assertContent(user, dto);
     const reportNo = await this.numbering.next(NUMBER);
