@@ -1,9 +1,18 @@
+import pg from 'pg';
 import type { DataSourceOptions } from 'typeorm';
 import type { DatabaseEnv } from '../config/env.js';
 import { MIGRATIONS } from './migrations/index.js';
 import { SnakeNamingStrategy } from './snake-naming.strategy.js';
 
 export type ConnectionRole = 'app' | 'migration';
+
+/**
+ * PostgreSQL `date` values stay `YYYY-MM-DD` strings. The driver's default turns them into
+ * JavaScript Dates at local midnight, which shifts them by a day in some time zones.
+ * NUMERIC already arrives as a string (exact decimals, see decimal.js usage).
+ */
+const PG_DATE_OID = 1082;
+pg.types.setTypeParser(PG_DATE_OID, (value: string) => value);
 
 /**
  * Builds TypeORM options. The running app connects with the application role;

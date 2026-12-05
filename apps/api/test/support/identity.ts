@@ -20,12 +20,20 @@ const hasher = new PasswordHasher();
  */
 export async function resetIdentity(db: DataSource): Promise<void> {
   await db.query('UPDATE company_profile SET updated_by = NULL, logo_file_id = NULL');
-  for (const table of ['units', 'vat_rates', 'project_statuses', 'roles', 'employees']) {
+  for (const table of [
+    'units',
+    'vat_rates',
+    'project_statuses',
+    'phase_templates',
+    'roles',
+    'employees',
+  ]) {
     await db.query(`UPDATE ${table} SET created_by = NULL, updated_by = NULL`);
   }
   await db.query('UPDATE app_settings SET updated_by = NULL');
   await db.query(
-    'TRUNCATE activity_logs, number_sequences, user_sessions, password_tokens, user_roles, user_preferences, employee_cost_rates',
+    'TRUNCATE task_assignees, tasks, notes, project_phase_members, project_phases, project_status_history, ' +
+      'project_members, projects, customer_contacts, customers, activity_logs, number_sequences, user_sessions, password_tokens, user_roles, user_preferences, employee_cost_rates',
   );
   await db.query('DELETE FROM file_objects');
   await db.query('DELETE FROM users');

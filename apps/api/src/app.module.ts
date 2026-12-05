@@ -4,10 +4,15 @@ import { AccessControlModule } from './modules/access-control/access-control.mod
 import { ActivityLogModule } from './modules/activity-log/activity-log.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CompanyModule } from './modules/company/company.module.js';
+import { CustomersModule } from './modules/customers/customers.module.js';
+import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { EmployeesModule } from './modules/employees/employees.module.js';
 import { FilesModule } from './modules/files/files.module.js';
+import { NotesModule } from './modules/notes/notes.service.js';
 import { NumberingModule } from './modules/numbering/numbering.module.js';
+import { ProjectsModule } from './modules/projects/projects.module.js';
 import { ReferenceDataModule } from './modules/reference-data/reference-data.module.js';
+import { TasksModule } from './modules/tasks/tasks.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { PlatformModule } from './platform/platform.module.js';
 
@@ -19,12 +24,17 @@ import { PlatformModule } from './platform/platform.module.js';
     ActivityLogModule,
     NumberingModule,
     FilesModule,
+    NotesModule,
     HealthModule,
     AuthModule,
     UsersModule,
     EmployeesModule,
     CompanyModule,
     ReferenceDataModule,
+    CustomersModule,
+    ProjectsModule,
+    TasksModule,
+    DashboardModule,
   ],
 })
 export class AppModule {}

@@ -6,6 +6,10 @@ import { AuthController } from '../auth/auth.controller.js';
 import { EmployeesController } from '../employees/employees.controller.js';
 import { ActivityLogController } from '../activity-log/activity-log.controller.js';
 import { CompanyController } from '../company/company.controller.js';
+import { CustomersController } from '../customers/customers.controller.js';
+import { DashboardController } from '../dashboard/dashboard.module.js';
+import { ProjectsController } from '../projects/projects.controller.js';
+import { TasksController } from '../tasks/tasks.controller.js';
 import { ReferenceDataController } from '../reference-data/reference-data.controller.js';
 import { UsersController } from '../users/users.controller.js';
 import { Public, RequirePermissions } from './access.decorators.js';
@@ -64,6 +68,10 @@ describe('findUnprotectedRoutes', () => {
         CompanyController,
         ReferenceDataController,
         ActivityLogController,
+        CustomersController,
+        ProjectsController,
+        TasksController,
+        DashboardController,
       ),
     ).resolves.toEqual([]);
   });
