@@ -18,9 +18,56 @@ export interface Task {
   dueDate: string | null;
   completedAt: string | null;
   assignees: PersonRef[];
+  /** Board order within a status column. */
+  boardRank: string;
+  checklist: { done: number; total: number };
+  commentCount: number;
   createdAt: string;
   updatedAt: string;
   version: number;
+}
+
+/** Moves a task on the board: to a status column, between two cards (either may be absent). */
+export interface MoveTaskRequest {
+  status: TaskStatus;
+  /** The card that will be above it. */
+  afterId?: string | null;
+  /** The card that will be below it. */
+  beforeId?: string | null;
+  version: number;
+}
+
+export interface TaskChecklistItem {
+  id: string;
+  text: string;
+  isDone: boolean;
+  doneBy: { id: string; fullName: string } | null;
+  doneAt: string | null;
+}
+
+export interface AddChecklistItemRequest {
+  text: string;
+}
+
+export interface UpdateChecklistItemRequest {
+  text?: string;
+  isDone?: boolean;
+}
+
+export interface TaskComment {
+  id: string;
+  author: { id: string; fullName: string } | null;
+  /** Empty when deleted. */
+  body: string;
+  createdAt: string;
+  editedAt: string | null;
+  deleted: boolean;
+  /** The current user wrote it (and may edit it). */
+  mine: boolean;
+}
+
+export interface SaveTaskCommentRequest {
+  body: string;
 }
 
 export interface CreateTaskRequest {

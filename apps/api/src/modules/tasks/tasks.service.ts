@@ -10,8 +10,10 @@ import { ProjectAccessPolicy } from '../access-control/project-access.policy.js'
 import { RequestContext } from '../access-control/request-context.js';
 import { ActivityLogService, diffChanges } from '../activity-log/activity-log.service.js';
 import { checkPeriod } from '../projects/projects.service.js';
+import { rankBetween, spreadRanks } from './board-rank.js';
 import {
   type CreateTaskDto,
+  type MoveTaskDto,
   type TaskQueryDto,
   type UpdateTaskDto,
   parseStatuses,
@@ -35,6 +37,10 @@ interface TaskRow {
   phase_id: string | null;
   phase_name: string | null;
   assignees: { id: string; fullName: string }[];
+  board_rank: string;
+  checklist_done: number;
+  checklist_total: number;
+  comment_count: number;
 }
 
 const SELECT = `
@@ -44,7 +50,11 @@ const SELECT = `
          ph.id AS phase_id, ph.name AS phase_name,
          coalesce((SELECT json_agg(json_build_object('id', e.id, 'fullName', e.full_name) ORDER BY e.full_name)
                      FROM task_assignees ta JOIN employees e ON e.id = ta.employee_id
-                    WHERE ta.task_id = t.id), '[]') AS assignees`;
+                    WHERE ta.task_id = t.id), '[]') AS assignees,
+         t.board_rank,
+         (SELECT count(*) FILTER (WHERE ci.is_done) FROM task_checklist_items ci WHERE ci.task_id = t.id)::int AS checklist_done,
+         (SELECT count(*) FROM task_checklist_items ci WHERE ci.task_id = t.id)::int AS checklist_total,
+         (SELECT count(*) FROM task_comments tc WHERE tc.task_id = t.id AND tc.deleted_at IS NULL)::int AS comment_count`;
 
 const FROM = `
     FROM tasks t
@@ -59,6 +69,7 @@ const SORTABLE = {
   createdAt: 't.created_at',
   updatedAt: 't.updated_at',
   project: 'p.project_no',
+  board: 't.board_rank',
 } as const;
 
 const OPEN: TaskStatus[] = ['todo', 'in_progress', 'review'];
@@ -79,6 +90,9 @@ export function toTask(r: TaskRow): Task {
     dueDate: r.due_date,
     completedAt: r.completed_at?.toISOString() ?? null,
     assignees: r.assignees,
+    boardRank: r.board_rank,
+    checklist: { done: r.checklist_done, total: r.checklist_total },
+    commentCount: r.comment_count,
     createdAt: r.created_at.toISOString(),
     updatedAt: r.updated_at.toISOString(),
     version: r.version,
@@ -139,6 +153,11 @@ export class TasksService {
         where.push(`${open} AND t.due_date BETWEEN current_date AND current_date + 7`);
     }
     if (q.search?.trim()) where.push(searchCondition('t.title', q.search, params));
+    if (q.completedWithinDays !== undefined) {
+      where.push(
+        `(t.status <> 'completed' OR t.completed_at >= now() - make_interval(days => ${params.add(q.completedWithinDays)}))`,
+      );
+    }
 
     const order = parseSort(q.sort, SORTABLE, [
       { column: SORTABLE.status, direction: 'ASC' },
@@ -200,8 +219,8 @@ export class TasksService {
     const status = dto.status ?? 'todo';
     const [row] = await this.query<{ id: string }[]>(
       `INSERT INTO tasks (project_id, phase_id, title, description, status, priority, start_date, due_date,
-                          completed_at, created_by, updated_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10) RETURNING id`,
+                          completed_at, created_by, updated_by, board_rank)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11) RETURNING id`,
       [
         projectId,
         dto.phaseId ?? null,
@@ -213,6 +232,7 @@ export class TasksService {
         dto.dueDate ?? null,
         status === 'completed' ? new Date() : null,
         this.context.userId,
+        await this.bottomRank(status),
       ],
     );
     const id = row!.id;
@@ -278,6 +298,7 @@ export class TasksService {
     if (dto.status && dto.status !== before.status) {
       set('status', dto.status);
       set('completed_at', dto.status === 'completed' ? new Date() : null);
+      set('board_rank', await this.bottomRank(dto.status));
     }
     set('updated_by', this.context.userId);
     await this.query(
@@ -312,6 +333,88 @@ export class TasksService {
       projectId: task.project?.id ?? null,
       summary: `Feladat törölve: ${task.title}`,
     });
+  }
+
+  /**
+   * Moves a task on the board: into a status column, between the cards it lands between.
+   * If those two share a rank (old data), the column is renumbered first.
+   */
+  @Transactional()
+  async move(user: AuthUser, id: string, dto: MoveTaskDto): Promise<Task> {
+    const before = await this.get(user, id, 'tasks.manage');
+    const [locked] = await this.query<{ version: number }[]>(
+      'SELECT version FROM tasks WHERE id = $1 FOR UPDATE',
+      [id],
+    );
+    if (locked?.version !== dto.version) throw new StaleVersionProblem();
+    if (dto.afterId === id || dto.beforeId === id) {
+      throw new ValidationProblem([
+        { field: 'afterId', code: 'self', message: 'A task cannot be its own neighbour.' },
+      ]);
+    }
+    const rankOf = async (field: string, taskId?: string | null): Promise<string | null> => {
+      if (!taskId) return null;
+      const [r] = await this.query<{ board_rank: string }[]>(
+        'SELECT board_rank FROM tasks WHERE id = $1',
+        [taskId],
+      );
+      if (!r) throw new ValidationProblem([{ field, code: 'unknown', message: 'Unknown task.' }]);
+      return r.board_rank;
+    };
+    let low = await rankOf('afterId', dto.afterId);
+    let high = await rankOf('beforeId', dto.beforeId);
+    if (low !== null && high !== null && low >= high) {
+      await this.renumber(dto.status, id);
+      low = await rankOf('afterId', dto.afterId);
+      high = await rankOf('beforeId', dto.beforeId);
+      if (low! >= high!) {
+        throw new ValidationProblem([
+          { field: 'beforeId', code: 'order', message: 'The cards are in the other order.' },
+        ]);
+      }
+    }
+    const statusChanged = dto.status !== before.status;
+    await this.query(
+      `UPDATE tasks SET status = $2, board_rank = $3, updated_by = $4, version = version + 1,
+              completed_at = CASE WHEN $2 = 'completed' THEN coalesce(completed_at, now()) ELSE NULL END
+        WHERE id = $1`,
+      [id, dto.status, rankBetween(low, high), this.context.userId],
+    );
+    const after = await this.load(id);
+    if (statusChanged) {
+      await this.activity.record({
+        action: dto.status === 'completed' ? 'task.completed' : 'task.updated',
+        entityType: 'task',
+        entityId: id,
+        projectId: after.project?.id ?? null,
+        summary: `Feladat áthelyezve: ${after.title}`,
+        changes: diffChanges(taskSnapshot(before), taskSnapshot(after)),
+      });
+    }
+    return after;
+  }
+
+  /** A rank below every task of the status column. */
+  private async bottomRank(status: TaskStatus): Promise<string> {
+    const [r] = await this.query<{ max: string | null }[]>(
+      'SELECT max(board_rank) AS max FROM tasks WHERE status = $1',
+      [status],
+    );
+    return rankBetween(r?.max ?? null, null);
+  }
+
+  /** Gives a column's tasks distinct, evenly spaced ranks, keeping their order. */
+  private async renumber(status: TaskStatus, exceptId: string): Promise<void> {
+    const rows = await this.query<{ id: string }[]>(
+      `SELECT id FROM tasks WHERE status = $1 AND id <> $2 ORDER BY board_rank, created_at, id`,
+      [status, exceptId],
+    );
+    if (rows.length === 0) return;
+    await this.query(
+      `UPDATE tasks t SET board_rank = v.rank
+         FROM unnest($1::uuid[], $2::text[]) AS v (id, rank) WHERE t.id = v.id`,
+      [rows.map((r) => r.id), spreadRanks(rows.length)],
+    );
   }
 
   private async load(id: string): Promise<Task> {

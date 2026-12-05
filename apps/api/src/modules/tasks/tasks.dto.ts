@@ -2,15 +2,21 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   PRIORITIES,
   TASK_STATUSES,
+  type AddChecklistItemRequest,
   type CreateTaskRequest,
+  type MoveTaskRequest,
   type Priority,
+  type SaveTaskCommentRequest,
   type TaskStatus,
+  type UpdateChecklistItemRequest,
   type UpdateTaskRequest,
 } from '@buildflow/contracts';
+import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsISO8601,
@@ -18,6 +24,7 @@ import {
   IsString,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -149,6 +156,14 @@ export class TaskQueryDto extends PageQueryDto {
   @IsString()
   @MaxLength(100)
   search?: string;
+
+  @ApiPropertyOptional({ description: 'Hide tasks completed longer ago than this.' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(3650)
+  completedWithinDays?: number;
 }
 
 /** Statuses from `?status=todo,review` or `?status=open`; unknown values are dropped. */
@@ -158,4 +173,48 @@ export function parseStatuses(value: string | undefined): TaskStatus[] {
   return value
     .split(',')
     .filter((s): s is TaskStatus => (TASK_STATUSES as readonly string[]).includes(s));
+}
+
+export class MoveTaskDto implements MoveTaskRequest {
+  @IsIn(TASK_STATUSES)
+  status!: TaskStatus;
+
+  @IsOptional()
+  @IsUUID()
+  afterId?: string | null;
+
+  @IsOptional()
+  @IsUUID()
+  beforeId?: string | null;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  version!: number;
+}
+
+export class ChecklistItemDto implements AddChecklistItemRequest {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(500)
+  text!: string;
+}
+
+export class UpdateChecklistItemDto implements UpdateChecklistItemRequest {
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(500)
+  text?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isDone?: boolean;
+}
+
+export class TaskCommentDto implements SaveTaskCommentRequest {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(4000)
+  body!: string;
 }

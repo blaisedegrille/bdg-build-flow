@@ -16,6 +16,7 @@ import { WorkReports1796500000000 } from './1796500000000-WorkReports.js';
 import { Expenses1796510000000 } from './1796510000000-Expenses.js';
 import { InvoicesAndPayments1796520000000 } from './1796520000000-InvoicesAndPayments.js';
 import { Calendar1796530000000 } from './1796530000000-Calendar.js';
+import { TaskDetails1796540000000 } from './1796540000000-TaskDetails.js';
 
 export const MIGRATIONS = [
   Baseline1796411663269,
@@ -32,4 +33,5 @@ export const MIGRATIONS = [
   Expenses1796510000000,
   InvoicesAndPayments1796520000000,
   Calendar1796530000000,
+  TaskDetails1796540000000,
 ];
