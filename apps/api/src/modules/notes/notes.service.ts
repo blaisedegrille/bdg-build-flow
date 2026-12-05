@@ -2,8 +2,17 @@ import { ForbiddenException, Global, Injectable, Module, NotFoundException } fro
 import type { Note } from '@buildflow/contracts';
 import { TransactionHost, Transactional } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
-import { IsBoolean, IsInt, IsOptional, IsString, MaxLength, Min, MinLength } from 'class-validator';
-import { StaleVersionProblem } from '../../common/errors/problem.exception.js';
+import {
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
+import { BusinessRuleProblem, StaleVersionProblem } from '../../common/errors/problem.exception.js';
 import { RequestContext } from '../access-control/request-context.js';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
 
@@ -18,6 +27,11 @@ export class CreateNoteDto {
   @IsOptional()
   @IsBoolean()
   isPinned?: boolean;
+
+  /** Set by the app for notes written offline: sending it again stores nothing new. */
+  @IsOptional()
+  @IsUUID()
+  clientRef?: string;
 }
 
 export class UpdateNoteDto {
@@ -86,10 +100,23 @@ export class NotesService {
   @Transactional()
   async create(entityType: NoteEntity, entityId: string, dto: CreateNoteDto): Promise<Note> {
     const userId = this.context.userId;
+    if (dto.clientRef) {
+      const [existing] = await this.txHost.tx.query<
+        { id: string; entity_type: string; entity_id: string }[]
+      >('SELECT id, entity_type, entity_id FROM notes WHERE client_ref = $1', [dto.clientRef]);
+      if (existing) {
+        if (existing.entity_type !== entityType || existing.entity_id !== entityId) {
+          throw new BusinessRuleProblem('This note was already saved elsewhere.', [
+            { field: 'clientRef', code: 'used', message: 'Already used.' },
+          ]);
+        }
+        return this.get(entityType, entityId, existing.id);
+      }
+    }
     const [row] = await this.txHost.tx.query<{ id: string }[]>(
-      `INSERT INTO notes (entity_type, entity_id, body, is_pinned, created_by, updated_by)
-       VALUES ($1, $2, $3, $4, $5, $5) RETURNING id`,
-      [entityType, entityId, dto.body.trim(), dto.isPinned ?? false, userId],
+      `INSERT INTO notes (entity_type, entity_id, body, is_pinned, client_ref, created_by, updated_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $6) RETURNING id`,
+      [entityType, entityId, dto.body.trim(), dto.isPinned ?? false, dto.clientRef ?? null, userId],
     );
     await this.activity.record({
       action: 'note.created',

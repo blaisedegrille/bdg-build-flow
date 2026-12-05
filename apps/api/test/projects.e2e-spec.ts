@@ -107,11 +107,15 @@ describe('customers, projects, tasks and project access (e2e)', () => {
     ]);
     expect(updated.contacts[1].id).toBe(detail.contacts[0].id);
 
-    await http()
-      .post(`/api/v1/customers/${id}/notes`)
-      .set(manager)
-      .send({ body: 'Hétvégén nem elérhető.' })
-      .expect(201);
+    // Sent twice with the same client id (an offline retry): stored once.
+    const clientRef = '0195f3a0-0000-7000-8000-000000000001';
+    for (let i = 0; i < 2; i++) {
+      await http()
+        .post(`/api/v1/customers/${id}/notes`)
+        .set(manager)
+        .send({ body: 'Hétvégén nem elérhető.', clientRef })
+        .expect(201);
+    }
     expect((await http().get(`/api/v1/customers/${id}/notes`).set(owner)).body.data).toHaveLength(
       1,
     );

@@ -80,6 +80,8 @@ export interface Note {
 export interface CreateNoteRequest {
   body: string;
   isPinned?: boolean;
+  /** A client-generated id for notes written offline: a resend stores nothing new. */
+  clientRef?: string;
 }
 
 export interface UpdateNoteRequest {

@@ -150,6 +150,11 @@ export const routes: Routes = [
           import('./features/activity-log/activity-log.routes').then((m) => m.ACTIVITY_LOG_ROUTES),
       },
       {
+        path: 'sync',
+        title: $localize`Küldésre vár · BuildFlow`,
+        loadComponent: () => import('./core/pwa/sync-page').then((m) => m.SyncPage),
+      },
+      {
         path: 'account',
         title: $localize`Fiókom · BuildFlow`,
         loadComponent: () => import('./features/account/account-page').then((m) => m.AccountPage),

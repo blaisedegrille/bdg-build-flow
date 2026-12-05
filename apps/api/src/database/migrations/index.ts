@@ -19,6 +19,7 @@ import { Calendar1796530000000 } from './1796530000000-Calendar.js';
 import { TaskDetails1796540000000 } from './1796540000000-TaskDetails.js';
 import { Documents1796550000000 } from './1796550000000-Documents.js';
 import { Notifications1796560000000 } from './1796560000000-Notifications.js';
+import { NoteClientRef1796570000000 } from './1796570000000-NoteClientRef.js';
 
 export const MIGRATIONS = [
   Baseline1796411663269,
@@ -38,4 +39,5 @@ export const MIGRATIONS = [
   TaskDetails1796540000000,
   Documents1796550000000,
   Notifications1796560000000,
+  NoteClientRef1796570000000,
 ];

@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import {
@@ -17,6 +18,8 @@ import {
 } from '@buildflow/contracts';
 import { catchError, map, of, startWith } from 'rxjs';
 import { applyFieldErrors, generalErrorMessage, problemOf } from '../../../core/api/problem';
+import { Connectivity } from '../../../core/pwa/connectivity';
+import { Outbox, isNetworkError } from '../../../core/pwa/outbox';
 import { EmployeeOptions } from '../../../shared/data/employee-options';
 import { decimalValidator } from '../../../shared/forms/decimal-validator';
 import { decimalToInput, parseDecimalInput } from '../../../shared/format/decimal';
@@ -383,10 +386,16 @@ export class WorkReportEditPage {
   private readonly equipmentApi = inject(EquipmentApi);
   private readonly employeeOptions = inject(EmployeeOptions);
   private readonly router = inject(Router);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly outbox = inject(Outbox);
+  private readonly connectivity = inject(Connectivity);
   private readonly store = inject(Store);
   private readonly grants = this.store.selectSignal(selectPermissions);
   protected readonly me = this.store.selectSignal(selectUser);
-  protected readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  private readonly route = inject(ActivatedRoute);
+  protected readonly id = this.route.snapshot.paramMap.get('id');
+  /** An offline draft reopened from the sync screen (`?draft=<clientRef>`). */
+  private readonly draftRef = this.route.snapshot.queryParamMap.get('draft');
   protected readonly newTitle = $localize`Új munkalap`;
   protected readonly editTitle = $localize`Munkalap szerkesztése`;
 
@@ -408,7 +417,7 @@ export class WorkReportEditPage {
   protected readonly loaded = signal<WorkReport | null>(null);
   protected readonly loading = signal(false);
   /** Unique per new report, so a repeated save after a lost response creates no duplicate. */
-  private readonly clientRef = crypto.randomUUID();
+  private readonly clientRef = this.draftRef ?? crypto.randomUUID();
 
   protected readonly ownOnly = computed(() => this.grants()['work-reports.create'] !== 'all');
   private readonly allEmployees = toSignal(
@@ -458,6 +467,11 @@ export class WorkReportEditPage {
           this.error.set(generalErrorMessage(e));
         },
       });
+    } else if (this.draftRef) {
+      const draft = this.outbox.get(this.draftRef);
+      if (draft) this.fillDraft(draft.body as unknown as SaveWorkReportRequest, draft.meta);
+      else this.form.controls.entries.push(entryGroup(this.me()?.employeeId ?? ''));
+      if (draft?.lastError) this.error.set(draft.lastError);
     } else {
       this.form.controls.entries.push(entryGroup(this.me()?.employeeId ?? ''));
     }
@@ -518,12 +532,25 @@ export class WorkReportEditPage {
       submit,
       ...(this.id ? { version: this.loaded()?.version } : { clientRef: this.clientRef }),
     };
+    // A new report without a connection waits on the device (only new ones: an edit needs
+    // the current version from the server).
+    if (!this.id && !this.connectivity.online()) {
+      void this.keepOffline(body, v.project!);
+      return;
+    }
     this.saving.set(true);
     this.error.set(null);
     this.api.save(this.id, body).subscribe({
-      next: (r) => void this.router.navigate(['/work-reports', r.id]),
+      next: (r) => {
+        if (this.draftRef) void this.outbox.remove(this.draftRef);
+        void this.router.navigate(['/work-reports', r.id]);
+      },
       error: (e: unknown) => {
         this.saving.set(false);
+        if (!this.id && isNetworkError(e)) {
+          void this.keepOffline(body, v.project!);
+          return;
+        }
         const problem = problemOf(e);
         const unmatched = applyFieldErrors(this.form, problem);
         if (unmatched.length > 0) this.error.set(unmatched.join(' '));
@@ -531,6 +558,63 @@ export class WorkReportEditPage {
           this.error.set(problem?.detail ?? generalErrorMessage(e));
       },
     });
+  }
+
+  private async keepOffline(body: SaveWorkReportRequest, project: ProjectRef): Promise<void> {
+    // The outbox adds the client id when it sends.
+    const rest: Partial<SaveWorkReportRequest> = { ...body };
+    delete rest.clientRef;
+    await this.outbox.add({
+      clientRef: this.clientRef,
+      kind: 'work-report',
+      label: $localize`Munkalap · ${project.projectNo}:project: · ${body.reportDate}:date:`,
+      path: 'work-reports',
+      body: rest as Record<string, unknown>,
+      meta: { project },
+    });
+    this.snackBar.open(
+      $localize`Nincs kapcsolat: a munkalap a készüléken vár, és automatikusan elküldjük.`,
+      $localize`Rendben`,
+      { duration: 8000 },
+    );
+    void this.router.navigate(['/sync']);
+  }
+
+  /** Refills the form from a draft saved offline. */
+  private fillDraft(body: SaveWorkReportRequest, meta?: Record<string, unknown>): void {
+    this.loading.set(true);
+    this.form.patchValue({
+      project: (meta?.['project'] as ProjectRef | undefined) ?? null,
+      phaseId: body.phaseId ?? '',
+      reportDate: body.reportDate,
+      description: body.description ?? '',
+    });
+    for (const e of body.entries ?? []) {
+      const g = entryGroup(e.employeeId);
+      g.patchValue({
+        startTime: e.startTime ?? '',
+        endTime: e.endTime ?? '',
+        breakMinutes: e.breakMinutes ?? 0,
+        hours: e.hours ? decimalToInput(e.hours) : '',
+        description: e.description ?? '',
+      });
+      this.form.controls.entries.push(g);
+    }
+    for (const q of body.equipment ?? []) {
+      const g = equipmentGroup();
+      g.setValue({ equipmentId: q.equipmentId, usageHours: decimalToInput(q.usageHours) });
+      this.form.controls.equipment.push(g);
+    }
+    for (const m of body.materials ?? []) {
+      const g = materialGroup();
+      g.setValue({
+        description: m.description,
+        quantity: decimalToInput(m.quantity),
+        unitCode: m.unitCode,
+      });
+      this.form.controls.materials.push(g);
+    }
+    this.loading.set(false);
   }
 
   private fill(r: WorkReport): void {

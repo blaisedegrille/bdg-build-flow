@@ -20,6 +20,8 @@ import { provideIcons } from './core/ui/icons';
 import * as authEffects from './store/auth/auth.effects';
 import { authFeature } from './store/auth/auth.feature';
 import * as notificationsEffects from './store/notifications/notifications.effects';
+import * as offlineDataEffects from './core/pwa/offline-data';
+import { provideUpdatePrompt } from './core/pwa/update-prompt';
 import { notificationsFeature } from './store/notifications/notifications.feature';
 import { brandingFeature } from './store/branding/branding.feature';
 import { provideBranding } from './core/theming/branding.service';
@@ -40,7 +42,9 @@ export const appConfig: ApplicationConfig = {
     provideState(authFeature),
     provideState(brandingFeature),
     provideState(notificationsFeature),
-    provideEffects(authEffects, notificationsEffects),
+    provideEffects(authEffects, notificationsEffects, {
+      clearApiCacheOnLogout$: offlineDataEffects.clearApiCacheOnLogout$,
+    }),
     ...(isDevMode() ? [provideStoreDevtools({ maxAge: 50, connectInZone: false })] : []),
     provideIcons(),
     provideBranding(),
@@ -53,5 +57,6 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
+    provideUpdatePrompt(),
   ],
 };

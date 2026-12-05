@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -26,7 +26,7 @@ export interface ReasonData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>{{ data.title }}</h2>
-    <form (ngSubmit)="done()" novalidate>
+    <form [formGroup]="form" (ngSubmit)="done()" novalidate>
       <mat-dialog-content>
         <p class="note">{{ data.message }}</p>
         <mat-form-field class="reason">
@@ -59,6 +59,8 @@ export class ReasonDialog {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(1000)],
   });
+  /** A form directive makes `ngSubmit` fire (and stops the browser's own submit). */
+  protected readonly form = new FormGroup({ reason: this.reason });
 
   protected done(): void {
     if (this.reason.invalid || !this.reason.value.trim()) {

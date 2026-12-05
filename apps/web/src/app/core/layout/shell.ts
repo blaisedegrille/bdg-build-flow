@@ -17,6 +17,7 @@ import { BrandMark } from '../../shared/ui/brand-mark';
 import { AuthActions } from '../../store/auth/auth.actions';
 import { selectPermissions, selectUser } from '../../store/auth/auth.feature';
 import { ThemeService, type ThemePreference } from '../theming/theme.service';
+import { SyncStatus } from '../pwa/sync-status';
 import { NotificationBell } from './notification-bell';
 import { NAVIGATION } from './navigation';
 
@@ -25,6 +26,7 @@ import { NAVIGATION } from './navigation';
   selector: 'bf-shell',
   imports: [
     NotificationBell,
+    SyncStatus,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,

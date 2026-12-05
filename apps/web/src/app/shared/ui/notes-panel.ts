@@ -1,8 +1,23 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  FormGroupDirective,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,6 +31,8 @@ import { apiUrl } from '../../core/api/api-url';
 import { generalErrorMessage } from '../../core/api/problem';
 import { selectUser } from '../../store/auth/auth.feature';
 import { confirmAction } from './confirm-dialog';
+import { Connectivity } from '../../core/pwa/connectivity';
+import { Outbox, isNetworkError } from '../../core/pwa/outbox';
 
 /**
  * Notes of a project or customer: newest first, pinned on top. Anyone who can see the
@@ -33,7 +50,7 @@ import { confirmAction } from './confirm-dialog';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form class="new" (ngSubmit)="add()">
+    <form class="new" [formGroup]="form" (ngSubmit)="add()" #formDir="ngForm">
       <mat-form-field>
         <mat-label i18n>Új jegyzet</mat-label>
         <textarea matInput [formControl]="body" rows="2"></textarea>
@@ -46,6 +63,19 @@ import { confirmAction } from './confirm-dialog';
       <p class="alert" role="alert" i18n>A jegyzetek nem tölthetők be.</p>
     }
     <ul>
+      @for (p of pending(); track p.clientRef) {
+        <li class="waiting">
+          <div class="meta">
+            <strong>{{ user()?.fullName }}</strong>
+            <time>{{ p.createdAt | date: 'yyyy. MM. dd. HH:mm' }}</time>
+            <span class="pin" i18n>Küldésre vár</span>
+          </div>
+          <p class="body">{{ p.body['body'] }}</p>
+          @if (p.lastError) {
+            <p class="error-text">{{ p.lastError }}</p>
+          }
+        </li>
+      }
       @for (note of notes.value() ?? []; track note.id) {
         <li [class.pinned]="note.isPinned">
           <div class="meta">
@@ -128,8 +158,13 @@ import { confirmAction } from './confirm-dialog';
     .spacer {
       flex: 1;
     }
-    .danger {
+    .danger,
+    .error-text {
       color: var(--mat-sys-error);
+    }
+    .waiting {
+      opacity: 0.75;
+      border-style: dashed;
     }
     .body {
       margin: 4px 0 0;
@@ -152,12 +187,22 @@ export class NotesPanel {
   private readonly http = inject(HttpClient);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
-  private readonly user = inject(Store).selectSignal(selectUser);
+  protected readonly user = inject(Store).selectSignal(selectUser);
+  private readonly outbox = inject(Outbox);
+  private readonly connectivity = inject(Connectivity);
+  /** Notes written offline for this record, not yet sent. */
+  protected readonly pending = computed(() =>
+    this.outbox.items().filter((i) => i.path === `${this.parentPath()}/notes`),
+  );
   protected readonly saving = signal(false);
   protected readonly body = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(10_000)],
   });
+  /** A form directive makes `ngSubmit` fire (and stops the browser's own submit). */
+  protected readonly form = new FormGroup({ body: this.body });
+  /** Reset through the directive, so the emptied field is not shown as an error. */
+  private readonly formDir = viewChild.required(FormGroupDirective);
   private readonly url = computed(() => apiUrl(`${this.parentPath()}/notes`));
 
   protected readonly notes = rxResource({
@@ -169,18 +214,54 @@ export class NotesPanel {
     return this.canModerate() || note.author?.id === this.user()?.id;
   }
 
+  constructor() {
+    // A pending note was sent: show it from the server.
+    let waiting = 0;
+    effect(() => {
+      const now = this.pending().length;
+      if (now < waiting) this.notes.reload();
+      waiting = now;
+    });
+  }
+
   protected add(): void {
     const body = this.body.value.trim();
     if (!body) return;
+    // Same id on a retry, so a note is never stored twice.
+    const clientRef = crypto.randomUUID();
+    if (!this.connectivity.online()) {
+      void this.keepOffline(body, clientRef);
+      return;
+    }
     this.saving.set(true);
-    this.http.post<ItemResponse<Note>>(this.url(), { body }).subscribe({
+    this.http.post<ItemResponse<Note>>(this.url(), { body, clientRef }).subscribe({
       next: () => {
         this.saving.set(false);
-        this.body.reset();
+        this.formDir().resetForm();
         this.notes.reload();
       },
-      error: (error: unknown) => this.fail(error),
+      error: (error: unknown) => {
+        if (isNetworkError(error)) void this.keepOffline(body, clientRef);
+        else this.fail(error);
+      },
     });
+  }
+
+  private async keepOffline(body: string, clientRef: string): Promise<void> {
+    await this.outbox.add({
+      clientRef,
+      kind: 'note',
+      label: $localize`Jegyzet: ${body.length > 60 ? `${body.slice(0, 59)}…` : body}:text:`,
+      path: `${this.parentPath()}/notes`,
+      body: { body },
+    });
+    this.saving.set(false);
+    this.formDir().resetForm();
+    this.snackBar.open(
+      $localize`Nincs kapcsolat: a jegyzetet elküldjük, amint lesz.`,
+      $localize`Rendben`,
+      { duration: 6000 },
+    );
   }
 
   protected togglePin(note: Note): void {
