@@ -7,7 +7,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { hasPermission, type Expense, type ExpenseStatus } from '@buildflow/contracts';
+import {
+  hasPermission,
+  type Expense,
+  type ExpenseStatus,
+  type Payment,
+} from '@buildflow/contracts';
 import type { Observable } from 'rxjs';
 import { generalErrorMessage } from '../../../core/api/problem';
 import { DecimalPipe, MoneyPipe } from '../../../shared/format/decimal';
@@ -17,6 +22,9 @@ import { ReasonDialog, type ReasonData } from '../../../shared/ui/reason-dialog'
 import { StatusChip } from '../../../shared/ui/status-chip';
 import { selectPermissions } from '../../../store/auth/auth.feature';
 import { COST_CATEGORY_LABELS } from '../../inventory/ui/inventory-labels';
+import { InvoicesApi } from '../../invoices/data-access/invoices.api';
+import { PaymentDialog, type PaymentData } from '../../invoices/ui/payment-dialog';
+import { PaymentsList } from '../../invoices/ui/payments-list';
 import { ExpensesApi } from '../data-access/expenses.api';
 import {
   ALLOCATION_LABELS,
@@ -33,6 +41,7 @@ import {
     DecimalPipe,
     MoneyPipe,
     PageHeader,
+    PaymentsList,
     RouterLink,
     StatusChip,
     MatButtonModule,
@@ -67,6 +76,12 @@ import {
             </button>
           }
           @if (x.status === 'posted') {
+            @if (x.paymentStatus !== 'paid') {
+              <button mat-flat-button [disabled]="busy()" (click)="pay(x)">
+                <mat-icon svgIcon="add" />
+                <ng-container i18n>Kifizetés</ng-container>
+              </button>
+            }
             <button mat-stroked-button [disabled]="busy()" (click)="voidExpense(x)">
               <mat-icon svgIcon="undo" />
               <ng-container i18n>Sztornó</ng-container>
@@ -198,6 +213,22 @@ import {
             </table>
           </div>
         </section>
+        @if (x.status !== 'draft') {
+          <section class="card">
+            <h2>
+              <ng-container i18n>Kifizetések</ng-container>
+              <span class="secondary">
+                <ng-container i18n>fizetve</ng-container> {{ x.paid | bfMoney }} ·
+                <ng-container i18n>nyitott</ng-container> {{ x.outstanding | bfMoney }}
+              </span>
+            </h2>
+            <bf-payments-list
+              [payments]="x.payments"
+              [canManage]="canManage()"
+              (reverse)="reversePayment($event)"
+            />
+          </section>
+        }
       </div>
     }
   `,
@@ -261,6 +292,7 @@ import {
 })
 export class ExpensePage {
   private readonly api = inject(ExpensesApi);
+  private readonly invoicesApi = inject(InvoicesApi);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly grants = inject(Store).selectSignal(selectPermissions);
@@ -315,6 +347,54 @@ export class ExpensePage {
       .afterClosed()
       .subscribe((reason) => {
         if (reason) this.run(this.api.void(x.id, x.version, reason));
+      });
+  }
+
+  protected pay(x: Expense): void {
+    this.dialog
+      .open<PaymentDialog, PaymentData, Expense>(PaymentDialog, {
+        data: {
+          kind: 'expense',
+          id: x.id,
+          label: x.documentNumber ?? x.expenseNo,
+          outstanding: x.outstanding,
+        },
+        width: '560px',
+        maxWidth: '96vw',
+      })
+      .afterClosed()
+      .subscribe((updated) => {
+        if (updated) this.expense.set(updated);
+      });
+  }
+
+  protected reversePayment(p: Payment): void {
+    this.dialog
+      .open<ReasonDialog, ReasonData, string>(ReasonDialog, {
+        data: {
+          title: $localize`Kifizetés sztornózása`,
+          message: $localize`A kifizetés ellentétes tétellel visszavezetésre kerül; az eredeti megmarad.`,
+          label: $localize`A sztornó oka`,
+          confirm: $localize`Sztornó`,
+        },
+        width: '480px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .subscribe((reason) => {
+        if (!reason) return;
+        this.busy.set(true);
+        this.actionError.set(null);
+        this.invoicesApi.reversePayment(p.id, reason).subscribe({
+          next: () => {
+            this.busy.set(false);
+            this.expense.reload();
+          },
+          error: (e: unknown) => {
+            this.busy.set(false);
+            this.actionError.set(generalErrorMessage(e));
+          },
+        });
       });
   }
 

@@ -25,6 +25,8 @@ import {
   type MaterialRequirement,
   type MaterialReservation,
   type MovementBatch,
+  type Invoice,
+  type InvoiceKind,
   type Project,
   type RequirementCoverage,
   hasPermission,
@@ -32,6 +34,10 @@ import {
 import { Store } from '@ngrx/store';
 import { catchError, map, of } from 'rxjs';
 import { generalErrorMessage } from '../../../core/api/problem';
+import { InvoicesApi } from '../../invoices/data-access/invoices.api';
+import { InvoiceDialog, type InvoiceDialogData } from '../../invoices/ui/invoice-dialog';
+import { INVOICE_KIND_LABELS } from '../../invoices/ui/invoice-labels';
+import { invoiceState } from '../../invoices/ui/invoice-state';
 import { DecimalPipe, MoneyPipe } from '../../../shared/format/decimal';
 import { QUOTATION_KIND_LABELS } from '../../../shared/ui/labels';
 import { StatusChip } from '../../../shared/ui/status-chip';
@@ -99,6 +105,94 @@ const BUDGET_SOURCE_LABELS: Record<BudgetSource, string> = {
     @if (data.value(); as c) {
       <div class="layout">
         <div>
+          @if (c.profitability; as pr) {
+            <section class="card">
+              <h2>
+                <ng-container i18n>Eredmény</ng-container>
+                @if (!pr.closed) {
+                  <span class="secondary" i18n>eddig</span>
+                }
+              </h2>
+              <dl class="result">
+                <dt i18n>Szerződéses érték</dt>
+                <dd>{{ pr.contractValue ? (pr.contractValue | bfMoney) : '–' }}</dd>
+                <dt i18n>Tervezett költség</dt>
+                <dd>{{ pr.plannedCost ? (pr.plannedCost | bfMoney) : '–' }}</dd>
+                <dt i18n>Tényleges költség</dt>
+                <dd>{{ pr.actualCost | bfMoney }}</dd>
+                <dt i18n>Várható eredmény</dt>
+                <dd [class.over]="pr.estimatedProfit?.startsWith('-')">
+                  {{ pr.estimatedProfit ? (pr.estimatedProfit | bfMoney) : '–' }}
+                  @if (pr.estimatedMargin) {
+                    <span class="secondary">({{ pr.estimatedMargin }}%)</span>
+                  }
+                </dd>
+                <dt i18n>Tényleges eredmény</dt>
+                <dd [class.over]="pr.actualProfit?.startsWith('-')">
+                  <strong>{{ pr.actualProfit ? (pr.actualProfit | bfMoney) : '–' }}</strong>
+                  @if (pr.actualMargin) {
+                    <span class="secondary">({{ pr.actualMargin }}%)</span>
+                  }
+                </dd>
+              </dl>
+              @if (c.income; as inc) {
+                <dl class="result income">
+                  <dt i18n>Kiszámlázva (nettó)</dt>
+                  <dd>{{ inc.invoicedNet | bfMoney }}</dd>
+                  @if (inc.notInvoicedNet) {
+                    <dt i18n>Még nem számlázott (nettó)</dt>
+                    <dd>{{ inc.notInvoicedNet | bfMoney }}</dd>
+                  }
+                  <dt i18n>Befizetve (bruttó)</dt>
+                  <dd>{{ inc.received | bfMoney }}</dd>
+                  <dt i18n>Kintlévőség (bruttó)</dt>
+                  <dd>
+                    {{ inc.outstanding | bfMoney }}
+                    @if (inc.overdueGross !== '0.00') {
+                      <span class="over"
+                        >(<ng-container i18n>lejárt:</ng-container>
+                        {{ inc.overdueGross | bfMoney }})</span
+                      >
+                    }
+                  </dd>
+                </dl>
+              }
+              <p class="secondary note" i18n>
+                Nettó összegek. Eredmény = szerződéses érték − költség.
+              </p>
+            </section>
+          }
+
+          @if (canSeeFinance()) {
+            <section class="card">
+              <h2>
+                <ng-container i18n>Számlák</ng-container>
+                @if (canManageFinance()) {
+                  <button mat-button (click)="recordInvoice()" i18n>+ Számla</button>
+                }
+              </h2>
+              @for (i of invoices.value() ?? []; track i.id) {
+                <a class="invoice" [routerLink]="['/invoices', i.id]">
+                  <span>
+                    <strong>{{ i.invoiceNumber }}</strong>
+                    <span class="secondary block">
+                      {{ invoiceKind(i.kind) }} · {{ i.issueDate | date: 'yyyy. MM. dd.' }}
+                    </span>
+                  </span>
+                  <span class="num">
+                    {{ i.gross | bfMoney }}
+                    <bf-status-chip
+                      [name]="invoiceStateOf(i).name"
+                      [color]="invoiceStateOf(i).color"
+                    />
+                  </span>
+                </a>
+              } @empty {
+                <p class="empty" i18n>Még nincs rögzített számla.</p>
+              }
+            </section>
+          }
+
           @if (c.performance; as perf) {
             <section class="card">
               <h2 i18n>Terv és tény</h2>
@@ -400,6 +494,43 @@ const BUDGET_SOURCE_LABELS: Record<BudgetSource, string> = {
   `,
   styleUrls: ['../../../shared/ui/detail-page.scss'],
   styles: `
+    dl.result {
+      display: grid;
+      grid-template-columns: 1fr max-content;
+      gap: 6px 24px;
+      margin: 0 0 8px;
+      dd {
+        margin: 0;
+        text-align: right;
+        white-space: nowrap;
+      }
+    }
+    dl.income {
+      padding-top: 8px;
+      border-top: 1px solid var(--mat-sys-outline-variant);
+    }
+    a.invoice {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      color: inherit;
+      text-decoration: none;
+    }
+    a.invoice:last-of-type {
+      border-bottom: none;
+    }
+    a.invoice .num {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      white-space: nowrap;
+    }
+    .block {
+      display: block;
+    }
     .card h2 {
       flex-wrap: wrap;
     }
@@ -508,6 +639,7 @@ export class ProjectCommercials {
   private readonly api = inject(ProjectsApi);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly equipmentApi = inject(EquipmentApi);
+  private readonly invoicesApi = inject(InvoicesApi);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly grants = inject(Store).selectSignal(selectPermissions);
@@ -568,6 +700,42 @@ export class ProjectCommercials {
           )
         : of([]),
   });
+
+  protected readonly canManageFinance = computed(() =>
+    hasPermission(this.grants(), 'finance.manage'),
+  );
+  protected readonly invoices = rxResource({
+    params: () => (this.canSeeFinance() ? this.project().id : null),
+    stream: ({ params }) =>
+      params
+        ? this.invoicesApi.list({ page: 1, pageSize: 50, filters: { projectId: params } }).pipe(
+            map((r) => r.data),
+            catchError(() => of([])),
+          )
+        : of([]),
+  });
+  protected readonly invoiceStateOf = invoiceState;
+
+  protected invoiceKind(k: InvoiceKind): string {
+    return INVOICE_KIND_LABELS[k];
+  }
+
+  protected recordInvoice(): void {
+    const p = this.project();
+    this.dialog
+      .open<InvoiceDialog, InvoiceDialogData, Invoice>(InvoiceDialog, {
+        data: { invoice: null, project: { id: p.id, projectNo: p.projectNo, name: p.name } },
+        width: '640px',
+        maxWidth: '96vw',
+      })
+      .afterClosed()
+      .subscribe((i) => {
+        if (i) {
+          this.invoices.reload();
+          this.data.reload();
+        }
+      });
+  }
 
   protected readonly phases = rxResource({
     params: () => (this.canSeeFinance() ? this.project().id : null),
