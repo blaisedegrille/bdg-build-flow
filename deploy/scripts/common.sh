@@ -12,8 +12,18 @@ PROJECT="${PROJECT:-buildflow}"
 # Any small image with tar will do; the database image is already on the host.
 TOOL_IMAGE="postgres:18-alpine3.24"
 
+# COMPOSE_FILE in the env file (e.g. compose.yaml:compose.proxy.yaml) chooses the files,
+# relative to deploy/; the default is compose.yaml alone.
+COMPOSE_FILES="$(sed -n 's/^COMPOSE_FILE=//p' "$ENV_FILE" | tail -n 1)"
+COMPOSE_ARGS=()
+IFS=':' read -r -a _files <<< "${COMPOSE_FILES:-compose.yaml}"
+for _f in "${_files[@]}"; do
+  case "$_f" in /*) ;; *) _f="$DEPLOY_DIR/$_f" ;; esac
+  COMPOSE_ARGS+=(-f "$_f")
+done
+
 compose() {
-  docker compose -f "$DEPLOY_DIR/compose.yaml" --env-file "$ENV_FILE" "$@"
+  docker compose "${COMPOSE_ARGS[@]}" --env-file "$ENV_FILE" "$@"
 }
 
 log() {

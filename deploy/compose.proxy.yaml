@@ -1,0 +1,21 @@
+# For a server whose ports 80/443 already belong to a reverse proxy running in Docker
+# (Nginx Proxy Manager, Traefik…). Instead of publishing a host port, the web container
+# joins the proxy's network as `buildflow-web`; point the proxy at http://buildflow-web:8080
+# and let it handle HTTPS.
+#
+# In deploy/.env:
+#   COMPOSE_FILE=compose.yaml:compose.proxy.yaml
+#   PROXY_NETWORK=npm_default            # docker network ls
+# With COMPOSE_PROJECT_NAME different per installation, also change the alias below.
+services:
+  web:
+    ports: !reset []
+    networks:
+      default:
+      proxy:
+        aliases: [buildflow-web]
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?Set PROXY_NETWORK in deploy/.env (docker network ls)}

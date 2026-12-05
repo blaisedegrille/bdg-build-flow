@@ -89,6 +89,20 @@ buildflow.example-client.hu {
 HSTS belongs on the proxy, the only part that sees HTTPS. Add it once the certificate
 works: browsers then refuse plain HTTP for a year.
 
+### Behind a proxy that already runs in Docker
+
+If ports 80/443 belong to Nginx Proxy Manager, Traefik or similar in a container, use the
+`compose.proxy.yaml` overlay. The web container then publishes no port; it joins the
+proxy's network under the name `buildflow-web` instead. In `deploy/.env`:
+
+```text
+COMPOSE_FILE=compose.yaml:compose.proxy.yaml
+PROXY_NETWORK=npm_default
+```
+
+Then point the proxy at `http://buildflow-web:8080` and let it issue the certificate.
+Run compose from `deploy/`, or via the scripts, so that `COMPOSE_FILE` is picked up.
+
 ## Upgrading
 
 ```bash
