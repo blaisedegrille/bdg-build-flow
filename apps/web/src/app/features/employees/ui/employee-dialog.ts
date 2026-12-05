@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -6,10 +6,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import type { Employee, EmploymentType } from '@buildflow/contracts';
+import { Store } from '@ngrx/store';
+import { hasPermission, type Employee, type EmploymentType } from '@buildflow/contracts';
 import type { Observable } from 'rxjs';
 import { applyFieldErrors, generalErrorMessage, problemOf } from '../../../core/api/problem';
+import { selectPermissions } from '../../../store/auth/auth.feature';
 import { EmployeesApi } from '../data-access/employees.api';
+import { CostRates } from './cost-rates';
 
 export interface EmployeeDialogData {
   employee: Employee | null;
@@ -27,6 +30,7 @@ const optional = (value: string): string | null => (value.trim() === '' ? null :
     MatInputModule,
     MatSelectModule,
     MatSlideToggleModule,
+    CostRates,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -89,6 +93,9 @@ const optional = (value: string): string | null => (value.trim() === '' ? null :
           </mat-form-field>
           <mat-slide-toggle formControlName="isActive" class="wide" i18n>Aktív</mat-slide-toggle>
         </div>
+        @if (data.employee && canSeeRates()) {
+          <bf-cost-rates [employeeId]="data.employee.id" [canManage]="canManageRates()" />
+        }
       </mat-dialog-content>
       <mat-dialog-actions align="end">
         <button mat-button type="button" mat-dialog-close i18n>Mégse</button>
@@ -119,6 +126,13 @@ export class EmployeeDialog {
   private readonly api = inject(EmployeesApi);
   private readonly dialogRef = inject<MatDialogRef<EmployeeDialog, Employee>>(MatDialogRef);
 
+  private readonly grants = inject(Store).selectSignal(selectPermissions);
+  protected readonly canSeeRates = computed(() => hasPermission(this.grants(), 'finance.read'));
+  protected readonly canManageRates = computed(
+    () =>
+      hasPermission(this.grants(), 'finance.manage') &&
+      hasPermission(this.grants(), 'employees.manage'),
+  );
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 

@@ -1,8 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
+  AddEmployeeCostRateRequest,
   CreateEmployeeRequest,
   Employee,
+  EmployeeCostRate,
   ItemResponse,
   ListResponse,
   UpdateEmployeeRequest,
@@ -36,6 +38,18 @@ export class EmployeesApi {
   update(id: string, body: UpdateEmployeeRequest): Observable<Employee> {
     return this.http
       .patch<ItemResponse<Employee>>(apiUrl(`employees/${id}`), body)
+      .pipe(map((r) => r.data));
+  }
+
+  costRates(id: string): Observable<EmployeeCostRate[]> {
+    return this.http
+      .get<ItemResponse<EmployeeCostRate[]>>(apiUrl(`employees/${id}/cost-rates`))
+      .pipe(map((r) => r.data));
+  }
+
+  addCostRate(id: string, body: AddEmployeeCostRateRequest): Observable<EmployeeCostRate[]> {
+    return this.http
+      .post<ItemResponse<EmployeeCostRate[]>>(apiUrl(`employees/${id}/cost-rates`), body)
       .pipe(map((r) => r.data));
   }
 }
