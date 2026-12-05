@@ -35,6 +35,8 @@ export interface CostPosting {
   unitCode?: string | null;
   employeeId?: string | null;
   equipmentId?: string | null;
+  /** Which approval of the source this is; a source re-posted after a reversal counts up. */
+  postingNo?: number;
 }
 
 interface EntryRow {
@@ -84,8 +86,8 @@ export class CostLedgerService {
     const [row] = await this.query<{ id: string }[]>(
       `INSERT INTO project_cost_entries
          (project_id, phase_id, cost_date, category, amount_net, material_id, quantity, unit_code,
-          employee_id, equipment_id, source_type, source_id, description, created_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`,
+          employee_id, equipment_id, source_type, source_id, description, created_by, posting_no)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING id`,
       [
         p.projectId,
         p.phaseId,
@@ -101,9 +103,38 @@ export class CostLedgerService {
         p.sourceId,
         p.description,
         this.context.userId,
+        p.postingNo ?? 1,
       ],
     );
     return row!.id;
+  }
+
+  /**
+   * Reverses every not yet reversed posting of the given sources (one posting number),
+   * e.g. when a work report's approval is undone or an expense is voided.
+   */
+  async reverseSources(
+    sourceType: CostSource,
+    sourceIds: string[],
+    postingNo: number,
+    reason: string,
+  ): Promise<number> {
+    if (sourceIds.length === 0) return 0;
+    const rows = await this.query<unknown[]>(
+      `INSERT INTO project_cost_entries
+         (project_id, phase_id, cost_date, category, amount_net, material_id, quantity, unit_code,
+          employee_id, equipment_id, source_type, source_id, reversal_of_id, description, created_by, posting_no)
+       SELECT c.project_id, c.phase_id, (now() AT TIME ZONE 'Europe/Budapest')::date, c.category, -c.amount_net,
+              c.material_id, -c.quantity, c.unit_code, c.employee_id, c.equipment_id, c.source_type, c.source_id,
+              c.id, left('Sztornó: ' || c.description || ' (' || $4 || ')', 500), $5, c.posting_no
+         FROM project_cost_entries c
+        WHERE c.source_type = $1 AND c.source_id = ANY($2::uuid[]) AND c.posting_no = $3
+          AND c.reversal_of_id IS NULL
+          AND NOT EXISTS (SELECT 1 FROM project_cost_entries r WHERE r.reversal_of_id = c.id)
+       RETURNING id`,
+      [sourceType, sourceIds, postingNo, reason, this.context.userId],
+    );
+    return rows.length;
   }
 
   async list(
@@ -232,10 +263,10 @@ export class CostLedgerService {
     const [row] = await this.query<{ id: string }[]>(
       `INSERT INTO project_cost_entries
          (project_id, phase_id, cost_date, category, amount_net, material_id, quantity, unit_code,
-          employee_id, equipment_id, source_type, source_id, reversal_of_id, description, created_by)
+          employee_id, equipment_id, source_type, source_id, reversal_of_id, description, created_by, posting_no)
        SELECT project_id, phase_id, (now() AT TIME ZONE 'Europe/Budapest')::date, category, -amount_net,
               material_id, -quantity, unit_code, employee_id, equipment_id, source_type, source_id, id,
-              $2, $3
+              $2, $3, posting_no
          FROM project_cost_entries WHERE id = $1
        RETURNING id`,
       [entryId, `Sztornó: ${e.description} (${reason.trim()})`, this.context.userId],

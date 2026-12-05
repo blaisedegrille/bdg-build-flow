@@ -83,3 +83,19 @@ export type CreateEmployeeRequest = Omit<Employee, 'id' | 'userId' | 'version' |
 };
 
 export type UpdateEmployeeRequest = Partial<CreateEmployeeRequest> & { version: number };
+
+/** An employee's hourly cost from a date (W6); visible with finance.read. */
+export interface EmployeeCostRate {
+  id: string;
+  hourlyCost: string;
+  validFrom: string;
+  /** Exclusive; null while current. */
+  validTo: string | null;
+  createdAt: string;
+}
+
+/** A new rate from `validFrom`; it ends the current rate on that day. */
+export interface AddEmployeeCostRateRequest {
+  hourlyCost: string;
+  validFrom: string;
+}

@@ -1,5 +1,10 @@
 import { PageQueryDto } from '../../common/pagination/page-query.dto.js';
-import { EMPLOYMENT_TYPES, type EmploymentType } from '@buildflow/contracts';
+import {
+  EMPLOYMENT_TYPES,
+  type AddEmployeeCostRateRequest,
+  type EmploymentType,
+} from '@buildflow/contracts';
+import { DECIMAL_LIMITS, IsDecimalString } from '../../common/decimal/is-decimal-string.js';
 import {
   IsBoolean,
   IsEmail,
@@ -8,6 +13,7 @@ import {
   IsISO8601,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
   Min,
   MinLength,
@@ -77,4 +83,12 @@ export class EmployeeQueryDto extends PageQueryDto {
   @IsOptional()
   @IsIn(['true', 'false'])
   active?: 'true' | 'false';
+}
+
+export class AddEmployeeCostRateDto implements AddEmployeeCostRateRequest {
+  @IsDecimalString(DECIMAL_LIMITS.unitPrice)
+  hourlyCost!: string;
+
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'validFrom must be a date (YYYY-MM-DD)' })
+  validFrom!: string;
 }

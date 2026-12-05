@@ -1,16 +1,42 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import type { Employee, ItemResponse, ListResponse } from '@buildflow/contracts';
+import type { Employee, EmployeeCostRate, ItemResponse, ListResponse } from '@buildflow/contracts';
 import { CurrentAuthUser, RequirePermissions } from '../access-control/access.decorators.js';
 import type { AuthUser } from '../access-control/auth-user.js';
-import { CreateEmployeeDto, EmployeeQueryDto, UpdateEmployeeDto } from './employees.dto.js';
+import { EmployeeCostRatesService } from './employee-cost-rates.service.js';
+import {
+  AddEmployeeCostRateDto,
+  CreateEmployeeDto,
+  EmployeeQueryDto,
+  UpdateEmployeeDto,
+} from './employees.dto.js';
 import { EmployeesService } from './employees.service.js';
 
 @ApiTags('employees')
 @ApiBearerAuth()
 @Controller('employees')
 export class EmployeesController {
-  constructor(private readonly employees: EmployeesService) {}
+  constructor(
+    private readonly employees: EmployeesService,
+    private readonly rates: EmployeeCostRatesService,
+  ) {}
+
+  @Get(':id/cost-rates')
+  @RequirePermissions('employees.read', 'finance.read')
+  async costRates(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ItemResponse<EmployeeCostRate[]>> {
+    return { data: await this.rates.list(id) };
+  }
+
+  @Post(':id/cost-rates')
+  @RequirePermissions('employees.manage', 'finance.manage')
+  async addCostRate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: AddEmployeeCostRateDto,
+  ): Promise<ItemResponse<EmployeeCostRate[]>> {
+    return { data: await this.rates.add(id, body) };
+  }
 
   @Get()
   @RequirePermissions('employees.read')

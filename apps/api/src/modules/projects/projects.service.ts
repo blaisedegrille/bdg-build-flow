@@ -791,11 +791,15 @@ export class ProjectsService {
 
   // ---------------------------------------------------------------- helpers
 
-  /** A project is closed only when no stock is reserved for it and no equipment is out on it. */
+  /**
+   * A project is closed only when no stock is reserved for it, no equipment is out on it and
+   * no work report waits for approval.
+   */
   private async assertNothingOut(id: string): Promise<void> {
-    const [row] = await this.query<{ reservations: number; equipment: number }[]>(
+    const [row] = await this.query<{ reservations: number; equipment: number; reports: number }[]>(
       `SELECT (SELECT count(*)::int FROM material_reservations WHERE project_id = $1 AND status = 'active') AS reservations,
-              (SELECT count(*)::int FROM equipment_assignments WHERE project_id = $1 AND returned_at IS NULL) AS equipment`,
+              (SELECT count(*)::int FROM equipment_assignments WHERE project_id = $1 AND returned_at IS NULL) AS equipment,
+              (SELECT count(*)::int FROM work_reports WHERE project_id = $1 AND status = 'submitted') AS reports`,
       [id],
     );
     const errors = [];
@@ -813,8 +817,18 @@ export class ProjectsService {
         message: `${row.equipment} equipment item(s) still on the project; return them first.`,
       });
     }
+    if (row && row.reports > 0) {
+      errors.push({
+        field: 'statusId',
+        code: 'reportsPending',
+        message: `${row.reports} work report(s) waiting for approval.`,
+      });
+    }
     if (errors.length > 0) {
-      throw new BusinessRuleProblem('The project still has reserved stock or equipment.', errors);
+      throw new BusinessRuleProblem(
+        'The project still has reserved stock, equipment or unapproved work reports.',
+        errors,
+      );
     }
   }
 
