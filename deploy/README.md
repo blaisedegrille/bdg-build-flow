@@ -48,6 +48,27 @@ docker compose -f deploy/compose.yaml run --rm api \
   node dist/cli/create-owner.js --email owner@example.com --name "Kovács Anna"
 ```
 
+### Demo data (optional)
+
+To try the system with realistic data, seed it once the owner has set a password. Use a
+test installation, not one with real data; the script refuses if projects already exist.
+
+```bash
+docker compose -f deploy/compose.yaml exec api \
+  node dist/cli/seed-demo.js --email owner@example.com --password '…'
+```
+
+It goes through the API, so all numbering, ledgers and totals behave as in real use. It
+creates the following, with dates around today:
+
+- 6 employees
+- 3 sign-in users (project manager, worker, accountant), all with the password
+  `Demo-jelszo-2026`, or the one given with `--demo-password`
+- suppliers, materials with stock, and equipment
+- customers, estimates and quotations (three accepted, which become projects)
+- tasks, two weeks of work reports, expenses, invoices and payments
+- calendar events and notes
+
 The passwords are applied when the database volume is first created. Changing them in
 `deploy/.env` later does not change them in the database: use `ALTER ROLE … PASSWORD` too.
 

@@ -25,7 +25,8 @@
     "migration:revert": "nest build && pnpm typeorm migration:revert",
     "migration:show": "nest build && pnpm typeorm migration:show",
     "migration:create": "node scripts/create-migration.mjs",
-    "cli:create-owner": "nest build && node dist/cli/create-owner.js"
+    "cli:create-owner": "nest build && node dist/cli/create-owner.js",
+    "cli:seed-demo": "nest build && node dist/cli/seed-demo.js"
   },
   "dependencies": {
     "@buildflow/contracts": "workspace:*",
