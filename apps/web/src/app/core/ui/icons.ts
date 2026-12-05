@@ -31,6 +31,14 @@ import history from '@material-symbols/svg-400/outlined/history.svg';
 import tune from '@material-symbols/svg-400/outlined/tune.svg';
 import upload from '@material-symbols/svg-400/outlined/upload.svg';
 import filterList from '@material-symbols/svg-400/outlined/filter_list.svg';
+import groups from '@material-symbols/svg-400/outlined/groups.svg';
+import construction from '@material-symbols/svg-400/outlined/construction.svg';
+import taskAlt from '@material-symbols/svg-400/outlined/task_alt.svg';
+import deleteIcon from '@material-symbols/svg-400/outlined/delete.svg';
+import arrowUpward from '@material-symbols/svg-400/outlined/arrow_upward.svg';
+import arrowDownward from '@material-symbols/svg-400/outlined/arrow_downward.svg';
+import personRemove from '@material-symbols/svg-400/outlined/person_remove.svg';
+import warning from '@material-symbols/svg-400/outlined/warning.svg';
 import visibility from '@material-symbols/svg-400/outlined/visibility.svg';
 import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg';
 
@@ -70,6 +78,14 @@ export const ICONS = {
   tune,
   upload,
   filter_list: filterList,
+  groups,
+  construction,
+  task_alt: taskAlt,
+  delete: deleteIcon,
+  arrow_upward: arrowUpward,
+  arrow_downward: arrowDownward,
+  person_remove: personRemove,
+  warning,
   visibility,
   visibility_off: visibilityOff,
 } as const;

@@ -1,0 +1,107 @@
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: -8px 0 8px;
+
+  .chip mat-icon {
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+    margin-right: 2px;
+  }
+}
+
+.chip.urgent,
+.overdue {
+  color: var(--mat-sys-error);
+}
+
+.chip.urgent {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.tab-body {
+  padding-top: 16px;
+}
+
+.narrow {
+  max-width: 760px;
+}
+
+.tab-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.member,
+.event {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.event {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.change {
+  margin-left: 8px;
+}
+
+.phase {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+
+  h2 {
+    justify-content: flex-start;
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 8px 0 0;
+  }
+}
+
+.phase-main {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.phase-actions {
+  display: flex;
+  align-items: center;
+}
+
+.chip.phase-in_progress {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.chip.phase-completed {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.chip.phase-on_hold {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.empty {
+  padding: 24px 0;
+}

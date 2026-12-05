@@ -1,0 +1,82 @@
+<bf-page-header
+  i18n-title
+  title="Projektek"
+  i18n-subtitle
+  subtitle="Munkák az érdeklődéstől az átadásig."
+>
+  <button mat-flat-button *bfHasPermission="'projects.create'" (click)="create()">
+    <mat-icon svgIcon="add" />
+    <ng-container i18n>Új projekt</ng-container>
+  </button>
+</bf-page-header>
+
+<div class="toolbar">
+  <mat-form-field class="search" subscriptSizing="dynamic">
+    <mat-icon matPrefix svgIcon="search" />
+    <mat-label i18n>Projekt, ügyfél, település</mat-label>
+    <input
+      matInput
+      type="search"
+      [ngModel]="list.query().filters['search'] ?? ''"
+      (keyup.enter)="setFilter('search', searchInput.value.trim())"
+      (search)="setFilter('search', searchInput.value.trim())"
+      #searchInput
+    />
+  </mat-form-field>
+  <mat-form-field class="filter" subscriptSizing="dynamic">
+    <mat-label i18n>Nézet</mat-label>
+    <mat-select [value]="view()" (valueChange)="setFilter('view', $event)">
+      <mat-option value="open" i18n>Nyitott projektek</mat-option>
+      <mat-option value="running" i18n>Szerződött és folyamatban</mat-option>
+      <mat-option value="sales" i18n>Érdeklődés és ajánlat</mat-option>
+      <mat-option value="closed" i18n>Lezárt</mat-option>
+      <mat-option value="cancelled" i18n>Meghiúsult</mat-option>
+      <mat-option value="all" i18n>Mind</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="filter" subscriptSizing="dynamic">
+    <mat-label i18n>Rendezés</mat-label>
+    <mat-select [value]="list.query().sort ?? ''" (valueChange)="setSort($event)">
+      <mat-option value="" i18n>Legutóbb módosított</mat-option>
+      <mat-option value="plannedEnd" i18n>Befejezési határidő</mat-option>
+      <mat-option value="priority" i18n>Prioritás</mat-option>
+      <mat-option value="-projectNo" i18n>Legújabb</mat-option>
+      <mat-option value="name" i18n>Név</mat-option>
+    </mat-select>
+  </mat-form-field>
+  @if (hasEmployee()) {
+    <mat-button-toggle-group
+      [value]="list.query().filters['mine'] ?? ''"
+      (change)="setFilter('mine', $event.value)"
+      i18n-aria-label
+      aria-label="Kié"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="" i18n>Mind</mat-button-toggle>
+      <mat-button-toggle value="true" i18n>Saját</mat-button-toggle>
+    </mat-button-toggle-group>
+  }
+</div>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<div class="table-card">
+  @if (projects.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <bf-project-table
+    [rows]="rows()"
+    i18n-emptyText
+    emptyText="Nincs a szűrésnek megfelelő projekt."
+    (open)="open($event)"
+  />
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="list.query().page - 1"
+    [pageSize]="list.query().pageSize"
+    [pageSizeOptions]="pageSizes"
+    (page)="onPage($event)"
+  />
+</div>

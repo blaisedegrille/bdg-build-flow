@@ -1,0 +1,95 @@
+<bf-page-header
+  [title]="greeting()"
+  i18n-subtitle
+  subtitle="A mai nap legfontosabb teendői és projektjei."
+/>
+
+@if (summary.isLoading() && !summary.value()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+@if (summary.value(); as s) {
+  @if (s.tasks) {
+    <div class="stats">
+      <a
+        class="stat"
+        routerLink="/tasks"
+        [queryParams]="{ due: 'overdue' }"
+        [class.alert-stat]="s.tasks.overdueCount > 0"
+      >
+        <span class="value">{{ s.tasks.overdueCount }}</span>
+        <span class="secondary" i18n>lejárt feladat</span>
+      </a>
+      <a class="stat" routerLink="/tasks" [queryParams]="{ due: 'week' }">
+        <span class="value">{{ s.tasks.dueThisWeekCount }}</span>
+        <span class="secondary" i18n>esedékes 7 napon belül</span>
+      </a>
+      @if (s.projects) {
+        @for (c of s.projects.byCategory; track c.category) {
+          @if (c.category !== 'closed' && c.category !== 'cancelled') {
+            <a
+              class="stat"
+              routerLink="/projects"
+              [queryParams]="{
+                view: c.category === 'lead' || c.category === 'pre_contract' ? 'sales' : 'running',
+              }"
+            >
+              <span class="value">{{ c.count }}</span>
+              <span class="secondary">{{ categoryLabels[c.category] }}</span>
+            </a>
+          }
+        }
+      }
+    </div>
+  }
+
+  <div class="layout">
+    <div>
+      @if (s.projects) {
+        @if (s.projects.late.length > 0) {
+          <section class="card late">
+            <h2 i18n>Késésben lévő projektek</h2>
+            <bf-project-table
+              [rows]="s.projects.late"
+              [columns]="['name', 'status', 'schedule']"
+              (open)="openProject($event)"
+            />
+          </section>
+        }
+        <section class="card">
+          <h2>
+            <ng-container i18n>Futó projektek</ng-container>
+            <a mat-button routerLink="/projects" [queryParams]="{ view: 'running' }" i18n>Összes</a>
+          </h2>
+          <bf-project-table
+            [rows]="s.projects.active"
+            [columns]="['name', 'status', 'manager']"
+            i18n-emptyText
+            emptyText="Nincs futó projekt."
+            (open)="openProject($event)"
+          />
+        </section>
+      }
+    </div>
+    @if (s.tasks) {
+      <aside>
+        <section class="card">
+          <h2>
+            <ng-container i18n>Saját feladataim</ng-container>
+            <a mat-button routerLink="/tasks" i18n>Összes</a>
+          </h2>
+          <bf-task-list
+            [tasks]="s.tasks.mine"
+            [canManage]="canManageTasks()"
+            [emptyText]="hasEmployee() ? noTasksText : noEmployeeText"
+            (open)="openTask($event)"
+            (tick)="toggleTask($event)"
+          />
+        </section>
+      </aside>
+    }
+  </div>
+}

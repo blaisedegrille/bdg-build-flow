@@ -1,0 +1,151 @@
+<h2 mat-dialog-title>
+  @if (project) {
+    <ng-container i18n>Projekt szerkesztése</ng-container>
+  } @else {
+    <ng-container i18n>Új projekt</ng-container>
+  }
+</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    @if (state.error()) {
+      <p class="alert" role="alert">{{ state.error() }}</p>
+    }
+    <div class="grid two">
+      <mat-form-field class="wide">
+        <mat-label i18n>Projekt neve</mat-label>
+        <input
+          matInput
+          formControlName="name"
+          i18n-placeholder
+          placeholder="pl. Fürdőszoba felújítás"
+        />
+        @if (form.controls.name.hasError('required')) {
+          <mat-error i18n>Kötelező.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field class="wide">
+        <mat-label i18n>Ügyfél</mat-label>
+        <input
+          matInput
+          [formControl]="customerSearch"
+          [matAutocomplete]="customerAuto"
+          (input)="customerInput()"
+          [readonly]="!!data.customer && !project"
+          i18n-placeholder
+          placeholder="Kezdd el gépelni a nevét"
+        />
+        <mat-autocomplete
+          #customerAuto="matAutocomplete"
+          [displayWith]="displayCustomer"
+          (optionSelected)="chooseCustomer($event.option.value)"
+        >
+          @for (option of customerOptions.value() ?? []; track option.id) {
+            <mat-option [value]="option">
+              {{ option.name }}
+              @if (option.city) {
+                <span class="secondary">· {{ option.city }}</span>
+              }
+            </mat-option>
+          }
+        </mat-autocomplete>
+        @if (customerError()) {
+          <mat-hint class="error">{{ customerError() }}</mat-hint>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label i18n>Projektvezető</mat-label>
+        <mat-select formControlName="managerEmployeeId">
+          <mat-option [value]="null">–</mat-option>
+          @for (e of managerOptions(); track e.id) {
+            <mat-option [value]="e.id">{{ e.fullName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Prioritás</mat-label>
+        <mat-select formControlName="priority">
+          @for (p of priorities; track p) {
+            <mat-option [value]="p">{{ priorityLabels[p] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Tervezett kezdés</mat-label>
+        <input matInput type="date" formControlName="plannedStart" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Tervezett befejezés</mat-label>
+        <input matInput type="date" formControlName="plannedEnd" />
+        @if (form.controls.plannedEnd.hasError('server')) {
+          <mat-error>{{ form.controls.plannedEnd.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+      @if (project) {
+        <mat-form-field>
+          <mat-label i18n>Tényleges kezdés</mat-label>
+          <input matInput type="date" formControlName="actualStart" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n>Tényleges befejezés</mat-label>
+          <input matInput type="date" formControlName="actualEnd" />
+          @if (form.controls.actualEnd.hasError('server')) {
+            <mat-error>{{ form.controls.actualEnd.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+      } @else {
+        <mat-form-field class="wide">
+          <mat-label i18n>Projekttagok</mat-label>
+          <mat-select formControlName="memberIds" multiple>
+            @for (e of managerOptions(); track e.id) {
+              <mat-option [value]="e.id">{{ e.fullName }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint i18n>A projekttagok a saját projektjeiket látják.</mat-hint>
+        </mat-form-field>
+      }
+    </div>
+
+    <h3 i18n>Helyszín</h3>
+    <div class="grid" formGroupName="siteAddress">
+      <mat-form-field>
+        <mat-label i18n>Irányítószám</mat-label>
+        <input matInput formControlName="postalCode" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Település</mat-label>
+        <input matInput formControlName="city" />
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label i18n>Utca, házszám</mat-label>
+        <input matInput formControlName="street" />
+      </mat-form-field>
+    </div>
+
+    <h3 i18n>Kapcsolattartó a helyszínen</h3>
+    <div class="grid" formGroupName="siteContact">
+      <mat-form-field>
+        <mat-label i18n>Név</mat-label>
+        <input matInput formControlName="name" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Telefon</mat-label>
+        <input matInput type="tel" formControlName="phone" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>E-mail</mat-label>
+        <input matInput type="email" formControlName="email" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field class="notes">
+      <mat-label i18n>Leírás</mat-label>
+      <textarea matInput formControlName="description" rows="3"></textarea>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close i18n>Mégse</button>
+    <button mat-flat-button type="submit" [disabled]="state.saving()" i18n>Mentés</button>
+  </mat-dialog-actions>
+</form>

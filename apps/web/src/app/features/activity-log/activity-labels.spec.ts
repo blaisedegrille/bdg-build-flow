@@ -1,4 +1,4 @@
-import { formatValue } from './activity-log-page';
+import { formatValue } from './activity-labels';
 
 describe('formatValue', () => {
   it('shows empty values as a dash and booleans as words', () => {

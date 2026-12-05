@@ -21,6 +21,24 @@ export const NAVIGATION: NavGroup[] = [
     items: [{ path: '/dashboard', label: $localize`Irányítópult`, icon: 'dashboard' }],
   },
   {
+    label: $localize`Munka`,
+    items: [
+      {
+        path: '/projects',
+        label: $localize`Projektek`,
+        icon: 'construction',
+        permission: 'projects.read',
+      },
+      { path: '/tasks', label: $localize`Feladatok`, icon: 'task_alt', permission: 'tasks.read' },
+      {
+        path: '/customers',
+        label: $localize`Ügyfelek`,
+        icon: 'groups',
+        permission: 'customers.read',
+      },
+    ],
+  },
+  {
     label: $localize`Adminisztráció`,
     items: [
       {

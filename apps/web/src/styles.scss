@@ -66,3 +66,8 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+// Numeric table columns: the sort header follows the right-aligned values.
+.mat-mdc-header-cell.num .mat-sort-header-container {
+  justify-content: flex-end;
+}

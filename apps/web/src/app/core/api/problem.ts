@@ -38,6 +38,12 @@ export function fieldErrorMessage(error: FieldError): string {
       return $localize`A kezdő dátum utáni nap legyen.`;
     case 'beforeHiredOn':
       return $localize`A belépés napja utáni nap legyen.`;
+    case 'beforeStart':
+      return $localize`A befejezés nem lehet a kezdés előtt.`;
+    case 'onePrimary':
+      return $localize`Csak egy elsődleges kapcsolattartó lehet.`;
+    case 'mismatch':
+      return $localize`A lista időközben megváltozott; frissítsd az oldalt.`;
     case 'notFound':
       return $localize`Nem található; frissítsd az oldalt.`;
     case 'fileType':

@@ -1,0 +1,93 @@
+/** Labels for activity log entries, shared by the log page and the project history. */
+export const ENTITY_TYPE_LABELS: Record<string, string> = {
+  user: $localize`Felhasználók`,
+  employee: $localize`Munkatársak`,
+  company: $localize`Cégadatok`,
+  unit: $localize`Mértékegységek`,
+  vat_rate: $localize`ÁFA-kulcsok`,
+  project_status: $localize`Projektstátuszok`,
+  customer: $localize`Ügyfelek`,
+  project: $localize`Projektek`,
+  project_phase: $localize`Munkafázisok`,
+  task: $localize`Feladatok`,
+  note: $localize`Jegyzetek`,
+};
+
+/** Readable names of logged fields; unknown fields show their key. */
+export const FIELD_LABELS: Record<string, string> = {
+  fullName: $localize`Név`,
+  email: $localize`E-mail`,
+  isActive: $localize`Aktív`,
+  roles: $localize`Szerepkörök`,
+  employeeId: $localize`Munkatárs`,
+  phone: $localize`Telefon`,
+  trade: $localize`Szakma`,
+  employmentType: $localize`Foglalkoztatás`,
+  hiredOn: $localize`Belépés`,
+  leftOn: $localize`Kilépés`,
+  notes: $localize`Megjegyzés`,
+  legalName: $localize`Cégnév`,
+  shortName: $localize`Rövid név`,
+  taxNumber: $localize`Adószám`,
+  euVatNumber: $localize`Közösségi adószám`,
+  registrationNumber: $localize`Cégjegyzékszám`,
+  address: $localize`Székhely`,
+  website: $localize`Weboldal`,
+  bankAccount: $localize`Bankszámlaszám`,
+  defaultCurrency: $localize`Pénznem`,
+  defaultVatRateId: $localize`Alapértelmezett ÁFA-kulcs`,
+  defaultQuotationTerms: $localize`Ajánlati feltételek`,
+  defaultPaymentTerms: $localize`Fizetési feltételek`,
+  paymentDueDays: $localize`Fizetési határidő`,
+  quotationValidityDays: $localize`Ajánlat érvényessége`,
+  primaryColor: $localize`Elsődleges szín`,
+  secondaryColor: $localize`Másodlagos szín`,
+  accentColor: $localize`Kiemelő szín`,
+  defaultTheme: $localize`Alapértelmezett téma`,
+  loginTagline: $localize`Belépő oldal szövege`,
+  hasLogo: $localize`Logó`,
+  name: $localize`Megnevezés`,
+  label: $localize`Megnevezés`,
+  symbol: $localize`Jel`,
+  dimension: $localize`Típus`,
+  allowsDecimal: $localize`Tört mennyiség`,
+  validFrom: $localize`Érvényes ettől`,
+  validTo: $localize`Érvényes eddig`,
+  color: $localize`Szín`,
+  sortOrder: $localize`Sorrend`,
+  type: $localize`Típus`,
+  billingAddress: $localize`Számlázási cím`,
+  contacts: $localize`Kapcsolattartók`,
+  description: $localize`Leírás`,
+  customerId: $localize`Ügyfél`,
+  managerEmployeeId: $localize`Projektvezető`,
+  statusId: $localize`Státusz`,
+  priority: $localize`Prioritás`,
+  plannedStart: $localize`Tervezett kezdés`,
+  plannedEnd: $localize`Tervezett befejezés`,
+  actualStart: $localize`Tényleges kezdés`,
+  actualEnd: $localize`Tényleges befejezés`,
+  siteAddress: $localize`Helyszín`,
+  siteContact: $localize`Helyszíni kapcsolattartó`,
+  members: $localize`Projekttagok`,
+  responsibleEmployeeId: $localize`Felelős`,
+  status: $localize`Állapot`,
+  title: $localize`Feladat`,
+  projectId: $localize`Projekt`,
+  phaseId: $localize`Munkafázis`,
+  startDate: $localize`Kezdés`,
+  dueDate: $localize`Határidő`,
+  assigneeIds: $localize`Felelősök`,
+  body: $localize`Szöveg`,
+  isPinned: $localize`Kitűzve`,
+};
+
+const MAX_VALUE_LENGTH = 80;
+
+/** Short, readable form of a logged value. */
+export function formatValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '–';
+  if (typeof value === 'boolean') return value ? $localize`igen` : $localize`nem`;
+  const text = typeof value === 'string' ? value : JSON.stringify(value);
+  return text.length > MAX_VALUE_LENGTH ? `${text.slice(0, MAX_VALUE_LENGTH - 1)}…` : text;
+}

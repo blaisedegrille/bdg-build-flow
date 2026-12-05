@@ -27,6 +27,23 @@ export const routes: Routes = [
           import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'projects',
+        canMatch: [permissionGuard('projects.read')],
+        loadChildren: () =>
+          import('./features/projects/projects.routes').then((m) => m.PROJECTS_ROUTES),
+      },
+      {
+        path: 'tasks',
+        canMatch: [permissionGuard('tasks.read')],
+        loadChildren: () => import('./features/tasks/tasks.routes').then((m) => m.TASKS_ROUTES),
+      },
+      {
+        path: 'customers',
+        canMatch: [permissionGuard('customers.read')],
+        loadChildren: () =>
+          import('./features/customers/customers.routes').then((m) => m.CUSTOMERS_ROUTES),
+      },
+      {
         path: 'employees',
         canMatch: [permissionGuard('employees.read')],
         loadChildren: () =>

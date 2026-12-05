@@ -1,0 +1,118 @@
+<a mat-button routerLink="/customers" class="back">
+  <mat-icon svgIcon="arrow_back" />
+  <ng-container i18n>Ügyfelek</ng-container>
+</a>
+
+@if (customer.isLoading() && !customer.value()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (customer.error()) {
+  <p class="alert" role="alert" i18n>Az ügyfél nem található, vagy nem tölthető be.</p>
+}
+
+@if (customer.value(); as c) {
+  <bf-page-header [title]="c.name" [subtitle]="subtitle()">
+    <button mat-stroked-button *bfHasPermission="'customers.delete'" (click)="remove(c)" i18n>
+      Törlés
+    </button>
+    <button mat-stroked-button *bfHasPermission="'customers.update'" (click)="edit(c)">
+      <mat-icon svgIcon="edit" />
+      <ng-container i18n>Szerkesztés</ng-container>
+    </button>
+    <button mat-flat-button *bfHasPermission="'projects.create'" (click)="newProject(c)">
+      <mat-icon svgIcon="add" />
+      <ng-container i18n>Új projekt</ng-container>
+    </button>
+  </bf-page-header>
+
+  <div class="layout">
+    <div>
+      @if (canSeeProjects()) {
+        <section class="card">
+          <h2 i18n>Projektek</h2>
+          <bf-project-table
+            [rows]="projectRows()"
+            [columns]="['name', 'status', 'schedule']"
+            i18n-emptyText
+            emptyText="Még nincs projektje."
+            (open)="openProject($event)"
+          />
+        </section>
+      }
+      <section class="card">
+        <h2 i18n>Jegyzetek</h2>
+        <bf-notes-panel [parentPath]="'customers/' + c.id" [canModerate]="canModerateNotes()" />
+      </section>
+    </div>
+
+    <aside>
+      <section class="card">
+        <h2 i18n>Adatok</h2>
+        <dl class="facts">
+          <dt i18n>Telefon</dt>
+          <dd>
+            @if (c.phone) {
+              <a [href]="'tel:' + c.phone">{{ c.phone }}</a>
+            } @else {
+              –
+            }
+          </dd>
+          <dt i18n>E-mail</dt>
+          <dd>
+            @if (c.email) {
+              <a [href]="'mailto:' + c.email">{{ c.email }}</a>
+            } @else {
+              –
+            }
+          </dd>
+          <dt i18n>Számlázási cím</dt>
+          <dd>{{ address() ?? '–' }}</dd>
+          @if (c.taxNumber) {
+            <dt i18n>Adószám</dt>
+            <dd>{{ c.taxNumber }}</dd>
+          }
+          @if (c.registrationNumber) {
+            <dt i18n>Cégjegyzékszám</dt>
+            <dd>{{ c.registrationNumber }}</dd>
+          }
+          @if (c.euVatNumber) {
+            <dt i18n>Közösségi adószám</dt>
+            <dd>{{ c.euVatNumber }}</dd>
+          }
+          @if (c.notes) {
+            <dt i18n>Megjegyzés</dt>
+            <dd class="pre">{{ c.notes }}</dd>
+          }
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2 i18n>Kapcsolattartók</h2>
+        @for (contact of c.contacts; track contact.id) {
+          <div class="contact">
+            <strong>{{ contact.name }}</strong>
+            @if (contact.isPrimary) {
+              <span class="chip" i18n>elsődleges</span>
+            }
+            @if (contact.role) {
+              <div class="secondary">{{ contact.role }}</div>
+            }
+            <div>
+              @if (contact.phone) {
+                <a [href]="'tel:' + contact.phone">{{ contact.phone }}</a>
+              }
+              @if (contact.phone && contact.email) {
+                ·
+              }
+              @if (contact.email) {
+                <a [href]="'mailto:' + contact.email">{{ contact.email }}</a>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="secondary" i18n>Nincs megadva kapcsolattartó.</p>
+        }
+      </section>
+    </aside>
+  </div>
+}

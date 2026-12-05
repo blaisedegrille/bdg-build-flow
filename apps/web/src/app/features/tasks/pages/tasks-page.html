@@ -1,0 +1,83 @@
+<bf-page-header
+  i18n-title
+  title="Feladatok"
+  i18n-subtitle
+  subtitle="Teendők a projekteken és azokon kívül."
+>
+  <button mat-flat-button *bfHasPermission="'tasks.manage'" (click)="open(null)">
+    <mat-icon svgIcon="add" />
+    <ng-container i18n>Új feladat</ng-container>
+  </button>
+</bf-page-header>
+
+<div class="toolbar">
+  <mat-form-field class="search" subscriptSizing="dynamic">
+    <mat-icon matPrefix svgIcon="search" />
+    <mat-label i18n>Keresés</mat-label>
+    <input
+      matInput
+      type="search"
+      [ngModel]="list.query().filters['search'] ?? ''"
+      (keyup.enter)="setFilter('search', searchInput.value.trim())"
+      (search)="setFilter('search', searchInput.value.trim())"
+      #searchInput
+    />
+  </mat-form-field>
+  @if (hasEmployee()) {
+    <mat-button-toggle-group
+      [value]="assignee()"
+      (change)="setFilter('assignee', $event.value)"
+      i18n-aria-label
+      aria-label="Kié"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="me" i18n>Saját</mat-button-toggle>
+      <mat-button-toggle value="all" i18n>Mind</mat-button-toggle>
+    </mat-button-toggle-group>
+  }
+  <mat-form-field class="filter" subscriptSizing="dynamic">
+    <mat-label i18n>Állapot</mat-label>
+    <mat-select [value]="status()" (valueChange)="setFilter('status', $event)">
+      <mat-option value="open" i18n>Nyitott</mat-option>
+      <mat-option value="completed" i18n>Kész</mat-option>
+      <mat-option value="all" i18n>Mind</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="filter" subscriptSizing="dynamic">
+    <mat-label i18n>Határidő</mat-label>
+    <mat-select
+      [value]="list.query().filters['due'] ?? ''"
+      (valueChange)="setFilter('due', $event)"
+    >
+      <mat-option value="" i18n>Bármikor</mat-option>
+      <mat-option value="overdue" i18n>Lejárt</mat-option>
+      <mat-option value="today" i18n>Ma</mat-option>
+      <mat-option value="week" i18n>7 napon belül</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<div class="table-card">
+  @if (tasks.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <bf-task-list
+    [tasks]="rows()"
+    [canManage]="canManage()"
+    i18n-emptyText
+    emptyText="Nincs a szűrésnek megfelelő feladat."
+    (open)="open($event)"
+    (tick)="toggle($event)"
+  />
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="list.query().page - 1"
+    [pageSize]="list.query().pageSize"
+    [pageSizeOptions]="pageSizes"
+    (page)="onPage($event)"
+  />
+</div>

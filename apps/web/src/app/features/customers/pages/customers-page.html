@@ -1,0 +1,122 @@
+<bf-page-header
+  i18n-title
+  title="Ügyfelek"
+  i18n-subtitle
+  subtitle="Magánszemélyek és cégek, akiknek dolgoztok."
+>
+  <button mat-flat-button *bfHasPermission="'customers.create'" (click)="create()">
+    <mat-icon svgIcon="add" />
+    <ng-container i18n>Új ügyfél</ng-container>
+  </button>
+</bf-page-header>
+
+<div class="toolbar">
+  <mat-form-field class="search" subscriptSizing="dynamic">
+    <mat-icon matPrefix svgIcon="search" />
+    <mat-label i18n>Név, adószám, e-mail, telefon</mat-label>
+    <input
+      matInput
+      type="search"
+      [ngModel]="list.query().filters['search'] ?? ''"
+      (keyup.enter)="search(searchInput.value)"
+      (search)="search(searchInput.value)"
+      #searchInput
+    />
+  </mat-form-field>
+  <mat-button-toggle-group
+    [value]="list.query().filters['type'] ?? ''"
+    (change)="list.update({ filters: { type: $event.value } })"
+    i18n-aria-label
+    aria-label="Ügyféltípus szűrő"
+    hideSingleSelectionIndicator
+  >
+    <mat-button-toggle value="" i18n>Mind</mat-button-toggle>
+    <mat-button-toggle value="individual" i18n>Magánszemély</mat-button-toggle>
+    <mat-button-toggle value="company" i18n>Cég</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<div class="table-card">
+  @if (customers.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <div class="table-scroll">
+    <table
+      mat-table
+      [dataSource]="rows()"
+      matSort
+      [matSortActive]="sort().active"
+      [matSortDirection]="sort().direction"
+      (matSortChange)="onSort($event)"
+    >
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header i18n>Név</th>
+        <td mat-cell *matCellDef="let c">
+          <strong>{{ c.name }}</strong>
+          @if (!c.isActive) {
+            <span class="chip muted" i18n>Inaktív</span>
+          }
+          <div class="secondary">
+            {{ typeLabel(c.type) }}
+            @if (c.taxNumber) {
+              · {{ c.taxNumber }}
+            }
+          </div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="contact">
+        <th mat-header-cell *matHeaderCellDef i18n>Elérhetőség</th>
+        <td mat-cell *matCellDef="let c">
+          @if (c.primaryContact) {
+            <div>{{ c.primaryContact }}</div>
+          }
+          <div class="secondary">
+            @if (c.phone) {
+              <a [href]="'tel:' + c.phone" (click)="$event.stopPropagation()">{{ c.phone }}</a>
+            }
+            @if (c.phone && c.email) {
+              ·
+            }
+            {{ c.email }}
+          </div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header i18n>Település</th>
+        <td mat-cell *matCellDef="let c">{{ c.city ?? '–' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="projectCount">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="num" i18n>Projektek</th>
+        <td mat-cell *matCellDef="let c" class="num">{{ c.projectCount }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: columns"
+        class="clickable"
+        tabindex="0"
+        (click)="openDetail(row)"
+        (keydown.enter)="openDetail(row)"
+      ></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="empty" [attr.colspan]="columns.length">
+          @if (!customers.isLoading()) {
+            <ng-container i18n>Nincs a szűrésnek megfelelő ügyfél.</ng-container>
+          }
+        </td>
+      </tr>
+    </table>
+  </div>
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="list.query().page - 1"
+    [pageSize]="list.query().pageSize"
+    [pageSizeOptions]="pageSizes"
+    (page)="onPage($event)"
+  />
+</div>

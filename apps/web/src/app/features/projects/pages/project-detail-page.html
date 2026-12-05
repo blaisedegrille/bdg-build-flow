@@ -1,0 +1,320 @@
+<a mat-button routerLink="/projects" class="back">
+  <mat-icon svgIcon="arrow_back" />
+  <ng-container i18n>Projektek</ng-container>
+</a>
+
+@if (project.isLoading() && !project.value()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (projectError() && !project.value()) {
+  <p class="alert" role="alert">{{ projectError() }}</p>
+}
+
+@if (project.value(); as p) {
+  <bf-page-header [title]="p.name" [subtitle]="p.projectNo + ' · ' + p.customer.name">
+    <button mat-stroked-button *bfHasPermission="'projects.delete'" (click)="remove(p)" i18n>
+      Törlés
+    </button>
+    @if (canUpdate()) {
+      <button mat-stroked-button (click)="edit(p)">
+        <mat-icon svgIcon="edit" />
+        <ng-container i18n>Szerkesztés</ng-container>
+      </button>
+      <button mat-flat-button (click)="changeStatus(p)" i18n>Státusz módosítása</button>
+    }
+  </bf-page-header>
+
+  <div class="summary">
+    <bf-status-chip [name]="p.status.name" [color]="p.status.color" />
+    @if (p.priority !== 'normal') {
+      <span class="chip" [class.urgent]="p.priority === 'urgent'">{{
+        priorityLabels[p.priority]
+      }}</span>
+    }
+    @if (isLate()) {
+      <span class="chip urgent">
+        <mat-icon svgIcon="warning" />
+        <ng-container i18n>Késésben</ng-container>
+      </span>
+    }
+    <span class="secondary">
+      <ng-container i18n>Nyitott feladat:</ng-container> {{ p.taskCounts.open }}
+      @if (p.taskCounts.overdue > 0) {
+        · <span class="overdue" i18n>{{ p.taskCounts.overdue }} lejárt</span>
+      }
+    </span>
+  </div>
+
+  <mat-tab-group
+    [selectedIndex]="tabIndex()"
+    (selectedIndexChange)="selectTab($event)"
+    mat-stretch-tabs="false"
+    animationDuration="0"
+  >
+    <mat-tab i18n-label label="Áttekintés">
+      <div class="layout tab-body">
+        <div>
+          <section class="card">
+            <h2 i18n>Adatok</h2>
+            <dl class="facts">
+              <dt i18n>Ügyfél</dt>
+              <dd>
+                @if (canSeeCustomer()) {
+                  <a [routerLink]="['/customers', p.customer.id]">{{ p.customer.name }}</a>
+                } @else {
+                  {{ p.customer.name }}
+                }
+              </dd>
+              <dt i18n>Projektvezető</dt>
+              <dd>{{ p.manager?.fullName ?? '–' }}</dd>
+              <dt i18n>Helyszín</dt>
+              <dd>{{ siteAddress() ?? '–' }}</dd>
+              <dt i18n>Tervezett időszak</dt>
+              <dd>
+                {{ (p.plannedStart | date: 'yyyy. MM. dd.') ?? '…' }} –
+                {{ (p.plannedEnd | date: 'yyyy. MM. dd.') ?? '…' }}
+              </dd>
+              @if (p.actualStart || p.actualEnd) {
+                <dt i18n>Tényleges időszak</dt>
+                <dd>
+                  {{ (p.actualStart | date: 'yyyy. MM. dd.') ?? '…' }} –
+                  {{ (p.actualEnd | date: 'yyyy. MM. dd.') ?? '…' }}
+                </dd>
+              }
+              @if (p.siteContact.name || p.siteContact.phone) {
+                <dt i18n>Helyszíni kapcsolattartó</dt>
+                <dd>
+                  {{ p.siteContact.name }}
+                  @if (p.siteContact.phone) {
+                    · <a [href]="'tel:' + p.siteContact.phone">{{ p.siteContact.phone }}</a>
+                  }
+                  @if (p.siteContact.email) {
+                    · <a [href]="'mailto:' + p.siteContact.email">{{ p.siteContact.email }}</a>
+                  }
+                </dd>
+              }
+              @if (p.description) {
+                <dt i18n>Leírás</dt>
+                <dd class="pre">{{ p.description }}</dd>
+              }
+            </dl>
+          </section>
+        </div>
+        <aside>
+          <section class="card">
+            <h2>
+              <ng-container i18n>Projekttagok</ng-container>
+              @if (canUpdate()) {
+                <button
+                  mat-icon-button
+                  (click)="addMember(p)"
+                  i18n-matTooltip
+                  matTooltip="Projekttag hozzáadása"
+                  i18n-aria-label
+                  aria-label="Projekttag hozzáadása"
+                >
+                  <mat-icon svgIcon="person_add" />
+                </button>
+              }
+            </h2>
+            @for (m of p.members; track m.employeeId) {
+              <div class="member">
+                <div>
+                  <strong>{{ m.fullName }}</strong>
+                  <div class="secondary">
+                    {{ m.projectRole ?? m.trade ?? '' }}
+                    @if (m.assignedFrom || m.assignedTo) {
+                      · {{ (m.assignedFrom | date: 'MM. dd.') ?? '…' }} –
+                      {{ (m.assignedTo | date: 'MM. dd.') ?? '…' }}
+                    }
+                  </div>
+                </div>
+                @if (canUpdate()) {
+                  <button
+                    mat-icon-button
+                    (click)="removeMember(p, m)"
+                    i18n-matTooltip
+                    matTooltip="Eltávolítás"
+                    i18n-aria-label
+                    aria-label="Eltávolítás"
+                  >
+                    <mat-icon svgIcon="person_remove" />
+                  </button>
+                }
+              </div>
+            } @empty {
+              <p class="secondary" i18n>Még nincs projekttag.</p>
+            }
+          </section>
+        </aside>
+      </div>
+    </mat-tab>
+
+    <mat-tab i18n-label label="Munkafázisok">
+      <div class="tab-body">
+        @if (canUpdate()) {
+          <div class="tab-actions">
+            <button mat-stroked-button (click)="editPhase(null)">
+              <mat-icon svgIcon="add" />
+              <ng-container i18n>Új munkafázis</ng-container>
+            </button>
+          </div>
+        }
+        @for (phase of phases.value() ?? []; track phase.id; let i = $index, last = $last) {
+          <section class="card phase">
+            <div class="phase-main">
+              <h2>
+                <span>{{ i + 1 }}. {{ phase.name }}</span>
+                <span class="chip phase-{{ phase.status }}">{{
+                  phaseStatusLabels[phase.status]
+                }}</span>
+              </h2>
+              <div class="secondary">
+                @if (phase.responsible) {
+                  <ng-container i18n>Felelős: {{ phase.responsible.fullName }}</ng-container> ·
+                }
+                {{ (phase.plannedStart | date: 'MM. dd.') ?? '…' }} –
+                {{ (phase.plannedEnd | date: 'MM. dd.') ?? '…' }} ·
+                <ng-container i18n>{{ phase.openTaskCount }} nyitott feladat</ng-container>
+              </div>
+              @if (phase.members.length > 0) {
+                <div class="secondary">{{ names(phase.members) }}</div>
+              }
+              @if (phase.description) {
+                <p class="pre">{{ phase.description }}</p>
+              }
+            </div>
+            <div class="phase-actions">
+              @if (canManageTasks()) {
+                <button mat-button (click)="openTask(null, phase.id)" i18n>+ Feladat</button>
+              }
+              @if (canUpdate()) {
+                <button
+                  mat-icon-button
+                  [disabled]="i === 0"
+                  (click)="movePhase(i, -1)"
+                  i18n-aria-label
+                  aria-label="Feljebb"
+                >
+                  <mat-icon svgIcon="arrow_upward" />
+                </button>
+                <button
+                  mat-icon-button
+                  [disabled]="last"
+                  (click)="movePhase(i, 1)"
+                  i18n-aria-label
+                  aria-label="Lejjebb"
+                >
+                  <mat-icon svgIcon="arrow_downward" />
+                </button>
+                <button
+                  mat-icon-button
+                  (click)="editPhase(phase)"
+                  i18n-aria-label
+                  aria-label="Szerkesztés"
+                >
+                  <mat-icon svgIcon="edit" />
+                </button>
+                <button
+                  mat-icon-button
+                  (click)="removePhase(phase)"
+                  i18n-aria-label
+                  aria-label="Törlés"
+                >
+                  <mat-icon svgIcon="delete" />
+                </button>
+              }
+            </div>
+          </section>
+        } @empty {
+          @if (!phases.isLoading()) {
+            <p class="secondary empty" i18n>
+              Még nincs munkafázis. A fázisokkal a munka ütemezhető és a feladatok csoportosíthatók.
+            </p>
+          }
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab i18n-label label="Feladatok">
+      <div class="tab-body">
+        @if (canManageTasks()) {
+          <div class="tab-actions">
+            <button mat-stroked-button (click)="openTask(null)">
+              <mat-icon svgIcon="add" />
+              <ng-container i18n>Új feladat</ng-container>
+            </button>
+          </div>
+        }
+        @if (tasks.isLoading()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+        <section class="card">
+          <bf-task-list
+            [tasks]="taskRows()"
+            [canManage]="canManageTasks()"
+            [showProject]="false"
+            i18n-emptyText
+            emptyText="Nincs feladat a projekten."
+            (open)="openTask($event)"
+            (tick)="toggleTask($event)"
+          />
+        </section>
+      </div>
+    </mat-tab>
+
+    <mat-tab i18n-label label="Jegyzetek">
+      <div class="tab-body narrow">
+        <section class="card">
+          <bf-notes-panel [parentPath]="'projects/' + p.id" [canModerate]="canUpdate()" />
+        </section>
+      </div>
+    </mat-tab>
+
+    <mat-tab i18n-label label="Előzmények">
+      <div class="layout tab-body">
+        <section class="card">
+          <h2 i18n>Változások</h2>
+          @for (entry of activity.value()?.data ?? []; track entry.id) {
+            <div class="event">
+              <div>
+                <strong>{{ entry.summary }}</strong>
+                @for (key of changeKeys(entry.changes); track key) {
+                  <span class="secondary change">{{ fieldLabel(key) }}</span>
+                }
+              </div>
+              <div class="secondary">
+                {{ entry.occurredAt | date: 'yyyy. MM. dd. HH:mm' }} ·
+                {{ entry.actor?.fullName ?? systemLabel }}
+              </div>
+            </div>
+          } @empty {
+            <p class="secondary" i18n>Nincs rögzített változás.</p>
+          }
+        </section>
+        <aside>
+          <section class="card">
+            <h2 i18n>Státusztörténet</h2>
+            @for (change of history.value() ?? []; track change.id) {
+              <div class="event">
+                <div>
+                  @if (change.from) {
+                    {{ change.from.name }} →
+                  }
+                  <strong>{{ change.to.name }}</strong>
+                </div>
+                @if (change.comment) {
+                  <div class="pre">{{ change.comment }}</div>
+                }
+                <div class="secondary">
+                  {{ change.changedAt | date: 'yyyy. MM. dd. HH:mm' }} ·
+                  {{ change.changedBy?.fullName ?? '–' }}
+                </div>
+              </div>
+            }
+          </section>
+        </aside>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+}

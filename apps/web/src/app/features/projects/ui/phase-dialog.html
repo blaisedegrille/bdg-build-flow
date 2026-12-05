@@ -1,0 +1,91 @@
+<h2 mat-dialog-title>
+  @if (phase) {
+    <ng-container i18n>Munkafázis szerkesztése</ng-container>
+  } @else {
+    <ng-container i18n>Új munkafázis</ng-container>
+  }
+</h2>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content>
+    @if (state.error()) {
+      <p class="alert" role="alert">{{ state.error() }}</p>
+    }
+    <div class="grid two">
+      <mat-form-field class="wide">
+        <mat-label i18n>Megnevezés</mat-label>
+        <input matInput formControlName="name" [matAutocomplete]="templateAuto" />
+        <mat-autocomplete #templateAuto="matAutocomplete">
+          @for (t of templateOptions(); track t.id) {
+            <mat-option [value]="t.name">{{ t.name }}</mat-option>
+          }
+        </mat-autocomplete>
+        @if (!phase) {
+          <mat-hint i18n>Válassz a gyakori fázisok közül, vagy írj sajátot.</mat-hint>
+        }
+        @if (form.controls.name.hasError('required')) {
+          <mat-error i18n>Kötelező.</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Állapot</mat-label>
+        <mat-select formControlName="status">
+          @for (s of statuses; track s) {
+            <mat-option [value]="s">{{ statusLabels[s] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Felelős</mat-label>
+        <mat-select formControlName="responsibleEmployeeId">
+          <mat-option [value]="null">–</mat-option>
+          @for (e of people(); track e.id) {
+            <mat-option [value]="e.id">{{ e.fullName }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.responsibleEmployeeId.hasError('server')) {
+          <mat-error>{{ form.controls.responsibleEmployeeId.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field class="wide">
+        <mat-label i18n>Dolgozók</mat-label>
+        <mat-select formControlName="memberIds" multiple>
+          @for (e of people(); track e.id) {
+            <mat-option [value]="e.id">{{ e.fullName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Tervezett kezdés</mat-label>
+        <input matInput type="date" formControlName="plannedStart" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Tervezett befejezés</mat-label>
+        <input matInput type="date" formControlName="plannedEnd" />
+        @if (form.controls.plannedEnd.hasError('server')) {
+          <mat-error>{{ form.controls.plannedEnd.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+      @if (phase) {
+        <mat-form-field>
+          <mat-label i18n>Tényleges kezdés</mat-label>
+          <input matInput type="date" formControlName="actualStart" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n>Tényleges befejezés</mat-label>
+          <input matInput type="date" formControlName="actualEnd" />
+          @if (form.controls.actualEnd.hasError('server')) {
+            <mat-error>{{ form.controls.actualEnd.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+      }
+      <mat-form-field class="wide">
+        <mat-label i18n>Leírás</mat-label>
+        <textarea matInput formControlName="description" rows="3"></textarea>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close i18n>Mégse</button>
+    <button mat-flat-button type="submit" [disabled]="state.saving()" i18n>Mentés</button>
+  </mat-dialog-actions>
+</form>

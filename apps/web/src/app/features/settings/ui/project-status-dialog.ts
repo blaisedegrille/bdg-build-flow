@@ -12,7 +12,7 @@ import {
   type ProjectStatusCategory,
 } from '@buildflow/contracts';
 import { SettingsApi } from '../data-access/settings.api';
-import { DialogSaveState } from './dialog-base';
+import { DialogSaveState } from '../../../shared/forms/dialog-save-state';
 import { DIALOG_STYLES } from './dialog-styles';
 import { STATUS_CATEGORY_LABELS } from './reference-labels';
 

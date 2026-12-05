@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import type { FormGroup } from '@angular/forms';
 import type { MatDialogRef } from '@angular/material/dialog';
 import type { Observable } from 'rxjs';
-import { applyFieldErrors, generalErrorMessage, problemOf } from '../../../core/api/problem';
+import { applyFieldErrors, generalErrorMessage, problemOf } from '../../core/api/problem';
 
 /** Save flow shared by the reference-data dialogs: validate, send, map field errors. */
 export class DialogSaveState<T> {

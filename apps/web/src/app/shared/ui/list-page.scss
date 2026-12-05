@@ -91,3 +91,13 @@ table {
 a[href^='tel:'] {
   white-space: nowrap;
 }
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+strong + .chip {
+  margin-left: 6px;
+}
