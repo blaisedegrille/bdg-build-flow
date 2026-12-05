@@ -9,6 +9,7 @@ export * from './equipment.js';
 export * from './work-reports.js';
 export * from './expenses.js';
 export * from './invoices.js';
+export * from './calendar.js';
 export * from './customers.js';
 export * from './dashboard.js';
 export * from './estimates.js';
