@@ -1,0 +1,5459 @@
+[
+  {
+    "url": "/api/v1/auth/refresh",
+    "body": {
+      "data": {
+        "accessToken": "tok",
+        "expiresIn": 900,
+        "user": {
+          "id": "u1",
+          "email": "kovacs.anna@pelda.hu",
+          "fullName": "Kovács Anna",
+          "employeeId": "e1",
+          "roles": ["owner"],
+          "permissions": {
+            "users.read": "all",
+            "users.manage": "all",
+            "employees.read": "all",
+            "employees.manage": "all",
+            "settings.read": "all",
+            "settings.manage": "all",
+            "activity-log.read": "all",
+            "projects.read": "all",
+            "projects.create": "all",
+            "projects.update": "all",
+            "projects.delete": "all",
+            "customers.read": "all",
+            "customers.create": "all",
+            "customers.update": "all",
+            "customers.delete": "all",
+            "tasks.read": "all",
+            "tasks.manage": "all",
+            "quotations.read": "all",
+            "suppliers.read": "all",
+            "suppliers.manage": "all",
+            "inventory.read": "all",
+            "inventory.manage": "all",
+            "cost-estimation.read": "all",
+            "cost-estimation.view-internal": "all",
+            "cost-estimation.manage-library": "all",
+            "cost-estimation.create": "all",
+            "cost-estimation.update": "all",
+            "cost-estimation.finalize": "all",
+            "quotations.create": "all",
+            "quotations.update": "all",
+            "quotations.send": "all",
+            "quotations.approve": "all",
+            "finance.read": "all",
+            "finance.manage": "all",
+            "inventory.stock-movement": "all",
+            "inventory.adjust": "all",
+            "equipment.read": "all",
+            "calendar.read": "all",
+            "calendar.manage": "all",
+            "documents.read": "all",
+            "documents.manage": "all",
+            "reports.read": "all",
+            "work-reports.approve": "all"
+          }
+        }
+      }
+    }
+  },
+  {
+    "url": "/api/v1/company/branding",
+    "body": {
+      "data": {
+        "name": "Példa Építő",
+        "primaryColor": "#2e7d32",
+        "secondaryColor": null,
+        "accentColor": "#ff6f00",
+        "defaultTheme": "system",
+        "loginTagline": null,
+        "logoUrl": null
+      }
+    }
+  },
+  {
+    "url": "/notes",
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "pageSize": 50,
+        "total": 0
+      }
+    }
+  },
+  {
+    "url": "/api/v1/dashboard",
+    "body": {
+      "data": {
+        "projects": {
+          "byCategory": [
+            {
+              "category": "lead",
+              "count": 4
+            },
+            {
+              "category": "contracted",
+              "count": 2
+            },
+            {
+              "category": "active",
+              "count": 5
+            }
+          ],
+          "active": [
+            {
+              "id": "p1",
+              "projectNo": "PR-2026-0012",
+              "name": "Fürdőszoba felújítás",
+              "customer": {
+                "id": "c",
+                "name": "Szabó Péter"
+              },
+              "status": {
+                "id": "s",
+                "name": "Kivitelezés alatt",
+                "category": "active",
+                "color": "#1e88e5"
+              },
+              "priority": "normal",
+              "manager": {
+                "id": "m",
+                "fullName": "Kovács Anna"
+              },
+              "plannedStart": "2026-10-01",
+              "plannedEnd": "2026-12-20",
+              "actualStart": null,
+              "actualEnd": null,
+              "city": "Érd",
+              "openTaskCount": 3,
+              "overdueTaskCount": 0,
+              "updatedAt": "2026-12-04T10:00:00Z"
+            },
+            {
+              "id": "p2",
+              "projectNo": "PR-2026-0010",
+              "name": "Tetőcsere, Budaörs",
+              "customer": {
+                "id": "c",
+                "name": "Szabó Péter"
+              },
+              "status": {
+                "id": "s",
+                "name": "Kivitelezés alatt",
+                "category": "active",
+                "color": "#1e88e5"
+              },
+              "priority": "normal",
+              "manager": {
+                "id": "m",
+                "fullName": "Kovács Anna"
+              },
+              "plannedStart": "2026-10-01",
+              "plannedEnd": "2026-12-20",
+              "actualStart": null,
+              "actualEnd": null,
+              "city": "Érd",
+              "openTaskCount": 3,
+              "overdueTaskCount": 0,
+              "updatedAt": "2026-12-04T10:00:00Z"
+            },
+            {
+              "id": "p3",
+              "projectNo": "PR-2026-0011",
+              "name": "Konyha átalakítás",
+              "customer": {
+                "id": "c",
+                "name": "Szabó Péter"
+              },
+              "status": {
+                "id": "s",
+                "name": "Szerződött",
+                "category": "contracted",
+                "color": "#1e88e5"
+              },
+              "priority": "normal",
+              "manager": {
+                "id": "m",
+                "fullName": "Kovács Anna"
+              },
+              "plannedStart": "2026-10-01",
+              "plannedEnd": "2026-12-20",
+              "actualStart": null,
+              "actualEnd": null,
+              "city": "Érd",
+              "openTaskCount": 3,
+              "overdueTaskCount": 0,
+              "updatedAt": "2026-12-04T10:00:00Z"
+            }
+          ],
+          "late": []
+        },
+        "tasks": {
+          "mine": [],
+          "overdueCount": 2,
+          "dueThisWeekCount": 6
+        },
+        "agenda": [
+          {
+            "kind": "event",
+            "id": "e1",
+            "title": "Helyszíni felmérés – Kiss Péter",
+            "start": "2026-12-07T08:00:00Z",
+            "end": "2026-12-07T09:00:00Z",
+            "allDay": false,
+            "eventType": "site_visit",
+            "status": null,
+            "project": {
+              "id": "p4",
+              "projectNo": "PR-2026-0013",
+              "name": "Padlásbeépítés"
+            },
+            "equipment": null
+          },
+          {
+            "kind": "event",
+            "id": "e2",
+            "title": "Műszaki átadás",
+            "start": "2026-12-09",
+            "end": "2026-12-09",
+            "allDay": true,
+            "eventType": "deadline",
+            "status": null,
+            "project": {
+              "id": "p2",
+              "projectNo": "PR-2026-0010",
+              "name": "Tetőcsere, Budaörs"
+            },
+            "equipment": null
+          }
+        ],
+        "quotations": {
+          "pendingCount": 3,
+          "pendingValue": "8450000.00",
+          "acceptedThisMonthCount": 1,
+          "acceptedThisMonthValue": "4850000.00",
+          "pending": [
+            {
+              "id": "q1",
+              "quotationNo": "AJ-2026-0031",
+              "customerName": "Nagy Éva",
+              "title": "Homlokzatszigetelés",
+              "sentOn": "2026-11-18",
+              "netTotal": "5200000.00"
+            },
+            {
+              "id": "q2",
+              "quotationNo": "AJ-2026-0034",
+              "customerName": "Tóth Gábor",
+              "title": "Kerítés építés",
+              "sentOn": "2026-11-29",
+              "netTotal": "3250000.00"
+            }
+          ]
+        },
+        "finance": {
+          "months": [
+            {
+              "month": "2026-07",
+              "revenue": "3900000.00",
+              "expenses": "2100000.00",
+              "revenueShare": 62,
+              "expensesShare": 33
+            },
+            {
+              "month": "2026-08",
+              "revenue": "4200000.00",
+              "expenses": "2600000.00",
+              "revenueShare": 67,
+              "expensesShare": 41
+            },
+            {
+              "month": "2026-09",
+              "revenue": "5100000.00",
+              "expenses": "3000000.00",
+              "revenueShare": 81,
+              "expensesShare": 48
+            },
+            {
+              "month": "2026-10",
+              "revenue": "6300000.00",
+              "expenses": "3400000.00",
+              "revenueShare": 100,
+              "expensesShare": 54
+            },
+            {
+              "month": "2026-11",
+              "revenue": "5600000.00",
+              "expenses": "3900000.00",
+              "revenueShare": 89,
+              "expensesShare": 62
+            },
+            {
+              "month": "2026-12",
+              "revenue": "1200000.00",
+              "expenses": "800000.00",
+              "revenueShare": 19,
+              "expensesShare": 13
+            }
+          ],
+          "receivables": "6350000.00",
+          "overdueReceivables": "1270000.00",
+          "overdueInvoiceCount": 2
+        },
+        "attention": {
+          "workReportsToApprove": 3,
+          "lowStock": 2,
+          "maintenanceDue": 1
+        },
+        "activity": [
+          {
+            "id": "a1",
+            "occurredAt": "2026-12-05T09:12:00Z",
+            "actor": {
+              "id": "u",
+              "fullName": "Kovács Anna"
+            },
+            "action": "payment.received",
+            "entityType": "invoice",
+            "entityId": "i",
+            "projectId": null,
+            "summary": "Befizetés: 1 200 000 Ft (E-BLD-2026-118)",
+            "changes": null
+          },
+          {
+            "id": "a2",
+            "occurredAt": "2026-12-05T08:40:00Z",
+            "actor": {
+              "id": "u2",
+              "fullName": "Kovács Béla"
+            },
+            "action": "work-report.submitted",
+            "entityType": "work_report",
+            "entityId": "w",
+            "projectId": null,
+            "summary": "MJ-2026-0042 beküldve jóváhagyásra",
+            "changes": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "url": "/api/v1/reports/monthly-finance?",
+    "body": {
+      "data": {
+        "info": {
+          "key": "monthly-finance",
+          "group": "finance",
+          "title": "Havi bevételek és kiadások",
+          "description": "Kiállított számlák, befizetések, könyvelt kiadások, kifizetések és bérköltség havonta.",
+          "filters": ["period"]
+        },
+        "columns": [
+          {
+            "key": "month",
+            "label": "Hónap",
+            "type": "month"
+          },
+          {
+            "key": "invoiced_net",
+            "label": "Számlázott (nettó)",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "received",
+            "label": "Befizetések",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "expenses_net",
+            "label": "Kiadások (nettó)",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "paid_out",
+            "label": "Kifizetések",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "labour_cost",
+            "label": "Bérköltség (munkalapok)",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "cash_flow",
+            "label": "Pénzforgalmi egyenleg",
+            "type": "money",
+            "total": true
+          }
+        ],
+        "rows": [
+          {
+            "month": "2026-01",
+            "invoiced_net": "4550000.00",
+            "received": "4200000.00",
+            "expenses_net": "2220000.00",
+            "paid_out": "2050000.00",
+            "labour_cost": "1020000.00",
+            "cash_flow": "2150000.00"
+          },
+          {
+            "month": "2026-02",
+            "invoiced_net": "4900000.00",
+            "received": "4500000.00",
+            "expenses_net": "2340000.00",
+            "paid_out": "2200000.00",
+            "labour_cost": "1060000.00",
+            "cash_flow": "2300000.00"
+          },
+          {
+            "month": "2026-03",
+            "invoiced_net": "5250000.00",
+            "received": "4800000.00",
+            "expenses_net": "2460000.00",
+            "paid_out": "2350000.00",
+            "labour_cost": "1100000.00",
+            "cash_flow": "2450000.00"
+          },
+          {
+            "month": "2026-04",
+            "invoiced_net": "5600000.00",
+            "received": "5100000.00",
+            "expenses_net": "2580000.00",
+            "paid_out": "2500000.00",
+            "labour_cost": "1140000.00",
+            "cash_flow": "2600000.00"
+          },
+          {
+            "month": "2026-05",
+            "invoiced_net": "5950000.00",
+            "received": "5400000.00",
+            "expenses_net": "2700000.00",
+            "paid_out": "2650000.00",
+            "labour_cost": "1180000.00",
+            "cash_flow": "2750000.00"
+          },
+          {
+            "month": "2026-06",
+            "invoiced_net": "6300000.00",
+            "received": "5700000.00",
+            "expenses_net": "2820000.00",
+            "paid_out": "2800000.00",
+            "labour_cost": "1220000.00",
+            "cash_flow": "2900000.00"
+          }
+        ],
+        "totals": {
+          "month": null,
+          "invoiced_net": "32550000.00",
+          "received": "29700000.00",
+          "expenses_net": "15120000.00",
+          "paid_out": "14550000.00",
+          "labour_cost": "6720000.00",
+          "cash_flow": "15150000.00"
+        },
+        "from": "2026-01-01",
+        "to": "2026-06-30",
+        "truncated": false,
+        "generatedAt": "2026-12-05T10:00:00Z"
+      }
+    }
+  },
+  {
+    "url": "/api/v1/reports/project-profitability",
+    "body": {
+      "data": {
+        "info": {
+          "key": "project-profitability",
+          "group": "projects",
+          "title": "Projektek jövedelmezősége",
+          "description": "Szerződéses érték, tervezett és tényleges költség, számlázás és befizetés projektenként.",
+          "filters": ["project"]
+        },
+        "columns": [
+          {
+            "key": "project_no",
+            "label": "Projekt",
+            "type": "text"
+          },
+          {
+            "key": "name",
+            "label": "Név",
+            "type": "text"
+          },
+          {
+            "key": "customer",
+            "label": "Ügyfél",
+            "type": "text"
+          },
+          {
+            "key": "status",
+            "label": "Állapot",
+            "type": "text"
+          },
+          {
+            "key": "contract_value",
+            "label": "Szerződéses érték (nettó)",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "planned_cost",
+            "label": "Tervezett költség",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "actual_cost",
+            "label": "Tényleges költség",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "invoiced_net",
+            "label": "Számlázott (nettó)",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "received",
+            "label": "Befolyt (bruttó)",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "profit",
+            "label": "Eredmény (számlázott − költség)",
+            "type": "money",
+            "total": true
+          },
+          {
+            "key": "margin",
+            "label": "Árrés %",
+            "type": "percent"
+          }
+        ],
+        "rows": [
+          {
+            "project_no": "PR-2026-0012",
+            "name": "Fürdőszoba felújítás",
+            "customer": "Szabó Péter",
+            "status": "Kivitelezés alatt",
+            "contract_value": "4850000.00",
+            "planned_cost": "3420000.00",
+            "actual_cost": "2150400.00",
+            "invoiced_net": "2400000.00",
+            "received": "3048000.00",
+            "profit": "249600.00",
+            "margin": "10.4"
+          },
+          {
+            "project_no": "PR-2026-0009",
+            "name": "Tetőcsere, Budaörs",
+            "customer": "Kiss és Társa Kft.",
+            "status": "Lezárva",
+            "contract_value": "12400000.00",
+            "planned_cost": "9100000.00",
+            "actual_cost": "9480250.00",
+            "invoiced_net": "12400000.00",
+            "received": "15748000.00",
+            "profit": "2919750.00",
+            "margin": "23.5"
+          },
+          {
+            "project_no": "PR-2026-0004",
+            "name": "Homlokzatszigetelés",
+            "customer": "Nagy Éva",
+            "status": "Ajánlat",
+            "contract_value": null,
+            "planned_cost": null,
+            "actual_cost": "0",
+            "invoiced_net": "0",
+            "received": "0",
+            "profit": "0.00",
+            "margin": null
+          }
+        ],
+        "totals": {
+          "contract_value": "17250000.00",
+          "planned_cost": "12520000.00",
+          "actual_cost": "11630650.00",
+          "invoiced_net": "14800000.00",
+          "received": "18796000.00",
+          "profit": "3169350.00"
+        },
+        "from": null,
+        "to": null,
+        "truncated": false,
+        "generatedAt": "2026-12-05T10:00:00Z"
+      }
+    }
+  },
+  {
+    "url": "/api/v1/reports",
+    "body": {
+      "data": [
+        {
+          "key": "project-profitability",
+          "group": "projects",
+          "title": "Projektek jövedelmezősége",
+          "description": "Szerződéses érték, tervezett és tényleges költség, számlázás és befizetés projektenként.",
+          "filters": ["project"]
+        },
+        {
+          "key": "project-schedule",
+          "group": "projects",
+          "title": "Határidők teljesítése",
+          "description": "A tervezett és tényleges befejezés, a késés napokban és a feladatok állása.",
+          "filters": ["period", "project"]
+        },
+        {
+          "key": "monthly-finance",
+          "group": "finance",
+          "title": "Havi bevételek és kiadások",
+          "description": "Kiállított számlák, befizetések, könyvelt kiadások, kifizetések és bérköltség havonta.",
+          "filters": ["period"]
+        },
+        {
+          "key": "receivables",
+          "group": "finance",
+          "title": "Kintlévőségek",
+          "description": "Ki nem egyenlített kimenő számlák, a lejárt napok számával.",
+          "filters": ["project"]
+        },
+        {
+          "key": "labour-hours",
+          "group": "resources",
+          "title": "Munkaórák dolgozónként",
+          "description": "Jóváhagyott munkalapok órái, munkanapjai és projektjei az időszakban.",
+          "filters": ["period", "project"]
+        },
+        {
+          "key": "material-consumption",
+          "group": "resources",
+          "title": "Anyagfelhasználás",
+          "description": "Projektekre kiadott anyag (visszavételezéssel csökkentve) az időszakban.",
+          "filters": ["period", "project"]
+        },
+        {
+          "key": "inventory-value",
+          "group": "resources",
+          "title": "Készletérték",
+          "description": "A raktárak mostani készlete anyagonként, átlagáron.",
+          "filters": []
+        },
+        {
+          "key": "low-stock",
+          "group": "resources",
+          "title": "Minimum alatti készlet",
+          "description": "Aktív anyagok, amelyek összkészlete a beállított minimum alatt van.",
+          "filters": []
+        },
+        {
+          "key": "equipment-utilization",
+          "group": "resources",
+          "title": "Eszközkihasználtság",
+          "description": "Kiadott napok és kihasználtság, üzemórák, szervizköltség.",
+          "filters": ["period"]
+        },
+        {
+          "key": "quotation-performance",
+          "group": "sales",
+          "title": "Ajánlatok sikeressége",
+          "description": "Az időszakban elküldött ajánlatok havonta.",
+          "filters": ["period"]
+        },
+        {
+          "key": "pending-quotations",
+          "group": "sales",
+          "title": "Függő ajánlatok",
+          "description": "Elküldött, még el nem fogadott vagy elutasított ajánlatok.",
+          "filters": []
+        }
+      ]
+    }
+  },
+  {
+    "url": "/api/v1/notifications/unread-count",
+    "body": {
+      "data": {
+        "unread": 3
+      }
+    }
+  },
+  {
+    "url": "/api/v1/notifications?",
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "type": "task.assigned",
+          "title": "Új feladat: Csempézés",
+          "body": "PR-2026-0003 · Fürdőszoba felújítás, Érd",
+          "entityType": "task",
+          "entityId": "x1",
+          "projectId": null,
+          "actor": null,
+          "createdAt": "2026-12-05T08:10:00Z",
+          "readAt": null
+        },
+        {
+          "id": "2",
+          "type": "work_report.submitted",
+          "title": "Jóváhagyásra vár: MJ-2026-0042",
+          "body": "PR-2026-0003 · Fürdőszoba felújítás, Érd",
+          "entityType": "work_report",
+          "entityId": "x2",
+          "projectId": null,
+          "actor": null,
+          "createdAt": "2026-12-05T07:40:00Z",
+          "readAt": null
+        },
+        {
+          "id": "3",
+          "type": "task.overdue",
+          "title": "Lejárt határidő: Vízszigetelés",
+          "body": "PR-2026-0003 · Fürdőszoba felújítás, Érd · határidő: 2026.12.04.",
+          "entityType": "task",
+          "entityId": "x3",
+          "projectId": null,
+          "actor": null,
+          "createdAt": "2026-12-05T06:00:00Z",
+          "readAt": null
+        },
+        {
+          "id": "4",
+          "type": "invoice.overdue",
+          "title": "Lejárt számla: E-BLD-2026-118",
+          "body": "Kiss Péter · esedékes: 2026.11.30.",
+          "entityType": "invoice",
+          "entityId": "x4",
+          "projectId": null,
+          "actor": null,
+          "createdAt": "2026-12-01T06:00:00Z",
+          "readAt": "2026-12-04T10:00:00Z"
+        },
+        {
+          "id": "5",
+          "type": "equipment.maintenance_due",
+          "title": "Karbantartás esedékes: Hilti TE 70 vésőgép",
+          "body": "Éves felülvizsgálat · 2026.12.09.",
+          "entityType": "equipment",
+          "entityId": "x5",
+          "projectId": null,
+          "actor": null,
+          "createdAt": "2026-12-02T06:00:00Z",
+          "readAt": "2026-12-03T10:00:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 20,
+        "total": 5
+      }
+    }
+  },
+  {
+    "url": "/api/v1/documents/categories",
+    "body": {
+      "data": [
+        {
+          "id": "k1",
+          "name": "Szerződések"
+        },
+        {
+          "id": "k2",
+          "name": "Tervek, rajzok"
+        },
+        {
+          "id": "k3",
+          "name": "Fotók"
+        },
+        {
+          "id": "k5",
+          "name": "Számlák, bizonylatok"
+        },
+        {
+          "id": "k4",
+          "name": "Egyéb"
+        }
+      ]
+    }
+  },
+  {
+    "url": "/api/v1/documents/d1/download",
+    "body": {}
+  },
+  {
+    "url": "/api/v1/documents/d1",
+    "body": {
+      "data": {
+        "id": "d1",
+        "title": "Vállalkozási szerződés",
+        "category": {
+          "id": "k1",
+          "name": "Szerződések"
+        },
+        "current": {
+          "versionId": "v2",
+          "versionNo": 2,
+          "fileName": "Szerződés aláírt.pdf",
+          "mimeType": "application/pdf",
+          "sizeBytes": 834221,
+          "uploadedAt": "2026-11-21T10:00:00Z",
+          "uploadedBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        },
+        "versionCount": 2,
+        "links": [
+          {
+            "entityType": "project",
+            "entityId": "p1",
+            "label": "PR-2026-0003 · Fürdőszoba felújítás, Érd"
+          },
+          {
+            "entityType": "customer",
+            "entityId": "c1",
+            "label": "Kiss Péter"
+          }
+        ],
+        "updatedAt": "2026-11-21T10:00:00Z",
+        "description": "Az aláírt, szkennelt példány a 2. változat.",
+        "createdAt": "2026-11-10T10:00:00Z",
+        "version": 3,
+        "versions": [
+          {
+            "versionId": "v2",
+            "versionNo": 2,
+            "fileName": "Szerződés aláírt.pdf",
+            "mimeType": "application/pdf",
+            "sizeBytes": 834221,
+            "uploadedAt": "2026-11-21T10:00:00Z",
+            "uploadedBy": {
+              "id": "u1",
+              "fullName": "Kovács Anna"
+            },
+            "comment": "Aláírt példány"
+          },
+          {
+            "versionId": "v1",
+            "versionNo": 1,
+            "fileName": "Szerződés tervezet.pdf",
+            "mimeType": "application/pdf",
+            "sizeBytes": 512000,
+            "uploadedAt": "2026-11-10T10:00:00Z",
+            "uploadedBy": {
+              "id": "u1",
+              "fullName": "Kovács Anna"
+            },
+            "comment": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "url": "/api/v1/documents?",
+    "body": {
+      "data": [
+        {
+          "id": "d1",
+          "title": "Vállalkozási szerződés",
+          "category": {
+            "id": "k1",
+            "name": "Szerződések"
+          },
+          "current": {
+            "versionId": "v2",
+            "versionNo": 2,
+            "fileName": "Szerződés aláírt.pdf",
+            "mimeType": "application/pdf",
+            "sizeBytes": 834221,
+            "uploadedAt": "2026-11-21T10:00:00Z",
+            "uploadedBy": {
+              "id": "u1",
+              "fullName": "Kovács Anna"
+            }
+          },
+          "versionCount": 2,
+          "links": [
+            {
+              "entityType": "project",
+              "entityId": "p1",
+              "label": "PR-2026-0003 · Fürdőszoba felújítás, Érd"
+            },
+            {
+              "entityType": "customer",
+              "entityId": "c1",
+              "label": "Kiss Péter"
+            }
+          ],
+          "updatedAt": "2026-11-21T10:00:00Z"
+        },
+        {
+          "id": "d2",
+          "title": "Burkolási terv",
+          "category": {
+            "id": "k2",
+            "name": "Tervek, rajzok"
+          },
+          "current": {
+            "versionId": "v3",
+            "versionNo": 1,
+            "fileName": "burkolasi-terv.pdf",
+            "mimeType": "application/pdf",
+            "sizeBytes": 2400000,
+            "uploadedAt": "2026-11-15T10:00:00Z",
+            "uploadedBy": {
+              "id": "u1",
+              "fullName": "Kovács Anna"
+            }
+          },
+          "versionCount": 1,
+          "links": [
+            {
+              "entityType": "project",
+              "entityId": "p1",
+              "label": "PR-2026-0003 · Fürdőszoba felújítás, Érd"
+            }
+          ],
+          "updatedAt": "2026-11-15T10:00:00Z"
+        },
+        {
+          "id": "d3",
+          "title": "Bontás előtt – fürdő",
+          "category": {
+            "id": "k3",
+            "name": "Fotók"
+          },
+          "current": {
+            "versionId": "v4",
+            "versionNo": 1,
+            "fileName": "IMG_2041.jpg",
+            "mimeType": "image/jpeg",
+            "sizeBytes": 3100000,
+            "uploadedAt": "2026-12-02T08:10:00Z",
+            "uploadedBy": {
+              "id": "u1",
+              "fullName": "Kovács Anna"
+            }
+          },
+          "versionCount": 1,
+          "links": [
+            {
+              "entityType": "project",
+              "entityId": "p1",
+              "label": "PR-2026-0003 · Fürdőszoba felújítás, Érd"
+            }
+          ],
+          "updatedAt": "2026-12-02T08:10:00Z"
+        },
+        {
+          "id": "d4",
+          "title": "Anyagkimutatás",
+          "category": null,
+          "current": {
+            "versionId": "v5",
+            "versionNo": 1,
+            "fileName": "anyagok.xlsx",
+            "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "sizeBytes": 48000,
+            "uploadedAt": "2026-11-30T10:00:00Z",
+            "uploadedBy": {
+              "id": "u1",
+              "fullName": "Kovács Anna"
+            }
+          },
+          "versionCount": 1,
+          "links": [
+            {
+              "entityType": "project",
+              "entityId": "p1",
+              "label": "PR-2026-0003 · Fürdőszoba felújítás, Érd"
+            }
+          ],
+          "updatedAt": "2026-11-30T10:00:00Z"
+        },
+        {
+          "id": "d5",
+          "title": "ÁSZF 2026",
+          "category": {
+            "id": "k4",
+            "name": "Egyéb"
+          },
+          "current": {
+            "versionId": "v6",
+            "versionNo": 1,
+            "fileName": "ASZF-2026.docx",
+            "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "sizeBytes": 61000,
+            "uploadedAt": "2026-01-10T10:00:00Z",
+            "uploadedBy": {
+              "id": "u1",
+              "fullName": "Kovács Anna"
+            }
+          },
+          "versionCount": 1,
+          "links": [],
+          "updatedAt": "2026-01-10T10:00:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 5
+      }
+    }
+  },
+  {
+    "url": "/api/v1/tasks/t1/checklist",
+    "body": {
+      "data": [
+        {
+          "id": "c1",
+          "text": "Fugázó szín egyeztetése",
+          "isDone": true,
+          "doneBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "doneAt": "2026-12-02T09:00:00Z"
+        },
+        {
+          "id": "c2",
+          "text": "Árajánlat a Csempeháztól",
+          "isDone": false,
+          "doneBy": null,
+          "doneAt": null
+        },
+        {
+          "id": "c3",
+          "text": "Szállítási időpont",
+          "isDone": false,
+          "doneBy": null,
+          "doneAt": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "/api/v1/tasks/t1/comments",
+    "body": {
+      "data": [
+        {
+          "id": "m1",
+          "author": {
+            "id": "u2",
+            "fullName": "Nagy Anna"
+          },
+          "body": "A Zalakerámia 30×60-as szürkét választották.",
+          "createdAt": "2026-12-01T14:10:00Z",
+          "editedAt": null,
+          "deleted": false,
+          "mine": false
+        },
+        {
+          "id": "m2",
+          "author": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "body": "Rendben, holnap megrendelem.",
+          "createdAt": "2026-12-01T15:02:00Z",
+          "editedAt": "2026-12-01T15:05:00Z",
+          "deleted": false,
+          "mine": true
+        }
+      ]
+    }
+  },
+  {
+    "url": "/api/v1/tasks?",
+    "body": {
+      "data": [
+        {
+          "id": "t1",
+          "title": "Csempe megrendelése",
+          "description": null,
+          "status": "todo",
+          "priority": "normal",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "phase": null,
+          "startDate": null,
+          "dueDate": "2026-12-08",
+          "completedAt": null,
+          "assignees": [
+            {
+              "id": "emp2",
+              "fullName": "Nagy Anna"
+            }
+          ],
+          "boardRank": "m",
+          "checklist": {
+            "done": 1,
+            "total": 3
+          },
+          "commentCount": 0,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "updatedAt": "2026-11-20T10:00:00Z",
+          "version": 1
+        },
+        {
+          "id": "t2",
+          "title": "Vízszerelő egyeztetés",
+          "description": null,
+          "status": "todo",
+          "priority": "high",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "phase": null,
+          "startDate": null,
+          "dueDate": "2026-12-03",
+          "completedAt": null,
+          "assignees": [
+            {
+              "id": "emp1",
+              "fullName": "Kovács Béla"
+            }
+          ],
+          "boardRank": "t",
+          "checklist": {
+            "done": 0,
+            "total": 0
+          },
+          "commentCount": 2,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "updatedAt": "2026-11-20T10:00:00Z",
+          "version": 1
+        },
+        {
+          "id": "t3",
+          "title": "Tetőléc anyagkigyűjtés",
+          "description": null,
+          "status": "todo",
+          "priority": "normal",
+          "project": {
+            "id": "p2",
+            "projectNo": "PR-2026-0007",
+            "name": "Tetőcsere, Budaörs"
+          },
+          "phase": null,
+          "startDate": null,
+          "dueDate": null,
+          "completedAt": null,
+          "assignees": [],
+          "boardRank": "w",
+          "checklist": {
+            "done": 0,
+            "total": 0
+          },
+          "commentCount": 0,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "updatedAt": "2026-11-20T10:00:00Z",
+          "version": 1
+        },
+        {
+          "id": "t4",
+          "title": "Bontás – fürdőszoba",
+          "description": null,
+          "status": "in_progress",
+          "priority": "normal",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "phase": null,
+          "startDate": null,
+          "dueDate": null,
+          "completedAt": null,
+          "assignees": [
+            {
+              "id": "emp1",
+              "fullName": "Kovács Béla"
+            },
+            {
+              "id": "emp2",
+              "fullName": "Nagy Anna"
+            }
+          ],
+          "boardRank": "m",
+          "checklist": {
+            "done": 4,
+            "total": 4
+          },
+          "commentCount": 1,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "updatedAt": "2026-11-20T10:00:00Z",
+          "version": 1
+        },
+        {
+          "id": "t5",
+          "title": "Árajánlat pótmunkára",
+          "description": null,
+          "status": "review",
+          "priority": "urgent",
+          "project": {
+            "id": "p2",
+            "projectNo": "PR-2026-0007",
+            "name": "Tetőcsere, Budaörs"
+          },
+          "phase": null,
+          "startDate": null,
+          "dueDate": "2026-12-06",
+          "completedAt": null,
+          "assignees": [
+            {
+              "id": "emp2",
+              "fullName": "Nagy Anna"
+            }
+          ],
+          "boardRank": "m",
+          "checklist": {
+            "done": 0,
+            "total": 0
+          },
+          "commentCount": 0,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "updatedAt": "2026-11-20T10:00:00Z",
+          "version": 1
+        },
+        {
+          "id": "t6",
+          "title": "Felmérés",
+          "description": null,
+          "status": "completed",
+          "priority": "normal",
+          "project": {
+            "id": "p2",
+            "projectNo": "PR-2026-0007",
+            "name": "Tetőcsere, Budaörs"
+          },
+          "phase": null,
+          "startDate": null,
+          "dueDate": null,
+          "completedAt": "2026-12-02T10:00:00Z",
+          "assignees": [
+            {
+              "id": "emp1",
+              "fullName": "Kovács Béla"
+            }
+          ],
+          "boardRank": "m",
+          "checklist": {
+            "done": 3,
+            "total": 3
+          },
+          "commentCount": 0,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "updatedAt": "2026-11-20T10:00:00Z",
+          "version": 1
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 100,
+        "total": 6
+      }
+    }
+  },
+  {
+    "url": "/api/v1/calendar/events/e1",
+    "body": {
+      "data": {
+        "id": "e1",
+        "type": "site_visit",
+        "title": "Felmérés",
+        "description": "Tetőszerkezet állapotfelmérése, fotók.",
+        "start": "2026-12-03T08:00:00Z",
+        "end": "2026-12-03T09:30:00Z",
+        "allDay": false,
+        "location": "Budaörs, Szivárvány u. 12.",
+        "project": {
+          "id": "p2",
+          "projectNo": "PR-2026-0007",
+          "name": "Tetőcsere, Budaörs"
+        },
+        "customer": {
+          "id": "c2",
+          "name": "Nagy Éva"
+        },
+        "attendees": [
+          {
+            "id": "emp1",
+            "fullName": "Kovács Béla"
+          }
+        ],
+        "createdBy": null,
+        "createdAt": "2026-11-28T10:00:00Z",
+        "version": 1
+      }
+    }
+  },
+  {
+    "url": "/api/v1/calendar?",
+    "body": {
+      "data": [
+        {
+          "kind": "project",
+          "id": "p1",
+          "title": "Fürdőszoba felújítás, Érd",
+          "start": "2026-11-23",
+          "end": "2026-12-18",
+          "allDay": true,
+          "eventType": null,
+          "status": null,
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "equipment": null
+        },
+        {
+          "kind": "phase",
+          "id": "ph1",
+          "title": "Burkolás",
+          "start": "2026-12-07",
+          "end": "2026-12-11",
+          "allDay": true,
+          "eventType": null,
+          "status": "in_progress",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "equipment": null
+        },
+        {
+          "kind": "phase",
+          "id": "ph2",
+          "title": "Szerelvényezés",
+          "start": "2026-12-14",
+          "end": "2026-12-16",
+          "allDay": true,
+          "eventType": null,
+          "status": "not_started",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "equipment": null
+        },
+        {
+          "kind": "project",
+          "id": "p2",
+          "title": "Tetőcsere, Budaörs",
+          "start": "2026-12-14",
+          "end": "2027-01-15",
+          "allDay": true,
+          "eventType": null,
+          "status": null,
+          "project": {
+            "id": "p2",
+            "projectNo": "PR-2026-0007",
+            "name": "Tetőcsere, Budaörs"
+          },
+          "equipment": null
+        },
+        {
+          "kind": "event",
+          "id": "e1",
+          "title": "Felmérés",
+          "start": "2026-12-03T08:00:00Z",
+          "end": "2026-12-03T09:30:00Z",
+          "allDay": false,
+          "eventType": "site_visit",
+          "status": null,
+          "project": {
+            "id": "p2",
+            "projectNo": "PR-2026-0007",
+            "name": "Tetőcsere, Budaörs"
+          },
+          "equipment": null
+        },
+        {
+          "kind": "event",
+          "id": "e2",
+          "title": "Anyagátvétel a raktárban",
+          "start": "2026-12-08T06:30:00Z",
+          "end": "2026-12-08T07:00:00Z",
+          "allDay": false,
+          "eventType": "meeting",
+          "status": null,
+          "project": null,
+          "equipment": null
+        },
+        {
+          "kind": "task",
+          "id": "t1",
+          "title": "Csempe rendelés",
+          "start": "2026-12-04",
+          "end": "2026-12-04",
+          "allDay": true,
+          "eventType": null,
+          "status": "completed",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "equipment": null
+        },
+        {
+          "kind": "task",
+          "id": "t2",
+          "title": "Vízszerelő egyeztetés",
+          "start": "2026-12-08",
+          "end": "2026-12-08",
+          "allDay": true,
+          "eventType": null,
+          "status": "todo",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "equipment": null
+        },
+        {
+          "kind": "event",
+          "id": "e3",
+          "title": "Ajánlat leadási határidő",
+          "start": "2026-12-10",
+          "end": "2026-12-10",
+          "allDay": true,
+          "eventType": "deadline",
+          "status": null,
+          "project": {
+            "id": "p2",
+            "projectNo": "PR-2026-0007",
+            "name": "Tetőcsere, Budaörs"
+          },
+          "equipment": null
+        },
+        {
+          "kind": "maintenance",
+          "id": "m1",
+          "title": "Éves átvizsgálás",
+          "start": "2026-12-15",
+          "end": "2026-12-15",
+          "allDay": true,
+          "eventType": null,
+          "status": null,
+          "project": null,
+          "equipment": {
+            "id": "q1",
+            "name": "Hilti TE 30 fúrókalapács"
+          }
+        },
+        {
+          "kind": "equipment_return",
+          "id": "a1",
+          "title": "Állványelem 2 m (20 db)",
+          "start": "2026-12-18",
+          "end": "2026-12-18",
+          "allDay": true,
+          "eventType": null,
+          "status": null,
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "equipment": {
+            "id": "q2",
+            "name": "Állványelem 2 m (20 db)"
+          }
+        },
+        {
+          "kind": "event",
+          "id": "e4",
+          "title": "Szabadság – Kovács Béla",
+          "start": "2026-12-21",
+          "end": "2026-12-31",
+          "allDay": true,
+          "eventType": "other",
+          "status": null,
+          "project": null,
+          "equipment": null
+        },
+        {
+          "kind": "event",
+          "id": "e5",
+          "title": "Átadás-átvétel",
+          "start": "2026-12-18T12:00:00Z",
+          "end": "2026-12-18T13:00:00Z",
+          "allDay": false,
+          "eventType": "meeting",
+          "status": null,
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "equipment": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "/api/v1/employees?",
+    "body": {
+      "data": [
+        {
+          "id": "emp1",
+          "fullName": "Kovács Béla"
+        },
+        {
+          "id": "emp2",
+          "fullName": "Nagy Anna"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 100,
+        "total": 2
+      }
+    }
+  },
+  {
+    "url": "/api/v1/invoices/i2",
+    "body": {
+      "data": {
+        "id": "i2",
+        "invoiceNumber": "E-2026-24",
+        "project": {
+          "id": "p1",
+          "projectNo": "PR-2026-0003",
+          "name": "Fürdőszoba felújítás, Érd"
+        },
+        "customer": {
+          "id": "c1",
+          "name": "Kiss Péter"
+        },
+        "kind": "partial",
+        "issueDate": "2026-11-10",
+        "dueDate": "2026-11-18",
+        "net": "800000.00",
+        "vat": "216000.00",
+        "gross": "1016000.00",
+        "paid": "500000.00",
+        "outstanding": "516000.00",
+        "status": "issued",
+        "paymentStatus": "partial",
+        "overdue": true,
+        "description": "2. részszámla a 40%-os készültségre",
+        "fulfilmentDate": "2026-11-10",
+        "vatRate": {
+          "id": "v27",
+          "code": "27",
+          "percent": "27.0000"
+        },
+        "provider": "manual",
+        "externalUrl": null,
+        "payments": [
+          {
+            "id": "pm2",
+            "direction": "incoming",
+            "amount": "-100000.00",
+            "paidOn": "2026-11-21",
+            "method": "transfer",
+            "reference": "OTP 88123",
+            "notes": "Sztornó: rossz összeg",
+            "reversalOfId": "pm1",
+            "reversed": false,
+            "createdAt": "2026-11-21T09:00:00Z",
+            "createdBy": null
+          },
+          {
+            "id": "pm1",
+            "direction": "incoming",
+            "amount": "100000.00",
+            "paidOn": "2026-11-20",
+            "method": "transfer",
+            "reference": "OTP 88123",
+            "notes": null,
+            "reversalOfId": null,
+            "reversed": true,
+            "createdAt": "2026-11-20T09:00:00Z",
+            "createdBy": null
+          },
+          {
+            "id": "pm0",
+            "direction": "incoming",
+            "amount": "500000.00",
+            "paidOn": "2026-11-17",
+            "method": "transfer",
+            "reference": "OTP 87001",
+            "notes": null,
+            "reversalOfId": null,
+            "reversed": false,
+            "createdAt": "2026-11-17T09:00:00Z",
+            "createdBy": null
+          }
+        ],
+        "cancelledAt": null,
+        "cancelReason": null,
+        "createdAt": "2026-11-10T10:00:00Z",
+        "createdBy": {
+          "id": "u1",
+          "fullName": "Kovács Anna"
+        },
+        "version": 1
+      }
+    }
+  },
+  {
+    "url": "/api/v1/invoices",
+    "body": {
+      "data": [
+        {
+          "id": "i3",
+          "invoiceNumber": "E-2026-31",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "customer": {
+            "id": "c1",
+            "name": "Kiss Péter"
+          },
+          "kind": "partial",
+          "issueDate": "2026-11-28",
+          "dueDate": "2026-12-06",
+          "net": "1500000.00",
+          "vat": "405000.00",
+          "gross": "1905000.00",
+          "paid": "0.00",
+          "outstanding": "1905000.00",
+          "status": "issued",
+          "paymentStatus": "unpaid",
+          "overdue": false
+        },
+        {
+          "id": "i2",
+          "invoiceNumber": "E-2026-24",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "customer": {
+            "id": "c1",
+            "name": "Kiss Péter"
+          },
+          "kind": "partial",
+          "issueDate": "2026-11-10",
+          "dueDate": "2026-11-18",
+          "net": "800000.00",
+          "vat": "216000.00",
+          "gross": "1016000.00",
+          "paid": "500000.00",
+          "outstanding": "516000.00",
+          "status": "issued",
+          "paymentStatus": "partial",
+          "overdue": true
+        },
+        {
+          "id": "i1",
+          "invoiceNumber": "E-2026-17",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "customer": {
+            "id": "c1",
+            "name": "Kiss Péter"
+          },
+          "kind": "advance",
+          "issueDate": "2026-10-02",
+          "dueDate": "2026-10-10",
+          "net": "1000000.00",
+          "vat": "270000.00",
+          "gross": "1270000.00",
+          "paid": "1270000.00",
+          "outstanding": "0.00",
+          "status": "issued",
+          "paymentStatus": "paid",
+          "overdue": false
+        },
+        {
+          "id": "i0",
+          "invoiceNumber": "E-2026-12",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "customer": {
+            "id": "c1",
+            "name": "Kiss Péter"
+          },
+          "kind": "advance",
+          "issueDate": "2026-09-20",
+          "dueDate": "2026-09-28",
+          "net": "1000000.00",
+          "vat": "270000.00",
+          "gross": "1270000.00",
+          "paid": "0.00",
+          "outstanding": "0.00",
+          "status": "cancelled",
+          "paymentStatus": "unpaid",
+          "overdue": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 4
+      }
+    }
+  },
+  {
+    "url": "/api/v1/expenses/calculate",
+    "body": {
+      "data": {
+        "lines": [
+          {
+            "net": "14970.00",
+            "vat": "4041.90",
+            "gross": "19011.90"
+          },
+          {
+            "net": "23800.00",
+            "vat": "6426.00",
+            "gross": "30226.00"
+          },
+          {
+            "net": "5000.00",
+            "vat": "1350.00",
+            "gross": "6350.00"
+          }
+        ],
+        "totals": {
+          "net": "43770.00",
+          "vat": "11817.90",
+          "gross": "55587.90"
+        }
+      }
+    }
+  },
+  {
+    "url": "/api/v1/expenses/x3",
+    "body": {
+      "data": {
+        "id": "x3",
+        "expenseNo": "KI-2026-0020",
+        "supplier": {
+          "id": "s1",
+          "name": "Tüzép Kft."
+        },
+        "vendorName": null,
+        "documentNumber": "TZ-2026/0042",
+        "documentDate": "2026-11-20",
+        "dueDate": "2026-11-30",
+        "totalNet": "43770.00",
+        "totalVat": "11817.90",
+        "totalGross": "55587.90",
+        "status": "posted",
+        "paymentStatus": "partial",
+        "projects": [
+          {
+            "id": "p1",
+            "projectNo": "PR-2026-0003"
+          }
+        ],
+        "fulfilmentDate": "2026-11-20",
+        "currency": "HUF",
+        "notes": null,
+        "lines": [
+          {
+            "id": "l1",
+            "description": "Csemperagasztó a helyszínre",
+            "material": null,
+            "quantity": "3.0000",
+            "unitCode": "zsák",
+            "unitPriceNet": "4990.0000",
+            "vatRate": {
+              "id": "v27",
+              "code": "27",
+              "percent": "27.0000"
+            },
+            "net": "14970.00",
+            "vat": "4041.90",
+            "gross": "19011.90",
+            "allocation": "project",
+            "project": {
+              "id": "p1",
+              "projectNo": "PR-2026-0003",
+              "name": "Fürdőszoba"
+            },
+            "phase": {
+              "id": "ph1",
+              "name": "Burkolás"
+            },
+            "warehouse": null,
+            "costCategory": "material",
+            "movementId": null
+          },
+          {
+            "id": "l2",
+            "description": "Ragasztó raktárra",
+            "material": {
+              "id": "m1",
+              "sku": "RAG-C2TE",
+              "name": "Ragasztó"
+            },
+            "quantity": "100.0000",
+            "unitCode": "kg",
+            "unitPriceNet": "238.0000",
+            "vatRate": {
+              "id": "v27",
+              "code": "27",
+              "percent": "27.0000"
+            },
+            "net": "23800.00",
+            "vat": "6426.00",
+            "gross": "30226.00",
+            "allocation": "warehouse",
+            "project": null,
+            "phase": null,
+            "warehouse": {
+              "id": "w1",
+              "name": "Központi raktár"
+            },
+            "costCategory": "material",
+            "movementId": "mv1"
+          },
+          {
+            "id": "l3",
+            "description": "Szállítási díj",
+            "material": null,
+            "quantity": "1.0000",
+            "unitCode": "db",
+            "unitPriceNet": "5000.0000",
+            "vatRate": {
+              "id": "v27",
+              "code": "27",
+              "percent": "27.0000"
+            },
+            "net": "5000.00",
+            "vat": "1350.00",
+            "gross": "6350.00",
+            "allocation": "overhead",
+            "project": null,
+            "phase": null,
+            "warehouse": null,
+            "costCategory": "material",
+            "movementId": null
+          }
+        ],
+        "postedAt": "2026-11-21T09:00:00Z",
+        "postedBy": {
+          "id": "u1",
+          "fullName": "Kovács Anna"
+        },
+        "voidedAt": null,
+        "voidedBy": null,
+        "voidReason": null,
+        "createdAt": "2026-11-21T08:40:00Z",
+        "createdBy": {
+          "id": "u1",
+          "fullName": "Kovács Anna"
+        },
+        "version": 2,
+        "paid": "30000.00",
+        "outstanding": "25587.90",
+        "payments": [
+          {
+            "id": "pe1",
+            "direction": "outgoing",
+            "amount": "30000.00",
+            "paidOn": "2026-11-25",
+            "method": "cash",
+            "reference": null,
+            "notes": null,
+            "reversalOfId": null,
+            "reversed": false,
+            "createdAt": "2026-11-25T09:00:00Z",
+            "createdBy": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "url": "/api/v1/expenses/x4",
+    "body": {
+      "data": {
+        "id": "x4",
+        "expenseNo": "KI-2026-0021",
+        "supplier": null,
+        "vendorName": "OBI Budaörs",
+        "documentNumber": "1234/5678",
+        "documentDate": "2026-11-20",
+        "dueDate": "2026-11-30",
+        "totalNet": "43770.00",
+        "totalVat": "11817.90",
+        "totalGross": "55587.90",
+        "status": "draft",
+        "paymentStatus": "unpaid",
+        "projects": [
+          {
+            "id": "p1",
+            "projectNo": "PR-2026-0003"
+          }
+        ],
+        "fulfilmentDate": "2026-11-20",
+        "currency": "HUF",
+        "notes": null,
+        "lines": [
+          {
+            "id": "l1",
+            "description": "Csemperagasztó a helyszínre",
+            "material": null,
+            "quantity": "3.0000",
+            "unitCode": "zsák",
+            "unitPriceNet": "4990.0000",
+            "vatRate": {
+              "id": "v27",
+              "code": "27",
+              "percent": "27.0000"
+            },
+            "net": "14970.00",
+            "vat": "4041.90",
+            "gross": "19011.90",
+            "allocation": "project",
+            "project": {
+              "id": "p1",
+              "projectNo": "PR-2026-0003",
+              "name": "Fürdőszoba"
+            },
+            "phase": {
+              "id": "ph1",
+              "name": "Burkolás"
+            },
+            "warehouse": null,
+            "costCategory": "material",
+            "movementId": null
+          },
+          {
+            "id": "l2",
+            "description": "Ragasztó raktárra",
+            "material": {
+              "id": "m1",
+              "sku": "RAG-C2TE",
+              "name": "Ragasztó"
+            },
+            "quantity": "100.0000",
+            "unitCode": "kg",
+            "unitPriceNet": "238.0000",
+            "vatRate": {
+              "id": "v27",
+              "code": "27",
+              "percent": "27.0000"
+            },
+            "net": "23800.00",
+            "vat": "6426.00",
+            "gross": "30226.00",
+            "allocation": "warehouse",
+            "project": null,
+            "phase": null,
+            "warehouse": {
+              "id": "w1",
+              "name": "Központi raktár"
+            },
+            "costCategory": "material",
+            "movementId": "mv1"
+          },
+          {
+            "id": "l3",
+            "description": "Szállítási díj",
+            "material": null,
+            "quantity": "1.0000",
+            "unitCode": "db",
+            "unitPriceNet": "5000.0000",
+            "vatRate": {
+              "id": "v27",
+              "code": "27",
+              "percent": "27.0000"
+            },
+            "net": "5000.00",
+            "vat": "1350.00",
+            "gross": "6350.00",
+            "allocation": "overhead",
+            "project": null,
+            "phase": null,
+            "warehouse": null,
+            "costCategory": "material",
+            "movementId": null
+          }
+        ],
+        "postedAt": null,
+        "postedBy": null,
+        "voidedAt": null,
+        "voidedBy": null,
+        "voidReason": null,
+        "createdAt": "2026-11-21T08:40:00Z",
+        "createdBy": {
+          "id": "u1",
+          "fullName": "Kovács Anna"
+        },
+        "version": 1
+      }
+    }
+  },
+  {
+    "url": "/api/v1/expenses",
+    "body": {
+      "data": [
+        {
+          "id": "x4",
+          "expenseNo": "KI-2026-0021",
+          "supplier": null,
+          "vendorName": "OBI Budaörs",
+          "documentNumber": "1234/5678",
+          "documentDate": "2026-12-04",
+          "dueDate": null,
+          "totalNet": "14250.00",
+          "totalVat": "3847.50",
+          "totalGross": "18097.50",
+          "status": "draft",
+          "paymentStatus": "unpaid",
+          "projects": [
+            {
+              "id": "p1",
+              "projectNo": "PR-2026-0003"
+            }
+          ]
+        },
+        {
+          "id": "x3",
+          "expenseNo": "KI-2026-0020",
+          "supplier": {
+            "id": "s1",
+            "name": "Tüzép Kft."
+          },
+          "vendorName": null,
+          "documentNumber": "TZ-2026/0042",
+          "documentDate": "2026-11-20",
+          "dueDate": "2026-11-30",
+          "totalNet": "43770.00",
+          "totalVat": "11817.90",
+          "totalGross": "55587.90",
+          "status": "posted",
+          "paymentStatus": "unpaid",
+          "projects": [
+            {
+              "id": "p1",
+              "projectNo": "PR-2026-0003"
+            }
+          ]
+        },
+        {
+          "id": "x2",
+          "expenseNo": "KI-2026-0019",
+          "supplier": {
+            "id": "s2",
+            "name": "Villszer Kft."
+          },
+          "vendorName": null,
+          "documentNumber": "VSZ-88812",
+          "documentDate": "2026-11-18",
+          "dueDate": "2026-12-18",
+          "totalNet": "128400.00",
+          "totalVat": "34668.00",
+          "totalGross": "163068.00",
+          "status": "posted",
+          "paymentStatus": "partial",
+          "projects": [
+            {
+              "id": "p1",
+              "projectNo": "PR-2026-0003"
+            },
+            {
+              "id": "p2",
+              "projectNo": "PR-2026-0005"
+            }
+          ]
+        },
+        {
+          "id": "x1",
+          "expenseNo": "KI-2026-0018",
+          "supplier": {
+            "id": "s1",
+            "name": "Tüzép Kft."
+          },
+          "vendorName": null,
+          "documentNumber": "TZ-2026/0031",
+          "documentDate": "2026-11-02",
+          "dueDate": "2026-11-12",
+          "totalNet": "9800.00",
+          "totalVat": "2646.00",
+          "totalGross": "12446.00",
+          "status": "voided",
+          "paymentStatus": "unpaid",
+          "projects": []
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 4
+      }
+    }
+  },
+  {
+    "url": "/api/v1/vat-rates",
+    "body": {
+      "data": [
+        {
+          "id": "v27",
+          "code": "27",
+          "label": "27%",
+          "ratePercent": "27.0000",
+          "kind": "standard",
+          "validFrom": null,
+          "validTo": null,
+          "isActive": true,
+          "version": 1
+        },
+        {
+          "id": "vaam",
+          "code": "AAM",
+          "label": "Alanyi adómentes",
+          "ratePercent": "0.0000",
+          "kind": "exempt",
+          "validFrom": null,
+          "validTo": null,
+          "isActive": true,
+          "version": 1
+        },
+        {
+          "id": "vfad",
+          "code": "FAD",
+          "label": "Fordított adózás",
+          "ratePercent": "0.0000",
+          "kind": "reverse_charge",
+          "validFrom": null,
+          "validTo": null,
+          "isActive": true,
+          "version": 1
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 3
+      }
+    }
+  },
+  {
+    "url": "/api/v1/projects/p1/phases",
+    "body": {
+      "data": [
+        {
+          "id": "ph1",
+          "name": "Burkolás",
+          "description": null,
+          "sortOrder": 1,
+          "status": "in_progress",
+          "responsible": null,
+          "members": []
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 1
+      }
+    }
+  },
+  {
+    "url": "/api/v1/warehouses",
+    "body": {
+      "data": [
+        {
+          "id": "w1",
+          "code": "KOZPONTI",
+          "name": "Központi raktár",
+          "address": "Budapest, Gyár u. 4.",
+          "notes": null,
+          "isDefault": true,
+          "isActive": true,
+          "version": 1
+        },
+        {
+          "id": "w2",
+          "code": "KONT1",
+          "name": "Konténer 1 – Fürdőszoba",
+          "address": "Érd, Fő u. 12.",
+          "notes": "Helyszíni konténer",
+          "isDefault": false,
+          "isActive": true,
+          "version": 1
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 100,
+        "total": 2
+      }
+    }
+  },
+  {
+    "url": "/api/v1/inventory/stock",
+    "body": {
+      "data": [
+        {
+          "material": {
+            "id": "m1",
+            "sku": "RAG-C2TE-25",
+            "name": "Csemperagasztó C2TE, 25 kg",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyOnHand": "130.0000",
+          "qtyReserved": "50.0000",
+          "qtyAvailable": "80.0000",
+          "avgUnitCost": "235.0000",
+          "stockValue": "30550.00",
+          "minStock": "50.0000",
+          "belowMinimum": false
+        },
+        {
+          "material": {
+            "id": "m3",
+            "sku": "LAP-6060-GRS",
+            "name": "Gres padlólap 60×60, matt",
+            "unitCode": "m2"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyOnHand": "41.5000",
+          "qtyReserved": "26.2500",
+          "qtyAvailable": "15.2500",
+          "avgUnitCost": "8812.4000",
+          "stockValue": "365714.60",
+          "minStock": null,
+          "belowMinimum": false
+        },
+        {
+          "material": {
+            "id": "m4",
+            "sku": "FUG-CG2-5",
+            "name": "Fugázó CG2, 5 kg, szürke",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyOnHand": "6.0000",
+          "qtyReserved": "0.0000",
+          "qtyAvailable": "6.0000",
+          "avgUnitCost": "612.0000",
+          "stockValue": "3672.00",
+          "minStock": "20.0000",
+          "belowMinimum": true
+        },
+        {
+          "material": {
+            "id": "m1",
+            "sku": "RAG-C2TE-25",
+            "name": "Csemperagasztó C2TE, 25 kg",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w2",
+            "code": "KONT1",
+            "name": "Konténer 1 – Fürdőszoba"
+          },
+          "qtyOnHand": "25.0000",
+          "qtyReserved": "0.0000",
+          "qtyAvailable": "25.0000",
+          "avgUnitCost": "238.0000",
+          "stockValue": "5950.00",
+          "minStock": null,
+          "belowMinimum": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 4
+      }
+    }
+  },
+  {
+    "url": "/api/v1/inventory/movements",
+    "body": {
+      "data": [
+        {
+          "id": "RM-2026-0006",
+          "movementNo": "RM-2026-0006",
+          "type": "return_from_project",
+          "material": {
+            "id": "m1",
+            "sku": "RAG-C2TE-25",
+            "name": "Csemperagasztó C2TE, 25 kg",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyDelta": "10.0000",
+          "qtyAfter": "130.0000",
+          "unitCost": "235.0000",
+          "totalCost": "2350.00",
+          "valueAfter": null,
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "phase": null,
+          "supplier": null,
+          "reservationId": null,
+          "transferGroupId": null,
+          "reversalOfId": null,
+          "reasonCode": null,
+          "documentRef": null,
+          "notes": null,
+          "occurredAt": "2026-12-04T14:10:00Z",
+          "createdAt": "2026-12-04T14:10:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        },
+        {
+          "id": "RM-2026-0005",
+          "movementNo": "RM-2026-0005",
+          "type": "issue_to_project",
+          "material": {
+            "id": "m1",
+            "sku": "RAG-C2TE-25",
+            "name": "Csemperagasztó C2TE, 25 kg",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyDelta": "-30.0000",
+          "qtyAfter": "120.0000",
+          "unitCost": "235.0000",
+          "totalCost": "7050.00",
+          "valueAfter": null,
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "phase": null,
+          "supplier": null,
+          "reservationId": null,
+          "transferGroupId": null,
+          "reversalOfId": null,
+          "reasonCode": null,
+          "documentRef": "SZL-0012",
+          "notes": null,
+          "occurredAt": "2026-12-03T07:30:00Z",
+          "createdAt": "2026-12-03T07:30:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        },
+        {
+          "id": "RM-2026-0004/2",
+          "movementNo": "RM-2026-0004/2",
+          "type": "transfer_in",
+          "material": {
+            "id": "m1",
+            "sku": "RAG-C2TE-25",
+            "name": "Csemperagasztó C2TE, 25 kg",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w2",
+            "code": "KONT1",
+            "name": "Konténer 1 – Fürdőszoba"
+          },
+          "qtyDelta": "25.0000",
+          "qtyAfter": "25.0000",
+          "unitCost": "238.0000",
+          "totalCost": "5950.00",
+          "valueAfter": null,
+          "project": null,
+          "phase": null,
+          "supplier": null,
+          "reservationId": null,
+          "transferGroupId": null,
+          "reversalOfId": null,
+          "reasonCode": null,
+          "documentRef": null,
+          "notes": null,
+          "occurredAt": "2026-12-02T09:00:00Z",
+          "createdAt": "2026-12-02T09:00:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        },
+        {
+          "id": "RM-2026-0004/1",
+          "movementNo": "RM-2026-0004/1",
+          "type": "transfer_out",
+          "material": {
+            "id": "m1",
+            "sku": "RAG-C2TE-25",
+            "name": "Csemperagasztó C2TE, 25 kg",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyDelta": "-25.0000",
+          "qtyAfter": "150.0000",
+          "unitCost": "238.0000",
+          "totalCost": "5950.00",
+          "valueAfter": null,
+          "project": null,
+          "phase": null,
+          "supplier": null,
+          "reservationId": null,
+          "transferGroupId": null,
+          "reversalOfId": null,
+          "reasonCode": null,
+          "documentRef": null,
+          "notes": null,
+          "occurredAt": "2026-12-02T09:00:00Z",
+          "createdAt": "2026-12-02T09:00:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        },
+        {
+          "id": "RM-2026-0002",
+          "movementNo": "RM-2026-0002",
+          "type": "receipt",
+          "material": {
+            "id": "m1",
+            "sku": "RAG-C2TE-25",
+            "name": "Csemperagasztó C2TE, 25 kg",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyDelta": "50.0000",
+          "qtyAfter": "175.0000",
+          "unitCost": "229.0000",
+          "totalCost": "11450.00",
+          "valueAfter": null,
+          "project": null,
+          "phase": null,
+          "supplier": {
+            "id": "s1",
+            "name": "Baumax Kft."
+          },
+          "reservationId": null,
+          "transferGroupId": null,
+          "reversalOfId": null,
+          "reasonCode": null,
+          "documentRef": "SZ-123",
+          "notes": null,
+          "occurredAt": "2026-12-01T10:00:00Z",
+          "createdAt": "2026-12-01T10:00:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        },
+        {
+          "id": "RM-2026-0001",
+          "movementNo": "RM-2026-0001",
+          "type": "adjustment_out",
+          "material": {
+            "id": "m4",
+            "sku": "FUG-CG2-5",
+            "name": "Fugázó CG2, 5 kg, szürke",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyDelta": "-2.0000",
+          "qtyAfter": "6.0000",
+          "unitCost": "612.0000",
+          "totalCost": "1224.00",
+          "valueAfter": null,
+          "project": null,
+          "phase": null,
+          "supplier": null,
+          "reservationId": null,
+          "transferGroupId": null,
+          "reversalOfId": null,
+          "reasonCode": "damaged",
+          "documentRef": null,
+          "notes": "Átázott zsákok",
+          "occurredAt": "2026-11-30T16:00:00Z",
+          "createdAt": "2026-11-30T16:00:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 6
+      }
+    }
+  },
+  {
+    "url": "/api/v1/inventory/reservations",
+    "body": {
+      "data": [
+        {
+          "id": "res1",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "phase": {
+            "id": "ph2",
+            "name": "Hideg- és melegburkolás"
+          },
+          "material": {
+            "id": "m1",
+            "sku": "RAG-C2TE-25",
+            "name": "Csemperagasztó C2TE, 25 kg",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyReserved": "80.0000",
+          "qtyFulfilled": "30.0000",
+          "status": "active",
+          "requirementId": "r1",
+          "notes": null,
+          "createdAt": "2026-12-02T08:00:00Z",
+          "version": 2
+        },
+        {
+          "id": "res2",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "phase": {
+            "id": "ph2",
+            "name": "Hideg- és melegburkolás"
+          },
+          "material": {
+            "id": "m3",
+            "sku": "LAP-6060-GRS",
+            "name": "Gres padlólap 60×60, matt",
+            "unitCode": "m2"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyReserved": "26.2500",
+          "qtyFulfilled": "0.0000",
+          "status": "active",
+          "requirementId": "r2",
+          "notes": null,
+          "createdAt": "2026-12-02T08:01:00Z",
+          "version": 1
+        },
+        {
+          "id": "res3",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0003",
+            "name": "Fürdőszoba felújítás, Érd"
+          },
+          "phase": null,
+          "material": {
+            "id": "m4",
+            "sku": "FUG-CG2-5",
+            "name": "Fugázó CG2, 5 kg, szürke",
+            "unitCode": "kg"
+          },
+          "warehouse": {
+            "id": "w1",
+            "code": "KOZPONTI",
+            "name": "Központi raktár"
+          },
+          "qtyReserved": "5.0000",
+          "qtyFulfilled": "0.0000",
+          "status": "released",
+          "requirementId": null,
+          "notes": null,
+          "createdAt": "2026-11-28T08:01:00Z",
+          "version": 2
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 3
+      }
+    }
+  },
+  {
+    "url": "/api/v1/projects/p1/cost-entries",
+    "body": {
+      "data": [
+        {
+          "id": "c6",
+          "costDate": "2026-12-04",
+          "category": "material",
+          "amountNet": "-2350.00",
+          "phase": {
+            "id": "ph2",
+            "name": "Hideg- és melegburkolás"
+          },
+          "material": null,
+          "quantity": "10.0000",
+          "unitCode": "kg",
+          "employee": null,
+          "sourceType": "inventory_movement",
+          "sourceId": "c6",
+          "reversalOfId": null,
+          "reversed": false,
+          "description": "Visszavét: Csemperagasztó C2TE, 25 kg",
+          "createdAt": "2026-12-04T10:00:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        },
+        {
+          "id": "c5",
+          "costDate": "2026-12-03",
+          "category": "subcontract",
+          "amountNet": "125000.00",
+          "phase": null,
+          "material": null,
+          "quantity": null,
+          "unitCode": null,
+          "employee": null,
+          "sourceType": "manual_adjustment",
+          "sourceId": "c5",
+          "reversalOfId": null,
+          "reversed": false,
+          "description": "Villanyszerelés alvállalkozó",
+          "createdAt": "2026-12-03T10:00:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        },
+        {
+          "id": "c4",
+          "costDate": "2026-12-03",
+          "category": "material",
+          "amountNet": "7050.00",
+          "phase": {
+            "id": "ph2",
+            "name": "Hideg- és melegburkolás"
+          },
+          "material": null,
+          "quantity": "30.0000",
+          "unitCode": "kg",
+          "employee": null,
+          "sourceType": "inventory_movement",
+          "sourceId": "c4",
+          "reversalOfId": null,
+          "reversed": false,
+          "description": "Kiadás: Csemperagasztó C2TE, 25 kg",
+          "createdAt": "2026-12-03T10:00:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        },
+        {
+          "id": "c3",
+          "costDate": "2026-12-02",
+          "category": "other",
+          "amountNet": "-8000.00",
+          "phase": null,
+          "material": null,
+          "quantity": null,
+          "unitCode": null,
+          "employee": null,
+          "sourceType": "manual_adjustment",
+          "sourceId": "c3",
+          "reversalOfId": "c2",
+          "reversed": false,
+          "description": "Sztornó: Konténerbérlés (rossz projekt)",
+          "createdAt": "2026-12-02T10:00:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        },
+        {
+          "id": "c2",
+          "costDate": "2026-12-01",
+          "category": "other",
+          "amountNet": "8000.00",
+          "phase": null,
+          "material": null,
+          "quantity": null,
+          "unitCode": null,
+          "employee": null,
+          "sourceType": "manual_adjustment",
+          "sourceId": "c2",
+          "reversalOfId": null,
+          "reversed": true,
+          "description": "Konténerbérlés",
+          "createdAt": "2026-12-01T10:00:00Z",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          }
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 5
+      }
+    }
+  },
+  {
+    "url": "/api/v1/projects/p1/commercials",
+    "body": {
+      "data": {
+        "contract": {
+          "original": "661449.01",
+          "changeOrders": "128500.00",
+          "reductions": "0.00",
+          "current": "789949.01",
+          "quotations": [
+            {
+              "id": "q2",
+              "quotationNo": "AJ-2026-0007",
+              "kind": "original",
+              "title": "Fürdőszoba felújítás",
+              "netTotal": "661449.01",
+              "acceptedAt": "2026-12-05T10:00:00Z"
+            },
+            {
+              "id": "q3",
+              "quotationNo": "AJ-2026-0011",
+              "kind": "change_order",
+              "title": "Előszoba burkolása",
+              "netTotal": "128500.00",
+              "acceptedAt": "2026-12-12T10:00:00Z"
+            }
+          ]
+        },
+        "budget": {
+          "id": "b2",
+          "versionNo": 2,
+          "status": "active",
+          "total": "612553.71",
+          "createdAt": "2026-12-12T10:00:00Z",
+          "sourceType": "cost_estimate",
+          "sourceEstimate": {
+            "id": "e5",
+            "estimateNo": "KV-2026-0006",
+            "revisionNo": 1
+          },
+          "sourceQuotation": {
+            "id": "q3",
+            "quotationNo": "AJ-2026-0011",
+            "revisionNo": 1
+          },
+          "reason": "Pótmunka: AJ-2026-0011",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "byCategory": {
+            "material": "301253.75",
+            "labor": "212650.00",
+            "equipment": "4000.00",
+            "subcontract": "0.00",
+            "other": "33750.00",
+            "overhead": "60900.00"
+          },
+          "lines": [
+            {
+              "phase": {
+                "id": "ph1",
+                "name": "Bontás"
+              },
+              "category": "labor",
+              "amountNet": "56400.00"
+            },
+            {
+              "phase": {
+                "id": "ph1",
+                "name": "Bontás"
+              },
+              "category": "other",
+              "amountNet": "30000.00"
+            },
+            {
+              "phase": {
+                "id": "ph2",
+                "name": "Hideg- és melegburkolás"
+              },
+              "category": "material",
+              "amountNet": "301253.75"
+            },
+            {
+              "phase": {
+                "id": "ph2",
+                "name": "Hideg- és melegburkolás"
+              },
+              "category": "labor",
+              "amountNet": "156250.00"
+            },
+            {
+              "phase": {
+                "id": "ph2",
+                "name": "Hideg- és melegburkolás"
+              },
+              "category": "equipment",
+              "amountNet": "4000.00"
+            },
+            {
+              "phase": {
+                "id": "ph2",
+                "name": "Hideg- és melegburkolás"
+              },
+              "category": "other",
+              "amountNet": "3750.00"
+            },
+            {
+              "phase": null,
+              "category": "overhead",
+              "amountNet": "60900.00"
+            }
+          ]
+        },
+        "budgets": [
+          {
+            "id": "b2",
+            "versionNo": 2,
+            "status": "active",
+            "total": "612553.71",
+            "createdAt": "2026-12-12T10:00:00Z"
+          },
+          {
+            "id": "b1",
+            "versionNo": 1,
+            "status": "superseded",
+            "total": "507653.75",
+            "createdAt": "2026-12-05T10:00:00Z"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "r1",
+            "phase": {
+              "id": "ph2",
+              "name": "Hideg- és melegburkolás"
+            },
+            "material": {
+              "id": "m1",
+              "sku": "RAG-C2TE-25"
+            },
+            "name": "Csemperagasztó C2TE, 25 kg",
+            "unitCode": "kg",
+            "plannedQty": "112.5000",
+            "plannedUnitCost": "238.0000",
+            "plannedTotal": "26775.00",
+            "reserved": "80.0000",
+            "issued": "30.0000",
+            "missing": "2.5000"
+          },
+          {
+            "id": "r2",
+            "phase": {
+              "id": "ph2",
+              "name": "Hideg- és melegburkolás"
+            },
+            "material": {
+              "id": "m3",
+              "sku": "LAP-6060-GRS"
+            },
+            "name": "Gres padlólap 60×60, matt",
+            "unitCode": "m2",
+            "plannedQty": "26.2500",
+            "plannedUnitCost": "8900.0000",
+            "plannedTotal": "233625.00",
+            "reserved": "26.2500",
+            "issued": "0.0000",
+            "missing": "0.0000"
+          },
+          {
+            "id": "r3",
+            "phase": {
+              "id": "ph2",
+              "name": "Hideg- és melegburkolás"
+            },
+            "material": null,
+            "name": "Élvédő profil",
+            "unitCode": "fm",
+            "plannedQty": "11.0000",
+            "plannedUnitCost": "890.0000",
+            "plannedTotal": "9790.00",
+            "reserved": "0.0000",
+            "issued": "0.0000",
+            "missing": "0.0000"
+          }
+        ],
+        "actual": {
+          "byCategory": {
+            "material": "184320.50",
+            "labor": "96000.00",
+            "equipment": "0.00",
+            "subcontract": "125000.00",
+            "other": "8400.00"
+          },
+          "total": "413720.50"
+        },
+        "performance": {
+          "rows": [
+            {
+              "category": "material",
+              "budget": "301253.75",
+              "actual": "184320.50",
+              "remaining": "116933.25"
+            },
+            {
+              "category": "labor",
+              "budget": "212650.00",
+              "actual": "96000.00",
+              "remaining": "116650.00"
+            },
+            {
+              "category": "equipment",
+              "budget": "4000.00",
+              "actual": "0.00",
+              "remaining": "4000.00"
+            },
+            {
+              "category": "subcontract",
+              "budget": "0.00",
+              "actual": "125000.00",
+              "remaining": "-125000.00"
+            },
+            {
+              "category": "other",
+              "budget": "33750.00",
+              "actual": "8400.00",
+              "remaining": "25350.00"
+            },
+            {
+              "category": "overhead",
+              "budget": "60900.00",
+              "actual": "0.00",
+              "remaining": "60900.00"
+            }
+          ],
+          "budgetTotal": "612553.75",
+          "actualTotal": "413720.50",
+          "remaining": "198833.25"
+        },
+        "income": {
+          "invoicedNet": "3300000.00",
+          "invoicedGross": "4191000.00",
+          "received": "1770000.00",
+          "outstanding": "2421000.00",
+          "notInvoicedNet": "2450000.00",
+          "overdueGross": "516000.00"
+        },
+        "profitability": {
+          "contractValue": "5750000.00",
+          "plannedCost": "4210000.00",
+          "actualCost": "2384500.00",
+          "estimatedProfit": "1540000.00",
+          "actualProfit": "3365500.00",
+          "estimatedMargin": "26.8",
+          "actualMargin": "58.5",
+          "closed": false
+        }
+      }
+    }
+  },
+  {
+    "url": "/api/v1/cost-estimates?",
+    "body": {
+      "data": [
+        {
+          "id": "e1",
+          "estimateNo": "KV-2026-0004",
+          "name": "Fürdőszoba felújítás",
+          "status": "draft",
+          "customer": {
+            "id": "c1",
+            "name": "Kiss Péter"
+          },
+          "project": {
+            "id": "p1",
+            "projectNo": "P-2026-0003",
+            "name": "Budakeszi, Fő u. 12."
+          },
+          "revisionNo": 2,
+          "currency": "HUF",
+          "netPrice": "661449.01",
+          "grossPrice": "840040.24",
+          "totalCost": "575171.71",
+          "updatedAt": "2026-12-05T09:12:00Z"
+        },
+        {
+          "id": "e2",
+          "estimateNo": "KV-2026-0002",
+          "name": "Tetőtér-beépítés, gipszkarton",
+          "status": "finalized",
+          "customer": {
+            "id": "c2",
+            "name": "Nagy és Társa Kft."
+          },
+          "project": null,
+          "revisionNo": 1,
+          "currency": "HUF",
+          "netPrice": "4218000.00",
+          "grossPrice": "5356860.00",
+          "totalCost": "3650120.00",
+          "updatedAt": "2026-12-02T09:12:00Z"
+        },
+        {
+          "id": "e3",
+          "estimateNo": "KV-2026-0001",
+          "name": "Homlokzati hőszigetelés",
+          "status": "archived",
+          "customer": null,
+          "project": null,
+          "revisionNo": 3,
+          "currency": "HUF",
+          "netPrice": "9874500.00",
+          "grossPrice": "12540615.00",
+          "totalCost": "8120000.00",
+          "updatedAt": "2026-11-10T09:12:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 3
+      }
+    }
+  },
+  {
+    "url": "/api/v1/quotations/q1",
+    "body": {
+      "data": {
+        "id": "q1",
+        "quotationNo": "AJ-2026-0042",
+        "kind": "original",
+        "title": "Fürdőszoba felújítás – Budakeszi",
+        "status": "draft",
+        "isExpired": false,
+        "customer": {
+          "id": "c1",
+          "name": "Szabó Péter"
+        },
+        "project": {
+          "id": "p1",
+          "projectNo": "PR-2026-0012",
+          "name": "Fürdőszoba felújítás"
+        },
+        "acceptedRevisionId": null,
+        "revision": {
+          "id": "r2",
+          "revisionNo": 2,
+          "status": "draft",
+          "netTotal": "902750.00",
+          "grossTotal": "1068815.00",
+          "issueDate": "2026-12-05",
+          "sentAt": null,
+          "title": "Fürdőszoba felújítás – Budakeszi",
+          "description": "A munkák a helyszíni felmérés alapján.",
+          "notes": "Az ajánlat a feltüntetett mennyiségekre érvényes.",
+          "paymentTerms": "30% előleg, a fennmaradó rész átadáskor.",
+          "validUntil": "2027-01-04",
+          "currency": "HUF",
+          "discountType": "none",
+          "discountValue": "0.0000",
+          "subtotal": "902750.00",
+          "discountTotal": "0.00",
+          "vatTotal": "166065.00",
+          "items": [
+            {
+              "id": "i1",
+              "sortOrder": 1,
+              "category": null,
+              "description": "Meglévő burkolat bontása, törmelék elszállítása",
+              "quantity": "18.5000",
+              "unitId": "u-m2",
+              "unitCode": "m2",
+              "unitPrice": "4500.0000",
+              "discountPercent": "0.0000",
+              "vatRateId": "v27",
+              "vatRateCode": "27",
+              "vatRatePercent": "27.0000",
+              "netAmount": "83250.00",
+              "documentDiscountAmount": "0.00",
+              "vatAmount": "0",
+              "grossAmount": "0"
+            },
+            {
+              "id": "i2",
+              "sortOrder": 2,
+              "category": null,
+              "description": "Falburkolás 30×60 rektifikált csempével",
+              "quantity": "24.0000",
+              "unitId": "u-m2",
+              "unitCode": "m2",
+              "unitPrice": "9500.0000",
+              "discountPercent": "0.0000",
+              "vatRateId": "v27",
+              "vatRateCode": "27",
+              "vatRatePercent": "27.0000",
+              "netAmount": "228000.00",
+              "documentDiscountAmount": "0.00",
+              "vatAmount": "0",
+              "grossAmount": "0"
+            },
+            {
+              "id": "i3",
+              "sortOrder": 3,
+              "category": null,
+              "description": "Padlóburkolás 60×60 fagyálló lappal",
+              "quantity": "6.2500",
+              "unitId": "u-m2",
+              "unitCode": "m2",
+              "unitPrice": "11200.0000",
+              "discountPercent": "5.0000",
+              "vatRateId": "v27",
+              "vatRateCode": "27",
+              "vatRatePercent": "27.0000",
+              "netAmount": "66500.00",
+              "documentDiscountAmount": "0.00",
+              "vatAmount": "0",
+              "grossAmount": "0"
+            },
+            {
+              "id": "i4",
+              "sortOrder": 4,
+              "category": null,
+              "description": "Szaniterek beépítése (WC, mosdó, zuhanytálca)",
+              "quantity": "1.0000",
+              "unitId": "u-klt",
+              "unitCode": "klt",
+              "unitPrice": "145000.0000",
+              "discountPercent": "0.0000",
+              "vatRateId": "v27",
+              "vatRateCode": "27",
+              "vatRatePercent": "27.0000",
+              "netAmount": "145000.00",
+              "documentDiscountAmount": "0.00",
+              "vatAmount": "0",
+              "grossAmount": "0"
+            },
+            {
+              "id": "i5",
+              "sortOrder": 5,
+              "category": null,
+              "description": "Anyagköltség – kedvezményes kulcs",
+              "quantity": "1.0000",
+              "unitId": "u-klt",
+              "unitCode": "klt",
+              "unitPrice": "380000.0000",
+              "discountPercent": "0.0000",
+              "vatRateId": "v5",
+              "vatRateCode": "5",
+              "vatRatePercent": "5.0000",
+              "netAmount": "380000.00",
+              "documentDiscountAmount": "0.00",
+              "vatAmount": "0",
+              "grossAmount": "0"
+            }
+          ],
+          "vatBreakdown": [
+            {
+              "vatRateCode": "27",
+              "vatRatePercent": "27.0000",
+              "netAmount": "522750.00",
+              "vatAmount": "141142.50",
+              "grossAmount": "663892.50"
+            },
+            {
+              "vatRateCode": "5",
+              "vatRatePercent": "5.0000",
+              "netAmount": "380000.00",
+              "vatAmount": "19000.00",
+              "grossAmount": "399000.00"
+            }
+          ],
+          "decidedAt": null,
+          "decidedBy": null,
+          "decisionNote": null,
+          "lockedAt": null,
+          "hasPdf": false,
+          "calcEngineVersion": "q1",
+          "version": 3,
+          "sourceEstimate": {
+            "estimateId": "e2",
+            "estimateNo": "KV-2026-0002",
+            "revisionId": "r2",
+            "revisionNo": 1,
+            "netPrice": "4218000.00"
+          }
+        },
+        "currentRevisionId": "r2",
+        "revisions": [
+          {
+            "id": "r2",
+            "revisionNo": 2,
+            "status": "draft",
+            "netTotal": "902750.00",
+            "grossTotal": "1068815.00",
+            "issueDate": "2026-12-05",
+            "sentAt": null
+          },
+          {
+            "id": "r1",
+            "revisionNo": 1,
+            "status": "superseded",
+            "netTotal": "902750.00",
+            "grossTotal": "1068815.00",
+            "issueDate": "2026-12-05",
+            "sentAt": "2026-12-01T10:00:00Z"
+          }
+        ],
+        "createdAt": "2026-12-01T09:00:00Z",
+        "updatedAt": "2026-12-05T09:00:00Z"
+      }
+    }
+  },
+  {
+    "url": "/api/v1/cost-estimates/e2",
+    "body": {
+      "data": {
+        "id": "e2",
+        "estimateNo": "KV-2026-0004",
+        "name": "Fürdőszoba felújítás",
+        "status": "finalized",
+        "customer": {
+          "id": "c1",
+          "name": "Kiss Péter"
+        },
+        "project": {
+          "id": "p1",
+          "projectNo": "P-2026-0003",
+          "name": "Budakeszi, Fő u. 12."
+        },
+        "currentRevisionId": "r2",
+        "revisions": [
+          {
+            "id": "r2",
+            "revisionNo": 2,
+            "status": "draft",
+            "netPrice": "661449.01",
+            "finalizedAt": null
+          },
+          {
+            "id": "r1",
+            "revisionNo": 1,
+            "status": "superseded",
+            "netPrice": "612300.00",
+            "finalizedAt": "2026-12-01T10:00:00Z"
+          }
+        ],
+        "revision": {
+          "id": "r2",
+          "revisionNo": 2,
+          "status": "finalized",
+          "currency": "HUF",
+          "vatRateId": "v27",
+          "vatRatePercent": "27.0000",
+          "notes": "A bontási hulladék elszállítását tartalmazza.",
+          "totals": null,
+          "additions": [],
+          "netPrice": "661449.01",
+          "vatAmount": "178591.23",
+          "grossPrice": "840040.24",
+          "totalLaborHours": "45.9500",
+          "calcEngineVersion": "e1",
+          "calculatedAt": "2026-12-05T09:12:00Z",
+          "finalizedAt": "2026-12-05T10:00:00Z",
+          "finalizedBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "sections": [
+            {
+              "id": "s1",
+              "code": "81",
+              "name": "Bontás",
+              "workCategoryId": null,
+              "sortOrder": 10,
+              "subtotal": null,
+              "sellingTotal": "112576.43",
+              "items": [
+                {
+                  "id": "i1",
+                  "sectionId": "s1",
+                  "code": null,
+                  "name": "Csempe bontása falról, sittel együtt",
+                  "description": null,
+                  "unitId": "u-m2",
+                  "unitCode": "m2",
+                  "quantity": "18.5",
+                  "pricingMode": "manual",
+                  "templateId": null,
+                  "notes": null,
+                  "laborHours": "22.2000",
+                  "laborHoursPerUnit": "0.950000",
+                  "unitLaborCost": null,
+                  "unitMaterialCost": null,
+                  "unitMachineCost": null,
+                  "unitAdditionalCost": null,
+                  "totalLaborCost": null,
+                  "totalMaterialCost": null,
+                  "totalMachineCost": null,
+                  "totalAdditionalCost": null,
+                  "totalCost": null,
+                  "sellingUnitPrice": "3972.32",
+                  "sellingTotal": "73487.97",
+                  "materials": [],
+                  "labor": [],
+                  "equipment": []
+                },
+                {
+                  "id": "i2",
+                  "sectionId": "s1",
+                  "code": null,
+                  "name": "Sitt elszállítása konténerrel",
+                  "description": null,
+                  "unitId": "u-m2",
+                  "unitCode": "db",
+                  "quantity": "1",
+                  "pricingMode": "manual",
+                  "templateId": null,
+                  "notes": null,
+                  "laborHours": "0.0000",
+                  "laborHoursPerUnit": "0.950000",
+                  "unitLaborCost": null,
+                  "unitMaterialCost": null,
+                  "unitMachineCost": null,
+                  "unitAdditionalCost": null,
+                  "totalLaborCost": null,
+                  "totalMaterialCost": null,
+                  "totalMachineCost": null,
+                  "totalAdditionalCost": null,
+                  "totalCost": null,
+                  "sellingUnitPrice": "39088.46",
+                  "sellingTotal": "39088.46",
+                  "materials": [],
+                  "labor": [],
+                  "equipment": []
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "code": "42",
+              "name": "Hideg- és melegburkolás",
+              "workCategoryId": "w1",
+              "sortOrder": 20,
+              "subtotal": null,
+              "sellingTotal": "548872.58",
+              "items": [
+                {
+                  "id": "i3",
+                  "sectionId": "s2",
+                  "code": "42-001",
+                  "name": "Padlóburkolás 60×60 gres lappal",
+                  "description": "Gres lap ragasztása fogazott simítóval, fugázással.",
+                  "unitId": "u-m2",
+                  "unitCode": "m2",
+                  "quantity": "25",
+                  "pricingMode": "components",
+                  "templateId": "t1",
+                  "notes": null,
+                  "laborHours": "23.7500",
+                  "laborHoursPerUnit": "0.950000",
+                  "unitLaborCost": null,
+                  "unitMaterialCost": null,
+                  "unitMachineCost": null,
+                  "unitAdditionalCost": null,
+                  "totalLaborCost": null,
+                  "totalMaterialCost": null,
+                  "totalMachineCost": null,
+                  "totalAdditionalCost": null,
+                  "totalCost": null,
+                  "sellingUnitPrice": "21954.90",
+                  "sellingTotal": "548872.58",
+                  "materials": [
+                    {
+                      "id": "cm1",
+                      "materialId": "m1",
+                      "sku": "RAG-C2TE-25",
+                      "name": "Csemperagasztó C2TE, 25 kg",
+                      "unitCode": "kg",
+                      "normQty": "4.500000",
+                      "wastePct": "0.0000",
+                      "requiredQty": "112.5000",
+                      "unitPrice": "238.0000",
+                      "priceSource": "catalog",
+                      "supplier": null,
+                      "priceCapturedAt": "2026-12-05T08:00:00Z",
+                      "totalCost": "26775.00"
+                    },
+                    {
+                      "id": "cm2",
+                      "materialId": null,
+                      "sku": null,
+                      "name": "Élvédő profil",
+                      "unitCode": "fm",
+                      "normQty": "0.400000",
+                      "wastePct": "10.0000",
+                      "requiredQty": "11.0000",
+                      "unitPrice": "890.0000",
+                      "priceSource": "manual",
+                      "supplier": null,
+                      "priceCapturedAt": "2026-12-05T08:00:00Z",
+                      "totalCost": "9790.00"
+                    }
+                  ],
+                  "labor": [
+                    {
+                      "id": "cl1",
+                      "laborCategoryId": "l1",
+                      "name": "Burkoló",
+                      "normHours": "0.800000",
+                      "totalHours": "20.0000",
+                      "hourlyRate": "6500.0000",
+                      "totalCost": "130000.00"
+                    }
+                  ],
+                  "equipment": [
+                    {
+                      "id": "ce1",
+                      "rateCardId": "e1",
+                      "name": "Csempevágó gép",
+                      "rateBasis": "day",
+                      "usageMode": "fixed",
+                      "usageQty": "1.000000",
+                      "usageTotal": "1.0000",
+                      "rate": "4000.0000",
+                      "totalCost": "4000.00"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "version": 7
+        },
+        "internal": false,
+        "createdAt": "2026-11-28T10:00:00Z",
+        "updatedAt": "2026-12-05T09:12:00Z"
+      }
+    }
+  },
+  {
+    "url": "/api/v1/cost-estimates/e1",
+    "body": {
+      "data": {
+        "id": "e1",
+        "estimateNo": "KV-2026-0004",
+        "name": "Fürdőszoba felújítás",
+        "status": "draft",
+        "customer": {
+          "id": "c1",
+          "name": "Kiss Péter"
+        },
+        "project": {
+          "id": "p1",
+          "projectNo": "P-2026-0003",
+          "name": "Budakeszi, Fő u. 12."
+        },
+        "currentRevisionId": "r2",
+        "revisions": [
+          {
+            "id": "r2",
+            "revisionNo": 2,
+            "status": "draft",
+            "netPrice": "661449.01",
+            "finalizedAt": null
+          },
+          {
+            "id": "r1",
+            "revisionNo": 1,
+            "status": "superseded",
+            "netPrice": "612300.00",
+            "finalizedAt": "2026-12-01T10:00:00Z"
+          }
+        ],
+        "revision": {
+          "id": "r2",
+          "revisionNo": 2,
+          "status": "draft",
+          "currency": "HUF",
+          "vatRateId": "v27",
+          "vatRatePercent": "27.0000",
+          "notes": "A bontási hulladék elszállítását tartalmazza.",
+          "totals": {
+            "materialCost": "269253.75",
+            "laborCost": "200650.00",
+            "equipmentCost": "4000.00",
+            "otherDirectCost": "33750.00",
+            "directCost": "507653.75",
+            "indirectCost": "0.00",
+            "overheadCost": "67517.96",
+            "totalCost": "575171.71",
+            "profit": "86277.33"
+          },
+          "additions": [
+            {
+              "id": "a1",
+              "kind": "overhead",
+              "costClass": "overhead",
+              "label": "Rezsi",
+              "method": "percent",
+              "base": "direct",
+              "percent": "10.0000",
+              "fixedAmount": null,
+              "calculatedAmount": "50765.38"
+            },
+            {
+              "id": "a2",
+              "kind": "risk",
+              "costClass": "overhead",
+              "label": "Kockázat",
+              "method": "percent",
+              "base": "running_total",
+              "percent": "3.0000",
+              "fixedAmount": null,
+              "calculatedAmount": "16752.58"
+            },
+            {
+              "id": "a3",
+              "kind": "profit",
+              "costClass": "profit",
+              "label": "Nyereség",
+              "method": "percent",
+              "base": "running_total",
+              "percent": "15.0000",
+              "fixedAmount": null,
+              "calculatedAmount": "86277.33"
+            }
+          ],
+          "netPrice": "661449.01",
+          "vatAmount": "178591.23",
+          "grossPrice": "840040.24",
+          "totalLaborHours": "45.9500",
+          "calcEngineVersion": "e1",
+          "calculatedAt": "2026-12-05T09:12:00Z",
+          "finalizedAt": null,
+          "finalizedBy": null,
+          "sections": [
+            {
+              "id": "s1",
+              "code": "81",
+              "name": "Bontás",
+              "workCategoryId": null,
+              "sortOrder": 10,
+              "subtotal": "86400.00",
+              "sellingTotal": "112576.43",
+              "items": [
+                {
+                  "id": "i1",
+                  "sectionId": "s1",
+                  "code": null,
+                  "name": "Csempe bontása falról, sittel együtt",
+                  "description": null,
+                  "unitId": "u-m2",
+                  "unitCode": "m2",
+                  "quantity": "18.5",
+                  "pricingMode": "manual",
+                  "templateId": null,
+                  "notes": null,
+                  "laborHours": "22.2000",
+                  "laborHoursPerUnit": "0.950000",
+                  "unitLaborCost": "5770.0000",
+                  "unitMaterialCost": "10770.1500",
+                  "unitMachineCost": "160.0000",
+                  "unitAdditionalCost": "150.0000",
+                  "totalLaborCost": "144250.00",
+                  "totalMaterialCost": "269253.75",
+                  "totalMachineCost": "4000.00",
+                  "totalAdditionalCost": "3750.00",
+                  "totalCost": "56400.00",
+                  "sellingUnitPrice": "3972.32",
+                  "sellingTotal": "73487.97",
+                  "materials": [],
+                  "labor": [],
+                  "equipment": []
+                },
+                {
+                  "id": "i2",
+                  "sectionId": "s1",
+                  "code": null,
+                  "name": "Sitt elszállítása konténerrel",
+                  "description": null,
+                  "unitId": "u-m2",
+                  "unitCode": "db",
+                  "quantity": "1",
+                  "pricingMode": "manual",
+                  "templateId": null,
+                  "notes": null,
+                  "laborHours": "0.0000",
+                  "laborHoursPerUnit": "0.950000",
+                  "unitLaborCost": "5770.0000",
+                  "unitMaterialCost": "10770.1500",
+                  "unitMachineCost": "160.0000",
+                  "unitAdditionalCost": "150.0000",
+                  "totalLaborCost": "144250.00",
+                  "totalMaterialCost": "269253.75",
+                  "totalMachineCost": "4000.00",
+                  "totalAdditionalCost": "3750.00",
+                  "totalCost": "30000.00",
+                  "sellingUnitPrice": "39088.46",
+                  "sellingTotal": "39088.46",
+                  "materials": [],
+                  "labor": [],
+                  "equipment": []
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "code": "42",
+              "name": "Hideg- és melegburkolás",
+              "workCategoryId": "w1",
+              "sortOrder": 20,
+              "subtotal": "421253.75",
+              "sellingTotal": "548872.58",
+              "items": [
+                {
+                  "id": "i3",
+                  "sectionId": "s2",
+                  "code": "42-001",
+                  "name": "Padlóburkolás 60×60 gres lappal",
+                  "description": "Gres lap ragasztása fogazott simítóval, fugázással.",
+                  "unitId": "u-m2",
+                  "unitCode": "m2",
+                  "quantity": "25",
+                  "pricingMode": "components",
+                  "templateId": "t1",
+                  "notes": null,
+                  "laborHours": "23.7500",
+                  "laborHoursPerUnit": "0.950000",
+                  "unitLaborCost": "5770.0000",
+                  "unitMaterialCost": "10770.1500",
+                  "unitMachineCost": "160.0000",
+                  "unitAdditionalCost": "150.0000",
+                  "totalLaborCost": "144250.00",
+                  "totalMaterialCost": "269253.75",
+                  "totalMachineCost": "4000.00",
+                  "totalAdditionalCost": "3750.00",
+                  "totalCost": "421253.75",
+                  "sellingUnitPrice": "21954.90",
+                  "sellingTotal": "548872.58",
+                  "materials": [
+                    {
+                      "id": "cm1",
+                      "materialId": "m1",
+                      "sku": "RAG-C2TE-25",
+                      "name": "Csemperagasztó C2TE, 25 kg",
+                      "unitCode": "kg",
+                      "normQty": "4.500000",
+                      "wastePct": "0.0000",
+                      "requiredQty": "112.5000",
+                      "unitPrice": "238.0000",
+                      "priceSource": "catalog",
+                      "supplier": null,
+                      "priceCapturedAt": "2026-12-05T08:00:00Z",
+                      "totalCost": "26775.00"
+                    },
+                    {
+                      "id": "cm2",
+                      "materialId": null,
+                      "sku": null,
+                      "name": "Élvédő profil",
+                      "unitCode": "fm",
+                      "normQty": "0.400000",
+                      "wastePct": "10.0000",
+                      "requiredQty": "11.0000",
+                      "unitPrice": "890.0000",
+                      "priceSource": "manual",
+                      "supplier": null,
+                      "priceCapturedAt": "2026-12-05T08:00:00Z",
+                      "totalCost": "9790.00"
+                    }
+                  ],
+                  "labor": [
+                    {
+                      "id": "cl1",
+                      "laborCategoryId": "l1",
+                      "name": "Burkoló",
+                      "normHours": "0.800000",
+                      "totalHours": "20.0000",
+                      "hourlyRate": "6500.0000",
+                      "totalCost": "130000.00"
+                    }
+                  ],
+                  "equipment": [
+                    {
+                      "id": "ce1",
+                      "rateCardId": "e1",
+                      "name": "Csempevágó gép",
+                      "rateBasis": "day",
+                      "usageMode": "fixed",
+                      "usageQty": "1.000000",
+                      "usageTotal": "1.0000",
+                      "rate": "4000.0000",
+                      "totalCost": "4000.00"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "version": 7
+        },
+        "internal": true,
+        "createdAt": "2026-11-28T10:00:00Z",
+        "updatedAt": "2026-12-05T09:12:00Z"
+      }
+    }
+  },
+  {
+    "url": "/api/v1/cost-estimates",
+    "body": {
+      "data": [
+        {
+          "id": "e1",
+          "estimateNo": "KV-2026-0004",
+          "name": "Fürdőszoba felújítás",
+          "status": "draft",
+          "customer": {
+            "id": "c1",
+            "name": "Kiss Péter"
+          },
+          "project": {
+            "id": "p1",
+            "projectNo": "P-2026-0003",
+            "name": "Budakeszi, Fő u. 12."
+          },
+          "revisionNo": 2,
+          "currency": "HUF",
+          "netPrice": "661449.01",
+          "grossPrice": "840040.24",
+          "totalCost": "575171.71",
+          "updatedAt": "2026-12-05T09:12:00Z"
+        },
+        {
+          "id": "e2",
+          "estimateNo": "KV-2026-0002",
+          "name": "Tetőtér-beépítés, gipszkarton",
+          "status": "finalized",
+          "customer": {
+            "id": "c2",
+            "name": "Nagy és Társa Kft."
+          },
+          "project": null,
+          "revisionNo": 1,
+          "currency": "HUF",
+          "netPrice": "4218000.00",
+          "grossPrice": "5356860.00",
+          "totalCost": "3650120.00",
+          "updatedAt": "2026-12-02T09:12:00Z"
+        },
+        {
+          "id": "e3",
+          "estimateNo": "KV-2026-0001",
+          "name": "Homlokzati hőszigetelés",
+          "status": "archived",
+          "customer": null,
+          "project": null,
+          "revisionNo": 3,
+          "currency": "HUF",
+          "netPrice": "9874500.00",
+          "grossPrice": "12540615.00",
+          "totalCost": "8120000.00",
+          "updatedAt": "2026-11-10T09:12:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 3
+      }
+    }
+  },
+  {
+    "url": "/api/v1/materials/m1/prices",
+    "body": {
+      "data": [
+        {
+          "id": "p4",
+          "priceType": "purchase",
+          "supplier": {
+            "id": "s1",
+            "name": "Építőanyag Centrum Kft."
+          },
+          "unitPrice": "229.0000",
+          "currency": "HUF",
+          "validFrom": "2026-11-20T08:00:00Z",
+          "source": "manual",
+          "note": "Akciós ár",
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "createdAt": "2026-11-20T08:00:00Z"
+        },
+        {
+          "id": "p3",
+          "priceType": "purchase",
+          "supplier": null,
+          "unitPrice": "238.0000",
+          "currency": "HUF",
+          "validFrom": "2026-11-15T08:00:00Z",
+          "source": "manual",
+          "note": null,
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "createdAt": "2026-11-15T08:00:00Z"
+        },
+        {
+          "id": "p2",
+          "priceType": "selling",
+          "supplier": null,
+          "unitPrice": "290.0000",
+          "currency": "HUF",
+          "validFrom": "2026-11-01T10:00:00Z",
+          "source": "manual",
+          "note": null,
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "createdAt": "2026-11-01T10:00:00Z"
+        },
+        {
+          "id": "p1",
+          "priceType": "purchase",
+          "supplier": null,
+          "unitPrice": "221.0000",
+          "currency": "HUF",
+          "validFrom": "2026-11-01T10:00:00Z",
+          "source": "manual",
+          "note": null,
+          "createdBy": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "createdAt": "2026-11-01T10:00:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 4
+      }
+    }
+  },
+  {
+    "url": "/api/v1/materials/m1",
+    "body": {
+      "data": {
+        "id": "m1",
+        "sku": "RAG-C2TE-25",
+        "name": "Csemperagasztó C2TE, 25 kg",
+        "category": {
+          "id": "c2",
+          "name": "Ragasztók"
+        },
+        "unitId": "u-kg",
+        "unitCode": "kg",
+        "currentPurchasePrice": "238.0000",
+        "defaultSellingPrice": "290.0000",
+        "currency": "HUF",
+        "defaultSupplier": {
+          "id": "s1",
+          "name": "Építőanyag Centrum Kft."
+        },
+        "isStockTracked": true,
+        "isActive": true,
+        "description": "Flexibilis, csúszásmentes ragasztó kül- és beltérre.",
+        "minStockLevel": "200.0000",
+        "notes": null,
+        "createdAt": "2026-11-01T10:00:00Z",
+        "updatedAt": "2026-12-01T10:00:00Z",
+        "version": 4,
+        "suppliers": [
+          {
+            "id": "sm1",
+            "supplier": {
+              "id": "s1",
+              "name": "Építőanyag Centrum Kft."
+            },
+            "supplierSku": "EC-4471",
+            "packSize": "25.0000",
+            "leadTimeDays": 2,
+            "isPreferred": true,
+            "lastPrice": "229.0000",
+            "lastPriceAt": "2026-11-20T08:00:00Z"
+          },
+          {
+            "id": "sm2",
+            "supplier": {
+              "id": "s2",
+              "name": "Barkács Áruház"
+            },
+            "supplierSku": null,
+            "packSize": null,
+            "leadTimeDays": null,
+            "isPreferred": false,
+            "lastPrice": null,
+            "lastPriceAt": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "url": "/api/v1/materials",
+    "body": {
+      "data": [
+        {
+          "id": "m1",
+          "sku": "RAG-C2TE-25",
+          "name": "Csemperagasztó C2TE, 25 kg",
+          "category": {
+            "id": "c2",
+            "name": "Ragasztók"
+          },
+          "unitId": "u-kg",
+          "unitCode": "kg",
+          "currentPurchasePrice": "238.0000",
+          "defaultSellingPrice": "290.0000",
+          "currency": "HUF",
+          "defaultSupplier": {
+            "id": "s1",
+            "name": "Építőanyag Centrum Kft."
+          },
+          "isStockTracked": true,
+          "isActive": true
+        },
+        {
+          "id": "m2",
+          "sku": "FUG-CG2-5",
+          "name": "Fugázó CG2WA, szürke, 5 kg",
+          "category": {
+            "id": "c2",
+            "name": "Ragasztók"
+          },
+          "unitId": "u-kg",
+          "unitCode": "kg",
+          "currentPurchasePrice": "1180.5000",
+          "defaultSellingPrice": null,
+          "currency": "HUF",
+          "defaultSupplier": {
+            "id": "s1",
+            "name": "Építőanyag Centrum Kft."
+          },
+          "isStockTracked": true,
+          "isActive": true
+        },
+        {
+          "id": "m3",
+          "sku": "LAP-6060-GRS",
+          "name": "Gres padlólap 60×60, matt",
+          "category": {
+            "id": "c3",
+            "name": "Lapok"
+          },
+          "unitId": "u-m2",
+          "unitCode": "m2",
+          "currentPurchasePrice": "8900.0000",
+          "defaultSellingPrice": "10900.0000",
+          "currency": "HUF",
+          "defaultSupplier": {
+            "id": "s1",
+            "name": "Építőanyag Centrum Kft."
+          },
+          "isStockTracked": true,
+          "isActive": true
+        },
+        {
+          "id": "m4",
+          "sku": "GK-12.5",
+          "name": "Gipszkarton 12,5 mm",
+          "category": {
+            "id": "c4",
+            "name": "Szárazépítés"
+          },
+          "unitId": "u-m2",
+          "unitCode": "m2",
+          "currentPurchasePrice": "1450.0000",
+          "defaultSellingPrice": null,
+          "currency": "HUF",
+          "defaultSupplier": null,
+          "isStockTracked": true,
+          "isActive": true
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 4
+      }
+    }
+  },
+  {
+    "url": "/api/v1/material-categories",
+    "body": {
+      "data": [
+        {
+          "id": "c1",
+          "parentId": null,
+          "name": "Burkolás",
+          "sortOrder": 100,
+          "materialCount": 0,
+          "version": 1
+        },
+        {
+          "id": "c2",
+          "parentId": "c1",
+          "name": "Ragasztók",
+          "sortOrder": 100,
+          "materialCount": 2,
+          "version": 1
+        },
+        {
+          "id": "c3",
+          "parentId": "c1",
+          "name": "Lapok",
+          "sortOrder": 100,
+          "materialCount": 1,
+          "version": 1
+        },
+        {
+          "id": "c4",
+          "parentId": null,
+          "name": "Szárazépítés",
+          "sortOrder": 100,
+          "materialCount": 3,
+          "version": 1
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 4
+      }
+    }
+  },
+  {
+    "url": "/api/v1/suppliers/s1/materials",
+    "body": {
+      "data": [
+        {
+          "id": "m1",
+          "sku": "RAG-C2TE-25",
+          "name": "Csemperagasztó C2TE, 25 kg",
+          "category": {
+            "id": "c2",
+            "name": "Ragasztók"
+          },
+          "unitId": "u-kg",
+          "unitCode": "kg",
+          "currentPurchasePrice": "238.0000",
+          "defaultSellingPrice": "290.0000",
+          "currency": "HUF",
+          "defaultSupplier": {
+            "id": "s1",
+            "name": "Építőanyag Centrum Kft."
+          },
+          "isStockTracked": true,
+          "isActive": true,
+          "lastPrice": "229.0000"
+        },
+        {
+          "id": "m2",
+          "sku": "FUG-CG2-5",
+          "name": "Fugázó CG2WA, szürke, 5 kg",
+          "category": {
+            "id": "c2",
+            "name": "Ragasztók"
+          },
+          "unitId": "u-kg",
+          "unitCode": "kg",
+          "currentPurchasePrice": "1180.5000",
+          "defaultSellingPrice": null,
+          "currency": "HUF",
+          "defaultSupplier": {
+            "id": "s1",
+            "name": "Építőanyag Centrum Kft."
+          },
+          "isStockTracked": true,
+          "isActive": true,
+          "lastPrice": "229.0000"
+        },
+        {
+          "id": "m3",
+          "sku": "LAP-6060-GRS",
+          "name": "Gres padlólap 60×60, matt",
+          "category": {
+            "id": "c3",
+            "name": "Lapok"
+          },
+          "unitId": "u-m2",
+          "unitCode": "m2",
+          "currentPurchasePrice": "8900.0000",
+          "defaultSellingPrice": "10900.0000",
+          "currency": "HUF",
+          "defaultSupplier": {
+            "id": "s1",
+            "name": "Építőanyag Centrum Kft."
+          },
+          "isStockTracked": true,
+          "isActive": true,
+          "lastPrice": "229.0000"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 3
+      }
+    }
+  },
+  {
+    "url": "/api/v1/suppliers/s1",
+    "body": {
+      "data": {
+        "id": "s1",
+        "name": "Építőanyag Centrum Kft.",
+        "kind": "supplier",
+        "taxNumber": "12345678-2-41",
+        "contactName": "Kiss Gábor",
+        "email": "rendeles@epitoanyag.hu",
+        "phone": "+36 30 123 4567",
+        "website": "epitoanyag.hu",
+        "address": {
+          "postalCode": "2092",
+          "city": "Budakeszi",
+          "street": "Fő utca 12.",
+          "country": "HU"
+        },
+        "notes": null,
+        "isActive": true,
+        "createdAt": "2026-11-01T10:00:00Z",
+        "updatedAt": "2026-11-01T10:00:00Z",
+        "version": 2
+      }
+    }
+  },
+  {
+    "url": "/api/v1/suppliers",
+    "body": {
+      "data": [
+        {
+          "id": "s1",
+          "name": "Építőanyag Centrum Kft.",
+          "kind": "supplier",
+          "taxNumber": "12345678-2-41",
+          "contactName": "Kiss Gábor",
+          "email": "rendeles@epitoanyag.hu",
+          "phone": "+36 30 123 4567",
+          "city": "Budakeszi",
+          "materialCount": 14,
+          "isActive": true
+        },
+        {
+          "id": "s2",
+          "name": "Gépkölcsönző Bt.",
+          "kind": "rental",
+          "taxNumber": null,
+          "contactName": "Nagy Ferenc",
+          "email": null,
+          "phone": "+36 20 555 1212",
+          "city": "Budaörs",
+          "materialCount": 0,
+          "isActive": true
+        },
+        {
+          "id": "s3",
+          "name": "Villany-Szer Kft.",
+          "kind": "subcontractor",
+          "taxNumber": null,
+          "contactName": null,
+          "email": "info@villanyszer.hu",
+          "phone": null,
+          "city": "Budapest",
+          "materialCount": 0,
+          "isActive": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 3
+      }
+    }
+  },
+  {
+    "url": "/api/v1/labor-categories",
+    "body": {
+      "data": [
+        {
+          "id": "l1",
+          "code": "BURK",
+          "name": "Burkoló",
+          "description": null,
+          "isActive": true,
+          "currentRate": "6500.0000",
+          "rates": [
+            {
+              "id": "r2",
+              "hourlyRate": "7200.0000",
+              "currency": "HUF",
+              "validFrom": "2027-01-01",
+              "note": "2027-es díj",
+              "createdAt": "2026-12-01T10:00:00Z"
+            },
+            {
+              "id": "r1",
+              "hourlyRate": "6500.0000",
+              "currency": "HUF",
+              "validFrom": "2026-01-01",
+              "note": null,
+              "createdAt": "2026-01-01T10:00:00Z"
+            }
+          ],
+          "version": 1
+        },
+        {
+          "id": "l2",
+          "code": "SEGED",
+          "name": "Segédmunkás",
+          "description": null,
+          "isActive": true,
+          "currentRate": "3800.0000",
+          "rates": [],
+          "version": 1
+        },
+        {
+          "id": "l3",
+          "code": "FEST",
+          "name": "Festő",
+          "description": null,
+          "isActive": true,
+          "currentRate": null,
+          "rates": [],
+          "version": 1
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 3
+      }
+    }
+  },
+  {
+    "url": "/api/v1/equipment-rate-cards",
+    "body": {
+      "data": [
+        {
+          "id": "e1",
+          "code": "VAGO",
+          "name": "Csempevágó gép",
+          "rateBasis": "day",
+          "rate": "4000.0000",
+          "currency": "HUF",
+          "validFrom": "2026-01-01",
+          "notes": null,
+          "isActive": true,
+          "version": 1
+        },
+        {
+          "id": "e2",
+          "code": "KEVERO",
+          "name": "Betonkeverő",
+          "rateBasis": "hour",
+          "rate": "1500.0000",
+          "currency": "HUF",
+          "validFrom": "2026-01-01",
+          "notes": null,
+          "isActive": true,
+          "version": 1
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 2
+      }
+    }
+  },
+  {
+    "url": "/api/v1/work-categories",
+    "body": {
+      "data": [
+        {
+          "id": "w1",
+          "parentId": null,
+          "code": "42",
+          "name": "Hideg- és melegburkolás",
+          "sortOrder": 100,
+          "isActive": true,
+          "templateCount": 2,
+          "version": 1
+        },
+        {
+          "id": "w2",
+          "parentId": "w1",
+          "code": "42-1",
+          "name": "Padlóburkolás",
+          "sortOrder": 100,
+          "isActive": true,
+          "templateCount": 1,
+          "version": 1
+        },
+        {
+          "id": "w3",
+          "parentId": null,
+          "code": "39",
+          "name": "Szárazépítés",
+          "sortOrder": 90,
+          "isActive": true,
+          "templateCount": 0,
+          "version": 1
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 3
+      }
+    }
+  },
+  {
+    "url": "/api/v1/work-item-templates/t1",
+    "body": {
+      "data": {
+        "id": "t1",
+        "code": "42-001",
+        "name": "Padlóburkolás 60×60 gres lappal",
+        "workCategory": {
+          "id": "w2",
+          "code": "42-1",
+          "name": "Padlóburkolás"
+        },
+        "unitId": "u-m2",
+        "unitCode": "m2",
+        "materialCount": 3,
+        "laborHours": "0.950000",
+        "isActive": true,
+        "description": "Gres lap ragasztása fogazott simítóval, fugázással.",
+        "additionalUnitCost": "150.0000",
+        "notes": null,
+        "version": 2,
+        "materials": [
+          {
+            "id": "x1",
+            "materialId": "m1",
+            "sku": "RAG-C2TE-25",
+            "name": "Csemperagasztó C2TE, 25 kg",
+            "unitCode": "kg",
+            "normQty": "4.500000",
+            "wastePct": "0.0000",
+            "currentPrice": "238.0000"
+          },
+          {
+            "id": "x2",
+            "materialId": "m2",
+            "sku": "FUG-CG2-5",
+            "name": "Fugázó CG2WA, szürke, 5 kg",
+            "unitCode": "kg",
+            "normQty": "0.300000",
+            "wastePct": "0.0000",
+            "currentPrice": "1180.5000"
+          },
+          {
+            "id": "x3",
+            "materialId": "m3",
+            "sku": "LAP-6060-GRS",
+            "name": "Gres padlólap 60×60, matt",
+            "unitCode": "m2",
+            "normQty": "1.000000",
+            "wastePct": "5.0000",
+            "currentPrice": "8900.0000"
+          }
+        ],
+        "labor": [
+          {
+            "id": "y1",
+            "laborCategoryId": "l1",
+            "code": "BURK",
+            "name": "Burkoló",
+            "normHours": "0.800000"
+          },
+          {
+            "id": "y2",
+            "laborCategoryId": "l2",
+            "code": "SEGED",
+            "name": "Segédmunkás",
+            "normHours": "0.150000"
+          }
+        ],
+        "equipment": [
+          {
+            "id": "z1",
+            "rateCardId": "e1",
+            "code": "VAGO",
+            "name": "Csempevágó gép",
+            "rateBasis": "day",
+            "usageMode": "fixed",
+            "usageNorm": "1.000000"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "url": "/api/v1/work-item-templates",
+    "body": {
+      "data": [
+        {
+          "id": "t1",
+          "code": "42-001",
+          "name": "Padlóburkolás 60×60 gres lappal",
+          "workCategory": {
+            "id": "w2",
+            "code": "42-1",
+            "name": "Padlóburkolás"
+          },
+          "unitId": "u-m2",
+          "unitCode": "m2",
+          "materialCount": 3,
+          "laborHours": "0.950000",
+          "isActive": true
+        },
+        {
+          "id": "t2",
+          "code": "42-002",
+          "name": "Falburkolás 30×60 csempével",
+          "workCategory": {
+            "id": "w1",
+            "code": "42",
+            "name": "Hideg- és melegburkolás"
+          },
+          "unitId": "u-m2",
+          "unitCode": "m2",
+          "materialCount": 3,
+          "laborHours": "1.100000",
+          "isActive": true
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 2
+      }
+    }
+  },
+  {
+    "url": "/api/v1/units",
+    "body": {
+      "data": [
+        {
+          "id": "u-m2",
+          "code": "m2",
+          "name": "négyzetméter",
+          "symbol": "m²",
+          "dimension": "area",
+          "allowsDecimal": true,
+          "isActive": true,
+          "version": 1
+        },
+        {
+          "id": "u-kg",
+          "code": "kg",
+          "name": "kilogramm",
+          "symbol": "kg",
+          "dimension": "mass",
+          "allowsDecimal": true,
+          "isActive": true,
+          "version": 1
+        },
+        {
+          "id": "u-db",
+          "code": "db",
+          "name": "darab",
+          "symbol": "db",
+          "dimension": "count",
+          "allowsDecimal": false,
+          "isActive": true,
+          "version": 1
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 3
+      }
+    }
+  },
+  {
+    "url": "/api/v1/projects/p1/notes",
+    "body": {
+      "data": [
+        {
+          "id": "n1",
+          "body": "A burkolólap szállítása csúszik egy hetet, a gyártó jelezte.",
+          "isPinned": true,
+          "author": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "createdAt": "2026-12-02T08:15:00Z",
+          "updatedAt": "2026-12-02T08:15:00Z",
+          "version": 1,
+          "canEdit": true
+        },
+        {
+          "id": "n2",
+          "body": "Ügyfél kérte: a fürdőkád helyett zuhanytálca legyen.",
+          "isPinned": false,
+          "author": {
+            "id": "u2",
+            "fullName": "Kiss Béla"
+          },
+          "createdAt": "2026-11-25T14:00:00Z",
+          "updatedAt": "2026-11-25T14:00:00Z",
+          "version": 1,
+          "canEdit": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 2
+      }
+    }
+  },
+  {
+    "url": "/api/v1/projects/p1/status-history",
+    "body": {
+      "data": [
+        {
+          "id": "h2",
+          "from": {
+            "id": "s2",
+            "name": "Szerződött"
+          },
+          "to": {
+            "id": "s3",
+            "name": "Kivitelezés alatt"
+          },
+          "changedBy": {
+            "id": "e1",
+            "fullName": "Kovács Anna"
+          },
+          "changedAt": "2026-11-03T07:30:00Z",
+          "comment": "Munkaterület átadva."
+        },
+        {
+          "id": "h1",
+          "from": {
+            "id": "s1",
+            "name": "Érdeklődés"
+          },
+          "to": {
+            "id": "s2",
+            "name": "Szerződött"
+          },
+          "changedBy": {
+            "id": "e1",
+            "fullName": "Kovács Anna"
+          },
+          "changedAt": "2026-10-25T10:00:00Z",
+          "comment": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "/api/v1/projects/p1/activity",
+    "body": {
+      "data": [
+        {
+          "id": "a1",
+          "occurredAt": "2026-12-03T10:00:00Z",
+          "actor": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "action": "project.updated",
+          "entityType": "project",
+          "entityId": "p1",
+          "projectId": "p1",
+          "summary": "Projekt módosítva",
+          "changes": {
+            "plannedEnd": {
+              "from": "2026-12-15",
+              "to": "2026-12-20"
+            },
+            "priority": {
+              "from": "normal",
+              "to": "high"
+            }
+          }
+        },
+        {
+          "id": "a2",
+          "occurredAt": "2026-12-01T09:00:00Z",
+          "actor": {
+            "id": "u1",
+            "fullName": "Kovács Anna"
+          },
+          "action": "phase.created",
+          "entityType": "project_phase",
+          "entityId": "f3",
+          "projectId": "p1",
+          "summary": "Munkafázis létrehozva: Szaniterek beépítése",
+          "changes": null
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 2
+      }
+    }
+  },
+  {
+    "url": "/api/v1/projects/p1",
+    "body": {
+      "data": {
+        "id": "p1",
+        "projectNo": "PR-2026-0012",
+        "name": "Fürdőszoba felújítás",
+        "customer": {
+          "id": "c1",
+          "name": "Szabó Péter"
+        },
+        "status": {
+          "id": "s3",
+          "name": "Kivitelezés alatt",
+          "category": "active",
+          "color": "#1976d2"
+        },
+        "priority": "high",
+        "manager": {
+          "id": "e1",
+          "fullName": "Kovács Anna"
+        },
+        "siteCity": "Budakeszi",
+        "plannedStart": "2026-11-01",
+        "plannedEnd": "2026-12-20",
+        "updatedAt": "2026-12-04T09:00:00Z",
+        "description": "Teljes fürdőszoba felújítás: bontás, víz- és villanyszerelés, burkolás, szaniterek.",
+        "siteAddress": {
+          "postalCode": "2092",
+          "city": "Budakeszi",
+          "street": "Fő utca 12."
+        },
+        "siteContact": {
+          "name": "Szabó Péterné",
+          "phone": "+36 30 123 4567",
+          "email": null
+        },
+        "actualStart": "2026-11-03",
+        "actualEnd": null,
+        "currency": "HUF",
+        "members": [
+          {
+            "employeeId": "e2",
+            "fullName": "Kiss Béla",
+            "trade": "burkoló",
+            "projectRole": "burkoló",
+            "assignedFrom": "2026-11-20",
+            "assignedTo": "2026-12-15"
+          },
+          {
+            "employeeId": "e3",
+            "fullName": "Nagy Gábor",
+            "trade": "vízszerelő",
+            "projectRole": null,
+            "assignedFrom": null,
+            "assignedTo": null
+          }
+        ],
+        "taskCounts": {
+          "open": 3,
+          "overdue": 1,
+          "completed": 4
+        },
+        "createdAt": "2026-10-20T00:00:00Z",
+        "version": 5
+      }
+    }
+  },
+  {
+    "url": "/api/v1/projects?",
+    "body": {
+      "data": [
+        {
+          "id": "p1",
+          "projectNo": "PR-2026-0012",
+          "name": "Fürdőszoba felújítás",
+          "customer": {
+            "id": "c1",
+            "name": "Szabó Péter"
+          },
+          "status": {
+            "id": "s3",
+            "name": "Kivitelezés alatt",
+            "category": "active",
+            "color": "#1976d2"
+          },
+          "priority": "high",
+          "manager": {
+            "id": "e1",
+            "fullName": "Kovács Anna"
+          },
+          "siteCity": "Budakeszi",
+          "plannedStart": "2026-11-01",
+          "plannedEnd": "2026-12-20",
+          "updatedAt": "2026-12-04T09:00:00Z"
+        },
+        {
+          "id": "p2",
+          "projectNo": "PR-2026-0014",
+          "name": "Tetőtér beépítés",
+          "customer": {
+            "id": "c2",
+            "name": "Lakópark Kft."
+          },
+          "status": {
+            "id": "s2",
+            "name": "Szerződött",
+            "category": "contracted",
+            "color": "#7b1fa2"
+          },
+          "priority": "normal",
+          "manager": {
+            "id": "e1",
+            "fullName": "Kovács Anna"
+          },
+          "siteCity": "Budapest",
+          "plannedStart": "2027-01-10",
+          "plannedEnd": "2027-04-30",
+          "updatedAt": "2026-12-04T09:00:00Z"
+        },
+        {
+          "id": "p3",
+          "projectNo": "PR-2026-0009",
+          "name": "Homlokzati hőszigetelés",
+          "customer": {
+            "id": "c1",
+            "name": "Szabó Péter"
+          },
+          "status": {
+            "id": "s3",
+            "name": "Kivitelezés alatt",
+            "category": "active",
+            "color": "#1976d2"
+          },
+          "priority": "urgent",
+          "manager": {
+            "id": "e1",
+            "fullName": "Kovács Anna"
+          },
+          "siteCity": "Törökbálint",
+          "plannedStart": "2026-11-01",
+          "plannedEnd": "2026-11-28",
+          "updatedAt": "2026-12-04T09:00:00Z"
+        },
+        {
+          "id": "p4",
+          "projectNo": "PR-2026-0016",
+          "name": "Konyha átalakítás",
+          "customer": {
+            "id": "c1",
+            "name": "Szabó Péter"
+          },
+          "status": {
+            "id": "s1",
+            "name": "Érdeklődés",
+            "category": "lead",
+            "color": "#9e9e9e"
+          },
+          "priority": "normal",
+          "manager": null,
+          "siteCity": "Érd",
+          "plannedStart": null,
+          "plannedEnd": null,
+          "updatedAt": "2026-12-04T09:00:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 4
+      }
+    }
+  },
+  {
+    "url": "/api/v1/projects",
+    "body": {
+      "data": [
+        {
+          "id": "p1",
+          "projectNo": "PR-2026-0012",
+          "name": "Fürdőszoba felújítás",
+          "customer": {
+            "id": "c1",
+            "name": "Szabó Péter"
+          },
+          "status": {
+            "id": "s3",
+            "name": "Kivitelezés alatt",
+            "category": "active",
+            "color": "#1976d2"
+          },
+          "priority": "high",
+          "manager": {
+            "id": "e1",
+            "fullName": "Kovács Anna"
+          },
+          "siteCity": "Budakeszi",
+          "plannedStart": "2026-11-01",
+          "plannedEnd": "2026-12-20",
+          "updatedAt": "2026-12-04T09:00:00Z"
+        },
+        {
+          "id": "p2",
+          "projectNo": "PR-2026-0014",
+          "name": "Tetőtér beépítés",
+          "customer": {
+            "id": "c2",
+            "name": "Lakópark Kft."
+          },
+          "status": {
+            "id": "s2",
+            "name": "Szerződött",
+            "category": "contracted",
+            "color": "#7b1fa2"
+          },
+          "priority": "normal",
+          "manager": {
+            "id": "e1",
+            "fullName": "Kovács Anna"
+          },
+          "siteCity": "Budapest",
+          "plannedStart": "2027-01-10",
+          "plannedEnd": "2027-04-30",
+          "updatedAt": "2026-12-04T09:00:00Z"
+        },
+        {
+          "id": "p3",
+          "projectNo": "PR-2026-0009",
+          "name": "Homlokzati hőszigetelés",
+          "customer": {
+            "id": "c1",
+            "name": "Szabó Péter"
+          },
+          "status": {
+            "id": "s3",
+            "name": "Kivitelezés alatt",
+            "category": "active",
+            "color": "#1976d2"
+          },
+          "priority": "urgent",
+          "manager": {
+            "id": "e1",
+            "fullName": "Kovács Anna"
+          },
+          "siteCity": "Törökbálint",
+          "plannedStart": "2026-11-01",
+          "plannedEnd": "2026-11-28",
+          "updatedAt": "2026-12-04T09:00:00Z"
+        },
+        {
+          "id": "p4",
+          "projectNo": "PR-2026-0016",
+          "name": "Konyha átalakítás",
+          "customer": {
+            "id": "c1",
+            "name": "Szabó Péter"
+          },
+          "status": {
+            "id": "s1",
+            "name": "Érdeklődés",
+            "category": "lead",
+            "color": "#9e9e9e"
+          },
+          "priority": "normal",
+          "manager": null,
+          "siteCity": "Érd",
+          "plannedStart": null,
+          "plannedEnd": null,
+          "updatedAt": "2026-12-04T09:00:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 4
+      }
+    }
+  },
+  {
+    "url": "/api/v1/phase-templates",
+    "body": {
+      "data": [
+        {
+          "id": "tp1",
+          "name": "Bontás",
+          "sortOrder": 1
+        },
+        {
+          "id": "tp2",
+          "name": "Burkolás",
+          "sortOrder": 2
+        },
+        {
+          "id": "tp3",
+          "name": "Festés, mázolás",
+          "sortOrder": 3
+        }
+      ]
+    }
+  },
+  {
+    "url": "/api/v1/project-statuses",
+    "body": {
+      "data": [
+        {
+          "id": "s1",
+          "key": "lead",
+          "name": "Érdeklődés",
+          "category": "lead",
+          "color": "#9e9e9e",
+          "sortOrder": 1,
+          "isActive": true,
+          "isDefault": true,
+          "version": 1
+        },
+        {
+          "id": "s2",
+          "key": "szerzodott",
+          "name": "Szerződött",
+          "category": "contracted",
+          "color": "#7b1fa2",
+          "sortOrder": 2,
+          "isActive": true,
+          "isDefault": false,
+          "version": 1
+        },
+        {
+          "id": "s3",
+          "key": "kivitelezes",
+          "name": "Kivitelezés alatt",
+          "category": "active",
+          "color": "#1976d2",
+          "sortOrder": 3,
+          "isActive": true,
+          "isDefault": false,
+          "version": 1
+        },
+        {
+          "id": "s4",
+          "key": "atadva",
+          "name": "Átadva",
+          "category": "closed",
+          "color": "#2e7d32",
+          "sortOrder": 4,
+          "isActive": true,
+          "isDefault": false,
+          "version": 1
+        }
+      ]
+    }
+  },
+  {
+    "url": "/api/v1/customers/c1/notes",
+    "body": {
+      "data": [],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 0
+      }
+    }
+  },
+  {
+    "url": "/api/v1/customers/c1",
+    "body": {
+      "data": {
+        "id": "c1",
+        "type": "individual",
+        "name": "Szabó Péter",
+        "taxNumber": null,
+        "euVatNumber": null,
+        "registrationNumber": null,
+        "email": "szabo.peter@pelda.hu",
+        "phone": "+36 30 987 6543",
+        "billingAddress": {
+          "postalCode": "2092",
+          "city": "Budakeszi",
+          "street": "Fő utca 12.",
+          "country": "HU"
+        },
+        "notes": "Hétköznap 16 óra után hívható.",
+        "isActive": true,
+        "contacts": [
+          {
+            "id": "k1",
+            "name": "Szabó Péterné",
+            "role": "feleség, helyszíni kapcsolattartó",
+            "email": null,
+            "phone": "+36 30 123 4567",
+            "isPrimary": true
+          }
+        ],
+        "createdAt": "2026-10-01T00:00:00Z",
+        "updatedAt": "2026-10-01T00:00:00Z",
+        "version": 2
+      }
+    }
+  },
+  {
+    "url": "/api/v1/customers",
+    "body": {
+      "data": [
+        {
+          "id": "c2",
+          "type": "company",
+          "name": "Lakópark Kft.",
+          "taxNumber": "12345678-2-42",
+          "email": "iroda@lakopark.hu",
+          "phone": "+36 1 555 1234",
+          "city": "Budapest",
+          "primaryContact": "Varga Ildikó",
+          "isActive": true,
+          "projectCount": 3
+        },
+        {
+          "id": "c1",
+          "type": "individual",
+          "name": "Szabó Péter",
+          "taxNumber": null,
+          "email": "szabo.peter@pelda.hu",
+          "phone": "+36 30 987 6543",
+          "city": "Budakeszi",
+          "primaryContact": "Szabó Péterné",
+          "isActive": true,
+          "projectCount": 1
+        },
+        {
+          "id": "c3",
+          "type": "individual",
+          "name": "Horváth Eszter",
+          "taxNumber": null,
+          "email": null,
+          "phone": "+36 20 111 2222",
+          "city": "Érd",
+          "primaryContact": null,
+          "isActive": true,
+          "projectCount": 1
+        },
+        {
+          "id": "c4",
+          "type": "company",
+          "name": "Régi Megrendelő Bt.",
+          "taxNumber": "87654321-1-06",
+          "email": null,
+          "phone": null,
+          "city": "Szeged",
+          "primaryContact": null,
+          "isActive": false,
+          "projectCount": 0
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 4
+      }
+    }
+  },
+  {
+    "url": "/api/v1/tasks",
+    "body": {
+      "data": [
+        {
+          "id": "t1",
+          "title": "Csempe megrendelése",
+          "description": null,
+          "status": "todo",
+          "priority": "high",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0012",
+            "name": "Fürdőszoba felújítás"
+          },
+          "phase": {
+            "id": "f2",
+            "name": "Burkolás"
+          },
+          "startDate": null,
+          "dueDate": "2026-12-01",
+          "completedAt": null,
+          "assignees": [
+            {
+              "id": "e1",
+              "fullName": "Kovács Anna"
+            }
+          ],
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "version": 1
+        },
+        {
+          "id": "t2",
+          "title": "Vízszerelő egyeztetés",
+          "description": null,
+          "status": "in_progress",
+          "priority": "normal",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0012",
+            "name": "Fürdőszoba felújítás"
+          },
+          "phase": {
+            "id": "f1",
+            "name": "Bontás és előkészítés"
+          },
+          "startDate": null,
+          "dueDate": "2026-12-08",
+          "completedAt": null,
+          "assignees": [
+            {
+              "id": "e1",
+              "fullName": "Kovács Anna"
+            },
+            {
+              "id": "e2",
+              "fullName": "Kiss Béla"
+            }
+          ],
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "version": 1
+        },
+        {
+          "id": "t3",
+          "title": "Ajánlat kiküldése – konyha",
+          "description": null,
+          "status": "todo",
+          "priority": "normal",
+          "project": {
+            "id": "p4",
+            "projectNo": "PR-2026-0016",
+            "name": "Konyha átalakítás"
+          },
+          "phase": null,
+          "startDate": null,
+          "dueDate": "2026-12-05",
+          "completedAt": null,
+          "assignees": [
+            {
+              "id": "e1",
+              "fullName": "Kovács Anna"
+            }
+          ],
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "version": 1
+        },
+        {
+          "id": "t4",
+          "title": "Szerszámok szervizbe vitele",
+          "description": null,
+          "status": "todo",
+          "priority": "normal",
+          "project": null,
+          "phase": null,
+          "startDate": null,
+          "dueDate": null,
+          "completedAt": null,
+          "assignees": [
+            {
+              "id": "e1",
+              "fullName": "Kovács Anna"
+            }
+          ],
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "version": 1
+        },
+        {
+          "id": "t5",
+          "title": "Régi csempe elszállítása",
+          "description": null,
+          "status": "completed",
+          "priority": "normal",
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0012",
+            "name": "Fürdőszoba felújítás"
+          },
+          "phase": {
+            "id": "f1",
+            "name": "Bontás és előkészítés"
+          },
+          "startDate": null,
+          "dueDate": null,
+          "completedAt": null,
+          "assignees": [
+            {
+              "id": "e1",
+              "fullName": "Kovács Anna"
+            }
+          ],
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "version": 1
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 5
+      }
+    }
+  },
+  {
+    "url": "/api/v1/employees",
+    "body": {
+      "data": [
+        {
+          "id": "e1",
+          "fullName": "Kovács Anna",
+          "email": null,
+          "phone": null,
+          "trade": null,
+          "employmentType": "employee",
+          "isActive": true,
+          "hasUser": false
+        },
+        {
+          "id": "e2",
+          "fullName": "Kiss Béla",
+          "email": null,
+          "phone": null,
+          "trade": null,
+          "employmentType": "employee",
+          "isActive": true,
+          "hasUser": false
+        },
+        {
+          "id": "e3",
+          "fullName": "Nagy Gábor",
+          "email": null,
+          "phone": null,
+          "trade": null,
+          "employmentType": "employee",
+          "isActive": true,
+          "hasUser": false
+        },
+        {
+          "id": "e4",
+          "fullName": "Tóth Zsófia",
+          "email": null,
+          "phone": null,
+          "trade": null,
+          "employmentType": "employee",
+          "isActive": true,
+          "hasUser": false
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 100,
+        "total": 4
+      }
+    }
+  },
+  {
+    "url": "/api/v1/quotations",
+    "body": {
+      "data": [
+        {
+          "id": "q1",
+          "quotationNo": "AJ-2026-0042",
+          "kind": "original",
+          "title": "Fürdőszoba felújítás – Budakeszi",
+          "status": "draft",
+          "customer": {
+            "id": "c1",
+            "name": "Szabó Péter"
+          },
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0012",
+            "name": "Fürdőszoba felújítás"
+          },
+          "revisionNo": 2,
+          "currency": "HUF",
+          "netTotal": "902750.00",
+          "grossTotal": "902750.00",
+          "issueDate": "2026-12-05",
+          "validUntil": "2027-01-04",
+          "isExpired": false,
+          "updatedAt": "2026-12-05T09:00:00Z"
+        },
+        {
+          "id": "q2",
+          "quotationNo": "AJ-2026-0040",
+          "kind": "change_order",
+          "title": "Pótmunka: vízvezeték csere",
+          "status": "sent",
+          "customer": {
+            "id": "c1",
+            "name": "Szabó Péter"
+          },
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0012",
+            "name": "Fürdőszoba felújítás"
+          },
+          "revisionNo": 1,
+          "currency": "HUF",
+          "netTotal": "185000.00",
+          "grossTotal": "185000.00",
+          "issueDate": "2026-12-05",
+          "validUntil": "2027-01-04",
+          "isExpired": false,
+          "updatedAt": "2026-12-05T09:00:00Z"
+        },
+        {
+          "id": "q3",
+          "quotationNo": "AJ-2026-0031",
+          "kind": "original",
+          "title": "Tetőtér beépítés",
+          "status": "accepted",
+          "customer": {
+            "id": "c2",
+            "name": "Lakópark Kft."
+          },
+          "project": null,
+          "revisionNo": 2,
+          "currency": "HUF",
+          "netTotal": "4250000.00",
+          "grossTotal": "4250000.00",
+          "issueDate": "2026-12-05",
+          "validUntil": "2027-01-04",
+          "isExpired": false,
+          "updatedAt": "2026-12-05T09:00:00Z"
+        },
+        {
+          "id": "q4",
+          "quotationNo": "AJ-2026-0027",
+          "kind": "original",
+          "title": "Homlokzati hőszigetelés",
+          "status": "sent",
+          "customer": {
+            "id": "c1",
+            "name": "Szabó Péter"
+          },
+          "project": {
+            "id": "p1",
+            "projectNo": "PR-2026-0012",
+            "name": "Fürdőszoba felújítás"
+          },
+          "revisionNo": 2,
+          "currency": "HUF",
+          "netTotal": "612500.50",
+          "grossTotal": "612500.50",
+          "issueDate": "2026-12-05",
+          "validUntil": "2027-01-04",
+          "isExpired": true,
+          "updatedAt": "2026-12-05T09:00:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 4
+      }
+    }
+  }
+]

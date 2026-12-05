@@ -6,9 +6,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p e2e/tsconfig.json",
     "lint": "ng lint",
-    "test": "ng test --watch=false"
+    "test": "ng test --watch=false",
+    "test:browser": "playwright test"
   },
   "private": true,
   "dependencies": {
@@ -36,6 +37,8 @@
     "@eslint/js": "^10.0.1",
     "@material-symbols/svg-400": "^0.49.0",
     "@ngrx/store-devtools": "^22.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
     "jsdom": "^31.0.0",

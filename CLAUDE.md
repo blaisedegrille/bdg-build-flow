@@ -8,7 +8,8 @@ the data model or business rules. `initial-plan.md` is the product specification
 - Work phase by phase (`docs/architecture.md` section 8). Explain the plan before a major
   change and ask before changing the architecture, the data model or business behaviour.
 - Never claim a check passed unless it was run. `pnpm check` runs format, build, lint,
-  type-check and unit tests; `pnpm test:e2e` needs PostgreSQL (`pnpm db:up`).
+  type-check and unit tests; `pnpm test:e2e` needs PostgreSQL (`pnpm db:up`);
+  `pnpm test:browser` runs Playwright (`apps/web/e2e/`, scripted API, no database).
 - No new dependencies without a reason; prefer first-party NestJS/Angular packages.
 
 ## Conventions

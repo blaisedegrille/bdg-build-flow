@@ -56,11 +56,32 @@ Installation, HTTPS, upgrades and backups: [`deploy/README.md`](deploy/README.md
 | `pnpm check`                                                                 | Everything CI runs except integration tests          |
 | `pnpm build` / `lint` / `typecheck` / `test`                                 | Run across all packages                              |
 | `pnpm test:e2e`                                                              | API integration tests against `TEST_DATABASE_URL`    |
+| `pnpm test:browser`                                                          | Browser tests (Playwright), see below                |
 | `pnpm format`                                                                | Format with Prettier                                 |
 | `pnpm db:up` / `db:down`                                                     | Start or stop the development database               |
 | `pnpm db:migrate` / `db:revert`                                              | Apply all migrations or revert the last one          |
 | `pnpm stack:up` / `stack:down` / `stack:logs` / `stack:ps`                   | Run the whole system in containers                   |
 | `pnpm --filter @buildflow/api migration:create src/database/migrations/Name` | New migration (then add it to `migrations/index.ts`) |
+
+## Browser tests
+
+Playwright drives the real web app in Chromium (`apps/web/e2e/`). Install the browser once:
+
+```bash
+pnpm --filter @buildflow/web exec playwright install chromium
+# or use an installed Chrome: E2E_BROWSER_CHANNEL=chrome
+```
+
+- `ui` and `phone` projects: the app (`ng serve`, started automatically) against a scripted API
+  in `e2e/fixtures/api.json`. No database needed. They cover sign-in, notes, offline drafts
+  and sync, PDF downloads, and phone-width layout.
+- `stack` project: a running installation, read-only. It signs in, opens quotations and cost
+  estimates, and checks that the downloaded PDFs are real. Skipped without credentials:
+
+```bash
+E2E_BASE_URL=http://127.0.0.1:8180 E2E_EMAIL=you@example.hu E2E_PASSWORD=… \
+  pnpm test:browser --project=stack
+```
 
 ## Ports
 
