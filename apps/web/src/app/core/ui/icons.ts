@@ -76,6 +76,7 @@ import uploadFile from '@material-symbols/svg-400/outlined/upload_file.svg';
 import notifications from '@material-symbols/svg-400/outlined/notifications.svg';
 import doneAll from '@material-symbols/svg-400/outlined/done_all.svg';
 import comment from '@material-symbols/svg-400/outlined/comment.svg';
+import barChart from '@material-symbols/svg-400/outlined/bar_chart.svg';
 import calendarMonth from '@material-symbols/svg-400/outlined/calendar_month.svg';
 import chevronLeft from '@material-symbols/svg-400/outlined/chevron_left.svg';
 import chevronRight from '@material-symbols/svg-400/outlined/chevron_right.svg';
@@ -153,6 +154,7 @@ export const ICONS = {
   fact_check: factCheck,
   request_page: requestPage,
   calendar_month: calendarMonth,
+  bar_chart: barChart,
   notifications,
   done_all: doneAll,
   comment,

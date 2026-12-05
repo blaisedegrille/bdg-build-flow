@@ -51,6 +51,12 @@ export const routes: Routes = [
           import('./features/documents/documents.routes').then((m) => m.DOCUMENT_ROUTES),
       },
       {
+        path: 'reports',
+        canMatch: [permissionGuard('reports.read')],
+        loadChildren: () =>
+          import('./features/reports/reports.routes').then((m) => m.REPORT_ROUTES),
+      },
+      {
         path: 'calendar',
         canMatch: [permissionGuard('calendar.read')],
         loadChildren: () =>

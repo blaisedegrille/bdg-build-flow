@@ -83,6 +83,12 @@ export const NAVIGATION: NavGroup[] = [
         icon: 'receipt',
         permission: 'finance.read',
       },
+      {
+        path: '/reports',
+        label: $localize`Riportok`,
+        icon: 'bar_chart',
+        permission: 'reports.read',
+      },
     ],
   },
   {
