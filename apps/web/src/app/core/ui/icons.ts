@@ -67,6 +67,12 @@ import factCheck from '@material-symbols/svg-400/outlined/fact_check.svg';
 import chatBubble from '@material-symbols/svg-400/outlined/chat_bubble.svg';
 import checklist from '@material-symbols/svg-400/outlined/checklist.svg';
 import event from '@material-symbols/svg-400/outlined/event.svg';
+import folder from '@material-symbols/svg-400/outlined/folder.svg';
+import image from '@material-symbols/svg-400/outlined/image.svg';
+import table from '@material-symbols/svg-400/outlined/table.svg';
+import description from '@material-symbols/svg-400/outlined/description.svg';
+import download from '@material-symbols/svg-400/outlined/download.svg';
+import uploadFile from '@material-symbols/svg-400/outlined/upload_file.svg';
 import calendarMonth from '@material-symbols/svg-400/outlined/calendar_month.svg';
 import chevronLeft from '@material-symbols/svg-400/outlined/chevron_left.svg';
 import chevronRight from '@material-symbols/svg-400/outlined/chevron_right.svg';
@@ -144,6 +150,12 @@ export const ICONS = {
   fact_check: factCheck,
   request_page: requestPage,
   calendar_month: calendarMonth,
+  folder,
+  image,
+  table,
+  description,
+  download,
+  upload_file: uploadFile,
   chat_bubble: chatBubble,
   checklist,
   event,

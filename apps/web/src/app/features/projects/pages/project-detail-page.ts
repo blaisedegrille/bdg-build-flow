@@ -41,9 +41,18 @@ import { MemberDialog, type MemberDialogData } from '../ui/member-dialog';
 import { PhaseDialog, type PhaseDialogData } from '../ui/phase-dialog';
 import { ProjectDialog, type ProjectDialogData } from '../ui/project-dialog';
 import { StatusDialog } from '../ui/status-dialog';
+import { DocumentsPanel } from '../../documents/ui/documents-panel';
 import { ProjectCommercials } from '../ui/project-commercials';
 
-export const PROJECT_TABS = ['overview', 'phases', 'tasks', 'finance', 'notes', 'history'] as const;
+export const PROJECT_TABS = [
+  'overview',
+  'phases',
+  'tasks',
+  'finance',
+  'documents',
+  'notes',
+  'history',
+] as const;
 const tab = (name: (typeof PROJECT_TABS)[number]) => PROJECT_TABS.indexOf(name);
 
 const DIALOG = { width: '720px', maxWidth: '95vw' };
@@ -65,6 +74,7 @@ const DIALOG = { width: '720px', maxWidth: '95vw' };
     MatTabsModule,
     MatTooltipModule,
     ProjectCommercials,
+    DocumentsPanel,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './project-detail-page.html',

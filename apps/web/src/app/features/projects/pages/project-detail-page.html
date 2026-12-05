@@ -293,6 +293,14 @@
       </ng-template>
     </mat-tab>
 
+    <mat-tab i18n-label label="Dokumentumok">
+      <ng-template matTabContent>
+        <div class="tab-body">
+          <bf-documents-panel entityType="project" [entityId]="p.id" />
+        </div>
+      </ng-template>
+    </mat-tab>
+
     <mat-tab i18n-label label="Jegyzetek">
       <div class="tab-body narrow">
         <section class="card">
