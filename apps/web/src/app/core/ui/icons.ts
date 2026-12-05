@@ -39,6 +39,12 @@ import arrowUpward from '@material-symbols/svg-400/outlined/arrow_upward.svg';
 import arrowDownward from '@material-symbols/svg-400/outlined/arrow_downward.svg';
 import personRemove from '@material-symbols/svg-400/outlined/person_remove.svg';
 import warning from '@material-symbols/svg-400/outlined/warning.svg';
+import requestQuote from '@material-symbols/svg-400/outlined/request_quote.svg';
+import send from '@material-symbols/svg-400/outlined/send.svg';
+import pictureAsPdf from '@material-symbols/svg-400/outlined/picture_as_pdf.svg';
+import thumbUp from '@material-symbols/svg-400/outlined/thumb_up.svg';
+import thumbDown from '@material-symbols/svg-400/outlined/thumb_down.svg';
+import undo from '@material-symbols/svg-400/outlined/undo.svg';
 import visibility from '@material-symbols/svg-400/outlined/visibility.svg';
 import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg';
 
@@ -86,6 +92,12 @@ export const ICONS = {
   arrow_downward: arrowDownward,
   person_remove: personRemove,
   warning,
+  request_quote: requestQuote,
+  send,
+  picture_as_pdf: pictureAsPdf,
+  thumb_up: thumbUp,
+  thumb_down: thumbDown,
+  undo,
   visibility,
   visibility_off: visibilityOff,
 } as const;

@@ -31,7 +31,10 @@ ARG BUILDFLOW_VERSION=dev
 LABEL org.opencontainers.image.title="buildflow-api" \
       org.opencontainers.image.version="${BUILDFLOW_VERSION}"
 ENV NODE_ENV=production \
-    PORT=3001
+    PORT=3001 \
+    CHROMIUM_PATH=/usr/bin/chromium
+# Headless Chromium renders quotation PDFs (ADR 0001, decision 10); DejaVu covers ő and ű.
+RUN apk add --no-cache chromium font-dejavu
 WORKDIR /app
 # Application files stay owned by root (read-only for the app user);
 # only the file storage directory is writable.

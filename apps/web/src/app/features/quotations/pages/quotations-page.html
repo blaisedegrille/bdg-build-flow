@@ -1,0 +1,75 @@
+<bf-page-header
+  i18n-title
+  title="Ajánlatok"
+  i18n-subtitle
+  subtitle="Árajánlatok, változatok és pótmunkák."
+>
+  <button mat-flat-button *bfHasPermission="'quotations.create'" (click)="create()">
+    <mat-icon svgIcon="add" />
+    <ng-container i18n>Új ajánlat</ng-container>
+  </button>
+</bf-page-header>
+
+<div class="toolbar">
+  <mat-form-field class="search" subscriptSizing="dynamic">
+    <mat-icon matPrefix svgIcon="search" />
+    <mat-label i18n>Szám, megnevezés, ügyfél</mat-label>
+    <input
+      matInput
+      type="search"
+      [ngModel]="list.query().filters['search'] ?? ''"
+      (keyup.enter)="setFilter('search', searchInput.value.trim())"
+      (search)="setFilter('search', searchInput.value.trim())"
+      #searchInput
+    />
+  </mat-form-field>
+  <mat-form-field class="filter" subscriptSizing="dynamic">
+    <mat-label i18n>Állapot</mat-label>
+    <mat-select
+      [value]="list.query().filters['status'] ?? ''"
+      (valueChange)="setFilter('status', $event)"
+    >
+      <mat-option value="" i18n>Mind</mat-option>
+      <mat-option value="draft" i18n>Tervezet</mat-option>
+      <mat-option value="open" i18n>Válaszra vár</mat-option>
+      <mat-option value="accepted" i18n>Elfogadva</mat-option>
+      <mat-option value="rejected" i18n>Elutasítva</mat-option>
+      <mat-option value="cancelled" i18n>Visszavonva</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="filter" subscriptSizing="dynamic">
+    <mat-label i18n>Fajta</mat-label>
+    <mat-select
+      [value]="list.query().filters['kind'] ?? ''"
+      (valueChange)="setFilter('kind', $event)"
+    >
+      <mat-option value="" i18n>Mind</mat-option>
+      <mat-option value="original" i18n>Ajánlat</mat-option>
+      <mat-option value="change_order" i18n>Pótmunka</mat-option>
+      <mat-option value="reduction" i18n>Elmaradó munka</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<div class="table-card">
+  @if (quotations.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <bf-quotation-table
+    [rows]="rows()"
+    i18n-emptyText
+    emptyText="Nincs a szűrésnek megfelelő ajánlat."
+    (open)="open($event)"
+  />
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="list.query().page - 1"
+    [pageSize]="list.query().pageSize"
+    [pageSizeOptions]="pageSizes"
+    (page)="onPage($event)"
+  />
+</div>

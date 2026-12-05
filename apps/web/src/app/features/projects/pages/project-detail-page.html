@@ -99,6 +99,28 @@
               }
             </dl>
           </section>
+          @if (canSeeQuotations()) {
+            <section class="card">
+              <h2>
+                <ng-container i18n>Ajánlatok</ng-container>
+                @if (canCreateQuotation()) {
+                  <span>
+                    <button mat-button (click)="newQuotation(p, 'change_order')" i18n>
+                      + Pótmunka
+                    </button>
+                    <button mat-button (click)="newQuotation(p, 'original')" i18n>+ Ajánlat</button>
+                  </span>
+                }
+              </h2>
+              <bf-quotation-table
+                [rows]="quotations.value()?.data ?? []"
+                [columns]="['title', 'status', 'netTotal']"
+                i18n-emptyText
+                emptyText="Még nincs ajánlat a projekthez."
+                (open)="openQuotation($event.id)"
+              />
+            </section>
+          }
         </div>
         <aside>
           <section class="card">

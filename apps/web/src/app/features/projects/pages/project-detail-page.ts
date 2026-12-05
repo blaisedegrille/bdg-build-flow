@@ -29,6 +29,12 @@ import { StatusChip } from '../../../shared/ui/status-chip';
 import { selectPermissions } from '../../../store/auth/auth.feature';
 import { TasksApi } from '../../tasks/data-access/tasks.api';
 import { TaskActions } from '../../tasks/ui/task-actions';
+import { QuotationsApi } from '../../quotations/data-access/quotations.api';
+import {
+  NewQuotationDialog,
+  type NewQuotationData,
+} from '../../quotations/ui/new-quotation-dialog';
+import { QuotationTable } from '../../quotations/ui/quotation-table';
 import { TaskList } from '../../tasks/ui/task-list';
 import { ProjectsApi } from '../data-access/projects.api';
 import { MemberDialog, type MemberDialogData } from '../ui/member-dialog';
@@ -50,6 +56,7 @@ const DIALOG = { width: '720px', maxWidth: '95vw' };
     NotesPanel,
     StatusChip,
     TaskList,
+    QuotationTable,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
@@ -80,6 +87,13 @@ export class ProjectDetailPage {
   protected readonly canSeeCustomer = computed(() =>
     hasPermission(this.grants(), 'customers.read'),
   );
+  protected readonly canSeeQuotations = computed(() =>
+    hasPermission(this.grants(), 'quotations.read'),
+  );
+  protected readonly canCreateQuotation = computed(() =>
+    hasPermission(this.grants(), 'quotations.create'),
+  );
+  private readonly quotationsApi = inject(QuotationsApi);
   protected readonly priorityLabels = PRIORITY_LABELS;
   protected readonly phaseStatusLabels = PHASE_STATUS_LABELS;
   protected readonly tabIndex = computed(() =>
@@ -115,6 +129,18 @@ export class ProjectDetailPage {
     stream: ({ params }) => (params ? this.api.activity(params, 1, 50) : of(null)),
   });
 
+  protected readonly quotations = rxResource({
+    params: () => (this.tabIndex() === 0 && this.canSeeQuotations() ? this.id() : null),
+    stream: ({ params }) =>
+      params
+        ? this.quotationsApi.list({
+            page: 1,
+            pageSize: 50,
+            sort: '-updatedAt',
+            filters: { projectId: params },
+          })
+        : of(null),
+  });
   protected readonly taskRows = computed(() => this.tasks.value()?.data ?? []);
   protected readonly projectError = computed(() => {
     const error = this.project.error();
@@ -305,6 +331,27 @@ export class ProjectDetailPage {
 
   protected fieldLabel(key: string): string {
     return FIELD_LABELS[key] ?? key;
+  }
+
+  protected newQuotation(project: Project, kind: 'original' | 'change_order'): void {
+    this.dialog
+      .open<NewQuotationDialog, NewQuotationData, { id: string }>(NewQuotationDialog, {
+        data: {
+          customer: project.customer,
+          project: { id: project.id, projectNo: project.projectNo, name: project.name },
+          kind,
+        },
+        width: '560px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .subscribe((saved) => {
+        if (saved) void this.router.navigate(['/quotations', saved.id]);
+      });
+  }
+
+  protected openQuotation(id: string): void {
+    void this.router.navigate(['/quotations', id]);
   }
 
   protected changeKeys(changes: Record<string, unknown> | null): string[] {

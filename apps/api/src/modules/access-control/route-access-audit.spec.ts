@@ -9,6 +9,7 @@ import { CompanyController } from '../company/company.controller.js';
 import { CustomersController } from '../customers/customers.controller.js';
 import { DashboardController } from '../dashboard/dashboard.module.js';
 import { ProjectsController } from '../projects/projects.controller.js';
+import { QuotationsController } from '../quotations/quotations.controller.js';
 import { TasksController } from '../tasks/tasks.controller.js';
 import { ReferenceDataController } from '../reference-data/reference-data.controller.js';
 import { UsersController } from '../users/users.controller.js';
@@ -71,6 +72,7 @@ describe('findUnprotectedRoutes', () => {
         CustomersController,
         ProjectsController,
         TasksController,
+        QuotationsController,
         DashboardController,
       ),
     ).resolves.toEqual([]);

@@ -26,6 +26,7 @@ describe('validateEnv', () => {
       SESSION_MAX_DAYS: 90,
       COOKIE_SECURE: true,
       STORAGE_DIR: './storage',
+      CHROMIUM_PATH: '/usr/bin/chromium',
     });
   });
 

@@ -29,6 +29,12 @@ export const NAVIGATION: NavGroup[] = [
         icon: 'construction',
         permission: 'projects.read',
       },
+      {
+        path: '/quotations',
+        label: $localize`Ajánlatok`,
+        icon: 'request_quote',
+        permission: 'quotations.read',
+      },
       { path: '/tasks', label: $localize`Feladatok`, icon: 'task_alt', permission: 'tasks.read' },
       {
         path: '/customers',

@@ -1,0 +1,192 @@
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: -8px 0 12px;
+
+  .revision {
+    width: 260px;
+  }
+}
+
+.decision {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+
+  &.rejected {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+}
+
+.head-grid {
+  display: grid;
+  grid-template-columns: 200px 200px minmax(0, 1fr);
+  gap: 4px 16px;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 599.98px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.items h2 {
+  margin-bottom: 8px;
+}
+
+// Breakpoints follow the card's width, not the viewport (the side navigation takes room).
+.items {
+  container-type: inline-size;
+}
+
+// Phones: a compact two-column card per item.
+.item {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  .item-no {
+    display: none;
+  }
+
+  .desc {
+    grid-column: 1 / -1;
+  }
+
+  .net {
+    padding-top: 18px;
+  }
+
+  @container (min-width: 600px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    .vat {
+      grid-column: span 2;
+    }
+  }
+
+  // Wide cards: one line per item.
+  @container (min-width: 1140px) {
+    grid-template-columns: 28px minmax(200px, 1fr) 108px 104px 124px 84px 104px 110px 120px;
+
+    .item-no {
+      display: block;
+    }
+
+    .desc,
+    .vat,
+    .net,
+    .row-actions {
+      grid-column: auto;
+    }
+  }
+}
+
+.item-no {
+  padding-top: 18px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.net {
+  padding-top: 18px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.items > button {
+  margin-top: 12px;
+}
+
+.bottom {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+}
+
+.full {
+  width: 100%;
+}
+
+.discount {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+table.sum {
+  width: 100%;
+  border-collapse: collapse;
+
+  td {
+    padding: 4px 0;
+  }
+
+  .gross td {
+    padding-top: 10px;
+    border-top: 2px solid var(--mat-sys-primary);
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+table.lines {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font: var(--mat-sys-label-medium);
+    color: var(--mat-sys-on-surface-variant);
+    padding: 8px;
+    border-bottom: 1px solid var(--mat-sys-outline);
+  }
+
+  td {
+    padding: 8px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    vertical-align: top;
+  }
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+th.num {
+  text-align: right;
+}
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--mat-sys-tertiary);
+  font: var(--mat-sys-body-small);
+}
+
+h3 {
+  margin: 0 0 4px;
+  font: var(--mat-sys-title-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}

@@ -24,6 +24,8 @@ import { selectPermissions } from '../../../store/auth/auth.feature';
 import { ProjectsApi } from '../../projects/data-access/projects.api';
 import { ProjectDialog, type ProjectDialogData } from '../../projects/ui/project-dialog';
 import { ProjectTable } from '../../projects/ui/project-table';
+import { QuotationsApi } from '../../quotations/data-access/quotations.api';
+import { QuotationTable } from '../../quotations/ui/quotation-table';
 import { CustomersApi } from '../data-access/customers.api';
 import { CustomerDialog } from '../ui/customer-dialog';
 
@@ -35,6 +37,7 @@ import { CustomerDialog } from '../ui/customer-dialog';
     HasPermissionDirective,
     NotesPanel,
     ProjectTable,
+    QuotationTable,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
@@ -53,6 +56,22 @@ export class CustomerDetailPage {
   private readonly router = inject(Router);
   private readonly grants = inject(Store).selectSignal(selectPermissions);
   protected readonly canSeeProjects = computed(() => hasPermission(this.grants(), 'projects.read'));
+  protected readonly canSeeQuotations = computed(() =>
+    hasPermission(this.grants(), 'quotations.read'),
+  );
+  private readonly quotationsApi = inject(QuotationsApi);
+  protected readonly quotations = rxResource({
+    params: () => (this.canSeeQuotations() ? this.id() : null),
+    stream: ({ params }) =>
+      params
+        ? this.quotationsApi.list({
+            page: 1,
+            pageSize: 50,
+            sort: '-updatedAt',
+            filters: { customerId: params },
+          })
+        : of(null),
+  });
   protected readonly canModerateNotes = computed(() =>
     hasPermission(this.grants(), 'customers.update', 'all'),
   );
@@ -133,6 +152,10 @@ export class CustomerDetailPage {
       .subscribe((saved) => {
         if (saved) void this.router.navigate(['/projects', saved.id]);
       });
+  }
+
+  protected openQuotation(id: string): void {
+    void this.router.navigate(['/quotations', id]);
   }
 
   protected openProject(project: ProjectSummary): void {

@@ -33,6 +33,12 @@ export const routes: Routes = [
           import('./features/projects/projects.routes').then((m) => m.PROJECTS_ROUTES),
       },
       {
+        path: 'quotations',
+        canMatch: [permissionGuard('quotations.read')],
+        loadChildren: () =>
+          import('./features/quotations/quotations.routes').then((m) => m.QUOTATIONS_ROUTES),
+      },
+      {
         path: 'tasks',
         canMatch: [permissionGuard('tasks.read')],
         loadChildren: () => import('./features/tasks/tasks.routes').then((m) => m.TASKS_ROUTES),

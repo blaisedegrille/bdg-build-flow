@@ -51,6 +51,8 @@ export interface AppEnv extends DatabaseEnv {
   COOKIE_SECURE: boolean;
   /** Directory for uploaded files (logo, documents). A Docker volume in production. */
   STORAGE_DIR: string;
+  /** Chromium executable for PDF rendering (the Docker image installs /usr/bin/chromium). */
+  CHROMIUM_PATH: string;
 }
 
 const DEFAULT_PORT = 3001;
@@ -191,6 +193,7 @@ function validate(
   }
   const cookieSecure = appAttempt(() => readBool('COOKIE_SECURE', raw['COOKIE_SECURE'], true));
   const storageDir = scope === 'app' ? raw['STORAGE_DIR'] || './storage' : undefined;
+  const chromiumPath = scope === 'app' ? raw['CHROMIUM_PATH'] || '/usr/bin/chromium' : undefined;
 
   if (errors.length > 0) {
     throw new Error(`Invalid environment configuration:\n  - ${errors.join('\n  - ')}`);
@@ -215,5 +218,6 @@ function validate(
     SESSION_MAX_DAYS: maxDays!,
     COOKIE_SECURE: cookieSecure!,
     STORAGE_DIR: storageDir!,
+    CHROMIUM_PATH: chromiumPath!,
   };
 }

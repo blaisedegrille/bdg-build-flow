@@ -8,6 +8,7 @@ export * from './health.js';
 export * from './permissions.js';
 export * from './problems.js';
 export * from './projects.js';
+export * from './quotations.js';
 export * from './reference.js';
 export * from './tasks.js';
 export * from './users.js';

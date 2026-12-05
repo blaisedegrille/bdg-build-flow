@@ -1,0 +1,396 @@
+<a mat-button routerLink="/quotations" class="back">
+  <mat-icon svgIcon="arrow_back" />
+  <ng-container i18n>Ajánlatok</ng-container>
+</a>
+
+@if (quotation.isLoading() && !q()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (quotation.error() && !q()) {
+  <p class="alert" role="alert" i18n>Az ajánlat nem található, vagy nem tölthető be.</p>
+}
+
+@if (q(); as q) {
+  @let r = q.revision;
+  <bf-page-header [title]="q.title" [subtitle]="q.quotationNo + ' · ' + q.customer.name">
+    @if (editable()) {
+      @if (neverSent() && can().remove) {
+        <button mat-stroked-button (click)="remove(q)" [disabled]="busy()" i18n>Törlés</button>
+      } @else {
+        <button mat-stroked-button (click)="cancel(q)" [disabled]="busy()" i18n>Visszavonás</button>
+      }
+      <button mat-stroked-button (click)="downloadPdf(q)" [disabled]="busy()">
+        <mat-icon svgIcon="picture_as_pdf" />
+        <ng-container i18n>Előnézet</ng-container>
+      </button>
+      <button mat-stroked-button (click)="save()" [disabled]="busy() || !dirty()" i18n>
+        Mentés
+      </button>
+      @if (can().send) {
+        <button mat-flat-button (click)="send(q)" [disabled]="busy() || dirty()">
+          <mat-icon svgIcon="send" />
+          <ng-container i18n>Kiküldés</ng-container>
+        </button>
+      }
+    } @else {
+      @if (r.hasPdf || r.status === 'draft') {
+        <button mat-stroked-button (click)="downloadPdf(q)" [disabled]="busy()">
+          <mat-icon svgIcon="picture_as_pdf" />
+          PDF
+        </button>
+      }
+      @if (can().create) {
+        <button mat-stroked-button (click)="duplicate(q)" [disabled]="busy()">
+          <mat-icon svgIcon="content_copy" />
+          <ng-container i18n>Másolat</ng-container>
+        </button>
+      }
+      @if (isCurrent() && can().update && r.status !== 'accepted' && r.status !== 'draft') {
+        <button mat-stroked-button (click)="revise(q)" [disabled]="busy()">
+          <mat-icon svgIcon="edit" />
+          <ng-container i18n>Új változat</ng-container>
+        </button>
+      }
+      @if (isCurrent() && can().approve && (r.status === 'sent' || r.status === 'viewed')) {
+        <button mat-stroked-button (click)="decide(q, 'rejected')" [disabled]="busy()">
+          <mat-icon svgIcon="thumb_down" />
+          <ng-container i18n>Elutasítva</ng-container>
+        </button>
+        <button mat-flat-button (click)="decide(q, 'accepted')" [disabled]="busy()">
+          <mat-icon svgIcon="thumb_up" />
+          <ng-container i18n>Elfogadva</ng-container>
+        </button>
+      }
+    }
+  </bf-page-header>
+
+  <div class="summary">
+    @if (q.isExpired && isCurrent()) {
+      <bf-status-chip [name]="statusLabels.expired" [color]="statusColors.expired" />
+    } @else {
+      <bf-status-chip [name]="statusLabels[r.status]" [color]="statusColors[r.status]" />
+    }
+    @if (q.kind !== 'original') {
+      <span class="chip">{{ kindLabels[q.kind] }}</span>
+    }
+    @if (q.project) {
+      <a [routerLink]="['/projects', q.project.id]"
+        >{{ q.project.projectNo }} · {{ q.project.name }}</a
+      >
+    }
+    @if (q.revisions.length > 1) {
+      <mat-form-field class="revision" subscriptSizing="dynamic">
+        <mat-label i18n>Változat</mat-label>
+        <mat-select [value]="r.id" (valueChange)="showRevision($event)">
+          @for (ref of q.revisions; track ref.id) {
+            <mat-option [value]="ref.id">
+              {{ ref.revisionNo }}. · {{ statusLabels[ref.status] }} ·
+              {{ ref.netTotal | bfMoney: r.currency }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    @if (!isCurrent()) {
+      <span class="secondary" i18n>Korábbi változatot nézel.</span>
+    }
+  </div>
+
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (formError()) {
+    <p class="alert" role="alert">{{ formError() }}</p>
+  }
+  @if (r.decidedAt) {
+    <p class="decision" [class.rejected]="r.status === 'rejected'">
+      @if (r.status === 'accepted') {
+        <ng-container i18n>Elfogadva</ng-container>
+      } @else {
+        <ng-container i18n>Elutasítva</ng-container>
+      }
+      {{ r.decidedAt | date: 'yyyy. MM. dd.' }} · {{ r.decidedBy?.fullName }}
+      @if (r.decisionNote) {
+        — {{ r.decisionNote }}
+      }
+    </p>
+  }
+
+  @if (editable()) {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <section class="card">
+        <div class="head-grid">
+          <mat-form-field class="wide">
+            <mat-label i18n>Megnevezés</mat-label>
+            <input matInput formControlName="title" />
+            @if (form.controls.title.hasError('required')) {
+              <mat-error i18n>Kötelező.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label i18n>Kelt</mat-label>
+            <input matInput type="date" formControlName="issueDate" />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label i18n>Érvényes</mat-label>
+            <input matInput type="date" formControlName="validUntil" />
+            @if (form.controls.validUntil.hasError('server')) {
+              <mat-error>{{ form.controls.validUntil.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field class="wide">
+            <mat-label i18n>Bevezető szöveg</mat-label>
+            <textarea matInput formControlName="description" rows="2"></textarea>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="card items">
+        <h2 i18n>Tételek</h2>
+        @if (form.controls.items.hasError('server')) {
+          <p class="alert">{{ form.controls.items.getError('server') }}</p>
+        }
+        @for (item of items.controls; track item; let i = $index, last = $last) {
+          <div class="item" [formGroup]="item">
+            <div class="item-no">{{ i + 1 }}.</div>
+            <mat-form-field class="desc" subscriptSizing="dynamic">
+              <mat-label i18n>Megnevezés</mat-label>
+              <textarea
+                matInput
+                formControlName="description"
+                rows="1"
+                cdkTextareaAutosize
+              ></textarea>
+            </mat-form-field>
+            <mat-form-field class="qty" subscriptSizing="dynamic">
+              <mat-label i18n>Mennyiség</mat-label>
+              <input matInput formControlName="quantity" inputmode="decimal" />
+              @if (item.controls.quantity.invalid) {
+                <mat-error>
+                  @if (item.controls.quantity.hasError('server')) {
+                    {{ item.controls.quantity.getError('server') }}
+                  } @else {
+                    <ng-container i18n>Pozitív szám</ng-container>
+                  }
+                </mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field class="unit" subscriptSizing="dynamic">
+              <mat-label i18n>Egys.</mat-label>
+              <mat-select formControlName="unitId">
+                @for (u of units(); track u.id) {
+                  <mat-option [value]="u.id">{{ u.symbol }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field class="price" subscriptSizing="dynamic">
+              <mat-label i18n>Nettó egységár</mat-label>
+              <input matInput formControlName="unitPrice" inputmode="decimal" />
+              @if (item.controls.unitPrice.invalid) {
+                <mat-error i18n>Szám, legfeljebb 4 tizedes</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field class="disc" subscriptSizing="dynamic">
+              <mat-label i18n>Kedv. %</mat-label>
+              <input matInput formControlName="discountPercent" inputmode="decimal" />
+              @if (item.controls.discountPercent.invalid) {
+                <mat-error i18n>0–100</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field class="vat" subscriptSizing="dynamic">
+              <mat-label i18n>ÁFA</mat-label>
+              <mat-select formControlName="vatRateId">
+                @for (v of vatRates(); track v.id) {
+                  <mat-option [value]="v.id">{{ v.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <div class="net">
+              @if (!item.dirty && r.items[i]; as saved) {
+                {{ saved.netAmount | bfMoney: r.currency }}
+              } @else {
+                <span class="secondary" i18n>mentéskor</span>
+              }
+            </div>
+            <div class="row-actions">
+              <button
+                mat-icon-button
+                type="button"
+                [disabled]="i === 0"
+                (click)="moveItem(i, -1)"
+                i18n-aria-label
+                aria-label="Feljebb"
+              >
+                <mat-icon svgIcon="arrow_upward" />
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                [disabled]="last"
+                (click)="moveItem(i, 1)"
+                i18n-aria-label
+                aria-label="Lejjebb"
+              >
+                <mat-icon svgIcon="arrow_downward" />
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                (click)="removeItem(i)"
+                i18n-aria-label
+                aria-label="Sor törlése"
+              >
+                <mat-icon svgIcon="delete" />
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <p class="secondary" i18n>Még nincs tétel.</p>
+        }
+        <button mat-stroked-button type="button" (click)="addItem()">
+          <mat-icon svgIcon="add" />
+          <ng-container i18n>Tétel hozzáadása</ng-container>
+        </button>
+      </section>
+
+      <div class="layout bottom">
+        <section class="card">
+          <mat-form-field class="full">
+            <mat-label i18n>Fizetési feltételek</mat-label>
+            <textarea matInput formControlName="paymentTerms" rows="2"></textarea>
+          </mat-form-field>
+          <mat-form-field class="full">
+            <mat-label i18n>Megjegyzések</mat-label>
+            <textarea matInput formControlName="notes" rows="3"></textarea>
+          </mat-form-field>
+        </section>
+        <section class="card totals">
+          <div class="discount">
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label i18n>Kedvezmény</mat-label>
+              <mat-select formControlName="discountType">
+                <mat-option value="none" i18n>Nincs</mat-option>
+                <mat-option value="percent" i18n>Százalék</mat-option>
+                <mat-option value="amount" i18n>Összeg</mat-option>
+              </mat-select>
+            </mat-form-field>
+            @if (form.controls.discountType.value !== 'none') {
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>
+                  @if (form.controls.discountType.value === 'percent') {
+                    %
+                  } @else {
+                    <ng-container i18n>Nettó összeg</ng-container>
+                  }
+                </mat-label>
+                <input matInput formControlName="discountValue" inputmode="decimal" />
+              </mat-form-field>
+            }
+          </div>
+          <ng-container [ngTemplateOutlet]="totalsTable" />
+          @if (dirty()) {
+            <p class="hint" i18n>Nem mentett változások: az összegek mentéskor frissülnek.</p>
+          }
+        </section>
+      </div>
+    </form>
+  } @else {
+    <section class="card">
+      <dl class="facts">
+        <dt i18n>Ügyfél</dt>
+        <dd>
+          <a [routerLink]="['/customers', q.customer.id]">{{ q.customer.name }}</a>
+        </dd>
+        <dt i18n>Kelt</dt>
+        <dd>{{ r.issueDate | date: 'yyyy. MM. dd.' }}</dd>
+        <dt i18n>Érvényes</dt>
+        <dd>{{ r.validUntil | date: 'yyyy. MM. dd.' }}</dd>
+        @if (r.sentAt) {
+          <dt i18n>Kiküldve</dt>
+          <dd>{{ r.sentAt | date: 'yyyy. MM. dd. HH:mm' }}</dd>
+        }
+        @if (r.description) {
+          <dt i18n>Bevezető</dt>
+          <dd class="pre">{{ r.description }}</dd>
+        }
+      </dl>
+    </section>
+    <section class="card">
+      <h2 i18n>Tételek</h2>
+      <div class="table-scroll">
+        <table class="lines">
+          <thead>
+            <tr>
+              <th></th>
+              <th i18n>Megnevezés</th>
+              <th class="num" i18n>Menny.</th>
+              <th i18n>Egys.</th>
+              <th class="num" i18n>Egységár</th>
+              <th class="num" i18n>Kedv.</th>
+              <th class="num" i18n>ÁFA</th>
+              <th class="num" i18n>Nettó</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of r.items; track item.id; let i = $index) {
+              <tr>
+                <td class="secondary">{{ i + 1 }}.</td>
+                <td class="pre">{{ item.description }}</td>
+                <td class="num">{{ item.quantity | bfDecimal: 0 : true }}</td>
+                <td>{{ item.unitCode }}</td>
+                <td class="num">{{ item.unitPrice | bfDecimal: 2 }}</td>
+                <td class="num">{{ item.discountPercent | bfDecimal: 0 : true }}%</td>
+                <td class="num">{{ item.vatRateCode }}</td>
+                <td class="num">{{ item.netAmount | bfMoney: r.currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div class="layout bottom">
+      <section class="card">
+        @if (r.paymentTerms) {
+          <h3 i18n>Fizetési feltételek</h3>
+          <p class="pre">{{ r.paymentTerms }}</p>
+        }
+        @if (r.notes) {
+          <h3 i18n>Megjegyzések</h3>
+          <p class="pre">{{ r.notes }}</p>
+        }
+      </section>
+      <section class="card totals">
+        <ng-container [ngTemplateOutlet]="totalsTable" />
+      </section>
+    </div>
+  }
+
+  <ng-template #totalsTable>
+    <table class="sum">
+      @if (r.discountTotal !== '0.00') {
+        <tr>
+          <td i18n>Részösszeg</td>
+          <td class="num">{{ r.subtotal | bfMoney: r.currency }}</td>
+        </tr>
+        <tr>
+          <td i18n>Kedvezmény</td>
+          <td class="num">−{{ r.discountTotal | bfMoney: r.currency }}</td>
+        </tr>
+      }
+      <tr>
+        <td i18n>Nettó összesen</td>
+        <td class="num">{{ r.netTotal | bfMoney: r.currency }}</td>
+      </tr>
+      @for (g of r.vatBreakdown; track g.vatRateCode) {
+        <tr class="secondary">
+          <td i18n>ÁFA {{ g.vatRateCode }}</td>
+          <td class="num">{{ g.vatAmount | bfMoney: r.currency }}</td>
+        </tr>
+      }
+      <tr class="gross">
+        <td i18n>Bruttó összesen</td>
+        <td class="num">{{ r.grossTotal | bfMoney: r.currency }}</td>
+      </tr>
+    </table>
+  </ng-template>
+}

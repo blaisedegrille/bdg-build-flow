@@ -39,6 +39,18 @@
           />
         </section>
       }
+      @if (canSeeQuotations()) {
+        <section class="card">
+          <h2 i18n>Ajánlatok</h2>
+          <bf-quotation-table
+            [rows]="quotations.value()?.data ?? []"
+            [columns]="['title', 'status', 'netTotal', 'validUntil']"
+            i18n-emptyText
+            emptyText="Még nincs ajánlat."
+            (open)="openQuotation($event.id)"
+          />
+        </section>
+      }
       <section class="card">
         <h2 i18n>Jegyzetek</h2>
         <bf-notes-panel [parentPath]="'customers/' + c.id" [canModerate]="canModerateNotes()" />

@@ -32,7 +32,16 @@ export function testDatabaseUrl(): string {
   return url;
 }
 
-export async function createTestApp(env: Record<string, string> = {}): Promise<TestApp> {
+/** A provider replaced in the test app, e.g. the PDF renderer (no Chromium in CI). */
+export interface ProviderOverride {
+  provide: unknown;
+  useValue: unknown;
+}
+
+export async function createTestApp(
+  env: Record<string, string> = {},
+  overrides: ProviderOverride[] = [],
+): Promise<TestApp> {
   const url = testDatabaseUrl();
   Object.assign(process.env, {
     NODE_ENV: 'test',
@@ -49,7 +58,9 @@ export async function createTestApp(env: Record<string, string> = {}): Promise<T
   await db.initialize();
   await db.runMigrations({ transaction: 'each' });
 
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const builder = Test.createTestingModule({ imports: [AppModule] });
+  for (const o of overrides) builder.overrideProvider(o.provide).useValue(o.useValue);
+  const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({ bufferLogs: true });
   configureApp(app);
   await app.init();

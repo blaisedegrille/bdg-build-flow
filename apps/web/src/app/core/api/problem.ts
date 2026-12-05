@@ -44,6 +44,26 @@ export function fieldErrorMessage(error: FieldError): string {
       return $localize`Csak egy elsődleges kapcsolattartó lehet.`;
     case 'mismatch':
       return $localize`A lista időközben megváltozott; frissítsd az oldalt.`;
+    case 'notDraft':
+      return $localize`Csak tervezet módosítható; a kiküldött ajánlathoz új változatot kell indítani.`;
+    case 'isDraft':
+      return $localize`Az aktuális változat még tervezet: azt szerkeszd.`;
+    case 'accepted':
+      return $localize`Elfogadott ajánlat nem módosítható; pótmunka-ajánlatot kell készíteni.`;
+    case 'notSent':
+      return $localize`Csak kiküldött ajánlatra lehet döntést rögzíteni.`;
+    case 'wasSent':
+      return $localize`Kiküldött ajánlat nem törölhető, csak visszavonható vagy új változattal felülírható.`;
+    case 'noItems':
+      return $localize`Legalább egy tételsor kell.`;
+    case 'vatRateNotValid':
+      return $localize`Egy ÁFA-kulcs nem érvényes a kelt napján.`;
+    case 'customerMismatch':
+      return $localize`A projekt másik ügyfélhez tartozik.`;
+    case 'wholeNumber':
+      return $localize`Ennél a mértékegységnél egész szám kell.`;
+    case 'locked':
+      return $localize`Kiküldés után nem módosítható.`;
     case 'notFound':
       return $localize`Nem található; frissítsd az oldalt.`;
     case 'fileType':
