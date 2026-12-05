@@ -1698,7 +1698,7 @@ async function main(): Promise<void> {
   const year = todayIso.slice(0, 4);
   const invoices: SaveInvoiceRequest[] = [
     {
-      invoiceNumber: `DEMO-${year}-001`,
+      invoiceNumber: `E-${year}-001`,
       projectId: bath.id,
       kind: 'advance',
       description: 'Előleg, 30%',
@@ -1709,7 +1709,7 @@ async function main(): Promise<void> {
       vatRateId: vat27(),
     },
     {
-      invoiceNumber: `DEMO-${year}-002`,
+      invoiceNumber: `E-${year}-002`,
       projectId: roof.id,
       kind: 'advance',
       description: 'Előleg, anyagbeszerzésre',
@@ -1720,7 +1720,7 @@ async function main(): Promise<void> {
       vatRateId: vat27(),
     },
     {
-      invoiceNumber: `DEMO-${year}-003`,
+      invoiceNumber: `E-${year}-003`,
       projectId: bath.id,
       kind: 'partial',
       description: 'Részszámla: bontás és gépészet',
@@ -1731,7 +1731,7 @@ async function main(): Promise<void> {
       vatRateId: vat27(),
     },
     {
-      invoiceNumber: `DEMO-${year}-004`,
+      invoiceNumber: `E-${year}-004`,
       projectId: done.id,
       kind: 'final',
       description: 'Végszámla: lakás festése',
@@ -1787,8 +1787,9 @@ async function main(): Promise<void> {
     {
       type: 'deadline',
       title: 'Tetőfedés befejezése',
-      start: at(14, '00:00'),
-      end: at(15, '00:00'),
+      start: day(14),
+      end: day(14),
+      // All-day: plain dates, the end is inclusive.
       allDay: true,
       projectId: roof.id,
       attendeeIds: [emp['laszlo']!],
