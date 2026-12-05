@@ -62,6 +62,8 @@ import build from '@material-symbols/svg-400/outlined/build.svg';
 import handyman from '@material-symbols/svg-400/outlined/handyman.svg';
 import tableView from '@material-symbols/svg-400/outlined/table_view.svg';
 import archive from '@material-symbols/svg-400/outlined/archive.svg';
+import assignment from '@material-symbols/svg-400/outlined/assignment.svg';
+import factCheck from '@material-symbols/svg-400/outlined/fact_check.svg';
 
 /**
  * The icons the app uses, bundled as inline SVG (Material Symbols, Apache-2.0). Only these
@@ -130,6 +132,8 @@ export const ICONS = {
   handyman,
   table_view: tableView,
   archive,
+  assignment,
+  fact_check: factCheck,
 } as const;
 
 export type IconName = keyof typeof ICONS;
