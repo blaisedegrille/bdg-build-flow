@@ -7,6 +7,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { Store } from '@ngrx/store';
 import {
   PRIORITIES,
   TASK_STATUSES,
@@ -14,13 +15,16 @@ import {
   type Priority,
   type Task,
   type TaskStatus,
+  hasPermission,
 } from '@buildflow/contracts';
 import { catchError, debounceTime, distinctUntilChanged, of } from 'rxjs';
 import { EmployeeOptions } from '../../../shared/data/employee-options';
 import { DialogSaveState } from '../../../shared/forms/dialog-save-state';
 import { PRIORITY_LABELS, TASK_STATUS_LABELS } from '../../../shared/ui/labels';
 import { ProjectsApi } from '../../projects/data-access/projects.api';
+import { selectPermissions } from '../../../store/auth/auth.feature';
 import { TasksApi } from '../data-access/tasks.api';
+import { TaskExtras } from './task-extras';
 
 export interface TaskDialogData {
   task: Task | null;
@@ -45,6 +49,7 @@ interface ProjectRef {
     MatInputModule,
     MatSelectModule,
     MatAutocompleteModule,
+    TaskExtras,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './task-dialog.html',
@@ -55,6 +60,9 @@ export class TaskDialog {
   private readonly api = inject(TasksApi);
   private readonly projectsApi = inject(ProjectsApi);
   protected readonly task = this.data.task;
+  private readonly grants = inject(Store).selectSignal(selectPermissions);
+  protected readonly canManage = computed(() => hasPermission(this.grants(), 'tasks.manage'));
+  protected readonly canDeleteAny = computed(() => this.grants()['tasks.manage'] === 'all');
   protected readonly statuses = TASK_STATUSES;
   protected readonly statusLabels = TASK_STATUS_LABELS;
   protected readonly priorities = PRIORITIES;

@@ -104,6 +104,13 @@
         <textarea matInput formControlName="description" rows="3"></textarea>
       </mat-form-field>
     </div>
+    @if (task) {
+      <bf-task-extras
+        [taskId]="task.id"
+        [canManage]="canManage()"
+        [canDeleteAny]="canDeleteAny()"
+      />
+    }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-button type="button" mat-dialog-close i18n>Mégse</button>

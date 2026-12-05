@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { type Task, hasPermission } from '@buildflow/contracts';
 import { Store } from '@ngrx/store';
 import { generalErrorMessage } from '../../../core/api/problem';
@@ -19,6 +20,7 @@ import { PageHeader } from '../../../shared/ui/page-header';
 import { selectPermissions, selectUser } from '../../../store/auth/auth.feature';
 import { TasksApi } from '../data-access/tasks.api';
 import { TaskActions } from '../ui/task-actions';
+import { BOARD_STATUSES, TaskBoard, type TaskMove } from '../ui/task-board';
 import { TaskList } from '../ui/task-list';
 
 /** Defaults when the URL has no filter: open tasks, mine if I have an employee record. */
@@ -31,6 +33,7 @@ const DEFAULT_STATUS = 'open';
     PageHeader,
     HasPermissionDirective,
     TaskList,
+    TaskBoard,
     MatButtonModule,
     MatButtonToggleModule,
     MatFormFieldModule,
@@ -53,7 +56,11 @@ export class TasksPage {
   protected readonly canManage = computed(() => hasPermission(this.grants(), 'tasks.manage'));
   protected readonly hasEmployee = computed(() => !!this.user()?.employeeId);
 
-  protected readonly list = injectUrlListState(['search', 'status', 'assignee', 'due']);
+  private readonly snackBar = inject(MatSnackBar);
+  protected readonly list = injectUrlListState(['search', 'status', 'assignee', 'due', 'view']);
+  protected readonly view = computed(() =>
+    this.list.query().filters['view'] === 'board' ? 'board' : 'list',
+  );
   protected readonly pageSizes = PAGE_SIZES;
   protected readonly status = computed(() => this.list.query().filters['status'] ?? DEFAULT_STATUS);
   protected readonly assignee = computed(
@@ -64,9 +71,16 @@ export class TasksPage {
     params: () => {
       const q = this.list.query();
       const filters: Record<string, string> = { ...q.filters, status: this.status() };
+      delete filters['view'];
       if (filters['status'] === 'all') delete filters['status'];
       if (this.assignee() === 'all') delete filters['assignee'];
       else filters['assignee'] = this.assignee();
+      if (this.view() === 'board') {
+        // The whole board in rank order; finished work only from the last two weeks.
+        filters['status'] = BOARD_STATUSES.join(',');
+        filters['completedWithinDays'] = '14';
+        return { page: 1, pageSize: 100, sort: 'board', filters };
+      }
       return { ...q, filters };
     },
     stream: ({ params }) => this.api.list(params),
@@ -90,6 +104,23 @@ export class TasksPage {
     this.actions.edit({ task }).subscribe((saved) => {
       if (saved) this.tasks.reload();
     });
+  }
+
+  protected move(m: TaskMove): void {
+    this.api
+      .move(m.task.id, {
+        status: m.status,
+        afterId: m.afterId,
+        beforeId: m.beforeId,
+        version: m.task.version,
+      })
+      .subscribe({
+        next: () => this.tasks.reload(),
+        error: (error: unknown) => {
+          this.snackBar.open(generalErrorMessage(error), $localize`Bezárás`, { duration: 8000 });
+          this.tasks.reload();
+        },
+      });
   }
 
   protected toggle(event: { task: Task; done: boolean }): void {

@@ -4,7 +4,11 @@ import type {
   CreateTaskRequest,
   ItemResponse,
   ListResponse,
+  MoveTaskRequest,
   Task,
+  TaskChecklistItem,
+  TaskComment,
+  UpdateChecklistItemRequest,
   UpdateTaskRequest,
 } from '@buildflow/contracts';
 import { type Observable, map } from 'rxjs';
@@ -35,5 +39,63 @@ export class TasksApi {
 
   remove(id: string): Observable<void> {
     return this.http.delete<void>(apiUrl(`tasks/${id}`));
+  }
+
+  move(id: string, body: MoveTaskRequest): Observable<Task> {
+    return this.http
+      .post<ItemResponse<Task>>(apiUrl(`tasks/${id}/move`), body)
+      .pipe(map((r) => r.data));
+  }
+
+  checklist(id: string): Observable<TaskChecklistItem[]> {
+    return this.http
+      .get<ItemResponse<TaskChecklistItem[]>>(apiUrl(`tasks/${id}/checklist`))
+      .pipe(map((r) => r.data));
+  }
+
+  addItem(id: string, text: string): Observable<TaskChecklistItem[]> {
+    return this.http
+      .post<ItemResponse<TaskChecklistItem[]>>(apiUrl(`tasks/${id}/checklist`), { text })
+      .pipe(map((r) => r.data));
+  }
+
+  updateItem(
+    id: string,
+    itemId: string,
+    body: UpdateChecklistItemRequest,
+  ): Observable<TaskChecklistItem[]> {
+    return this.http
+      .patch<ItemResponse<TaskChecklistItem[]>>(apiUrl(`tasks/${id}/checklist/${itemId}`), body)
+      .pipe(map((r) => r.data));
+  }
+
+  removeItem(id: string, itemId: string): Observable<TaskChecklistItem[]> {
+    return this.http
+      .delete<ItemResponse<TaskChecklistItem[]>>(apiUrl(`tasks/${id}/checklist/${itemId}`))
+      .pipe(map((r) => r.data));
+  }
+
+  comments(id: string): Observable<TaskComment[]> {
+    return this.http
+      .get<ItemResponse<TaskComment[]>>(apiUrl(`tasks/${id}/comments`))
+      .pipe(map((r) => r.data));
+  }
+
+  addComment(id: string, body: string): Observable<TaskComment[]> {
+    return this.http
+      .post<ItemResponse<TaskComment[]>>(apiUrl(`tasks/${id}/comments`), { body })
+      .pipe(map((r) => r.data));
+  }
+
+  editComment(id: string, commentId: string, body: string): Observable<TaskComment[]> {
+    return this.http
+      .patch<ItemResponse<TaskComment[]>>(apiUrl(`tasks/${id}/comments/${commentId}`), { body })
+      .pipe(map((r) => r.data));
+  }
+
+  deleteComment(id: string, commentId: string): Observable<TaskComment[]> {
+    return this.http
+      .delete<ItemResponse<TaskComment[]>>(apiUrl(`tasks/${id}/comments/${commentId}`))
+      .pipe(map((r) => r.data));
   }
 }

@@ -64,6 +64,9 @@ import tableView from '@material-symbols/svg-400/outlined/table_view.svg';
 import archive from '@material-symbols/svg-400/outlined/archive.svg';
 import assignment from '@material-symbols/svg-400/outlined/assignment.svg';
 import factCheck from '@material-symbols/svg-400/outlined/fact_check.svg';
+import chatBubble from '@material-symbols/svg-400/outlined/chat_bubble.svg';
+import checklist from '@material-symbols/svg-400/outlined/checklist.svg';
+import event from '@material-symbols/svg-400/outlined/event.svg';
 import calendarMonth from '@material-symbols/svg-400/outlined/calendar_month.svg';
 import chevronLeft from '@material-symbols/svg-400/outlined/chevron_left.svg';
 import chevronRight from '@material-symbols/svg-400/outlined/chevron_right.svg';
@@ -141,6 +144,9 @@ export const ICONS = {
   fact_check: factCheck,
   request_page: requestPage,
   calendar_month: calendarMonth,
+  chat_bubble: chatBubble,
+  checklist,
+  event,
   chevron_left: chevronLeft,
   chevron_right: chevronRight,
   receipt,

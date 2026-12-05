@@ -14,16 +14,19 @@ export class TaskActions {
   private readonly api = inject(TasksApi);
   private readonly snackBar = inject(MatSnackBar);
 
-  /** Opens the editor; emits true when something was saved. */
+  /**
+   * Opens the editor; emits true when something may have changed (an existing task's
+   * checklist and comments are saved at once, even if the form is cancelled).
+   */
   edit(data: TaskDialogData): Observable<boolean> {
     return this.dialog
       .open<TaskDialog, TaskDialogData, Task>(TaskDialog, {
         data,
-        width: '640px',
+        width: data.task ? '720px' : '640px',
         maxWidth: '95vw',
       })
       .afterClosed()
-      .pipe(map((saved) => !!saved));
+      .pipe(map((saved) => !!saved || !!data.task));
   }
 
   /** Ticks a task done or reopens it; calls `done` after success. */

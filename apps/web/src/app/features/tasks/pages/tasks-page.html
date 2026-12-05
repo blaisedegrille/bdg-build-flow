@@ -11,6 +11,16 @@
 </bf-page-header>
 
 <div class="toolbar">
+  <mat-button-toggle-group
+    [value]="view()"
+    (change)="setFilter('view', $event.value === 'board' ? 'board' : '')"
+    i18n-aria-label
+    aria-label="Nézet"
+    hideSingleSelectionIndicator
+  >
+    <mat-button-toggle value="list" i18n>Lista</mat-button-toggle>
+    <mat-button-toggle value="board" i18n>Tábla</mat-button-toggle>
+  </mat-button-toggle-group>
   <mat-form-field class="search" subscriptSizing="dynamic">
     <mat-icon matPrefix svgIcon="search" />
     <mat-label i18n>Keresés</mat-label>
@@ -35,14 +45,16 @@
       <mat-button-toggle value="all" i18n>Mind</mat-button-toggle>
     </mat-button-toggle-group>
   }
-  <mat-form-field class="filter" subscriptSizing="dynamic">
-    <mat-label i18n>Állapot</mat-label>
-    <mat-select [value]="status()" (valueChange)="setFilter('status', $event)">
-      <mat-option value="open" i18n>Nyitott</mat-option>
-      <mat-option value="completed" i18n>Kész</mat-option>
-      <mat-option value="all" i18n>Mind</mat-option>
-    </mat-select>
-  </mat-form-field>
+  @if (view() === 'list') {
+    <mat-form-field class="filter" subscriptSizing="dynamic">
+      <mat-label i18n>Állapot</mat-label>
+      <mat-select [value]="status()" (valueChange)="setFilter('status', $event)">
+        <mat-option value="open" i18n>Nyitott</mat-option>
+        <mat-option value="completed" i18n>Kész</mat-option>
+        <mat-option value="all" i18n>Mind</mat-option>
+      </mat-select>
+    </mat-form-field>
+  }
   <mat-form-field class="filter" subscriptSizing="dynamic">
     <mat-label i18n>Határidő</mat-label>
     <mat-select
@@ -61,23 +73,40 @@
   <p class="alert" role="alert">{{ error() }}</p>
 }
 
-<div class="table-card">
+@if (view() === 'board') {
   @if (tasks.isLoading()) {
     <mat-progress-bar mode="indeterminate" />
   }
-  <bf-task-list
+  <bf-task-board
     [tasks]="rows()"
     [canManage]="canManage()"
-    i18n-emptyText
-    emptyText="Nincs a szűrésnek megfelelő feladat."
     (open)="open($event)"
-    (tick)="toggle($event)"
+    (move)="move($event)"
   />
-  <mat-paginator
-    [length]="total()"
-    [pageIndex]="list.query().page - 1"
-    [pageSize]="list.query().pageSize"
-    [pageSizeOptions]="pageSizes"
-    (page)="onPage($event)"
-  />
-</div>
+  @if (total() > rows().length) {
+    <p class="note" i18n>
+      A tábla az első {{ rows().length }} feladatot mutatja; szűkítsd a szűrőkkel.
+    </p>
+  }
+} @else {
+  <div class="table-card">
+    @if (tasks.isLoading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <bf-task-list
+      [tasks]="rows()"
+      [canManage]="canManage()"
+      i18n-emptyText
+      emptyText="Nincs a szűrésnek megfelelő feladat."
+      (open)="open($event)"
+      (tick)="toggle($event)"
+    />
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="list.query().page - 1"
+      [pageSize]="list.query().pageSize"
+      [pageSizeOptions]="pageSizes"
+      (page)="onPage($event)"
+    />
+  </div>
+}
