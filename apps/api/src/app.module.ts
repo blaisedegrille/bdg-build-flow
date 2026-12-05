@@ -14,6 +14,7 @@ import { PdfModule } from './modules/pdf/pdf.module.js';
 import { ProjectsModule } from './modules/projects/projects.module.js';
 import { MaterialsModule } from './modules/materials/materials.module.js';
 import { NormLibraryModule } from './modules/norm-library/norm-library.module.js';
+import { CostEstimatesModule } from './modules/cost-estimates/cost-estimates.module.js';
 import { QuotationsModule } from './modules/quotations/quotations.module.js';
 import { SuppliersModule } from './modules/suppliers/suppliers.module.js';
 import { ReferenceDataModule } from './modules/reference-data/reference-data.module.js';
@@ -44,6 +45,7 @@ import { PlatformModule } from './platform/platform.module.js';
     SuppliersModule,
     MaterialsModule,
     NormLibraryModule,
+    CostEstimatesModule,
     DashboardModule,
   ],
 })

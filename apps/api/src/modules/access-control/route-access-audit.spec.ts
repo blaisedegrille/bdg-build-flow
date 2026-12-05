@@ -7,6 +7,7 @@ import { EmployeesController } from '../employees/employees.controller.js';
 import { ActivityLogController } from '../activity-log/activity-log.controller.js';
 import { CompanyController } from '../company/company.controller.js';
 import { CustomersController } from '../customers/customers.controller.js';
+import { CostEstimatesController } from '../cost-estimates/cost-estimates.controller.js';
 import { DashboardController } from '../dashboard/dashboard.module.js';
 import { ProjectsController } from '../projects/projects.controller.js';
 import {
@@ -91,6 +92,7 @@ describe('findUnprotectedRoutes', () => {
         EquipmentRateCardsController,
         WorkCategoriesController,
         WorkItemTemplatesController,
+        CostEstimatesController,
         DashboardController,
       ),
     ).resolves.toEqual([]);

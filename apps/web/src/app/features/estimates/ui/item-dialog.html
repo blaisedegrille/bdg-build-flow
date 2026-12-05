@@ -1,0 +1,378 @@
+<h2 mat-dialog-title>
+  @if (data.item) {
+    <ng-container i18n>Tétel szerkesztése</ng-container>
+  } @else {
+    <ng-container i18n>Új tétel</ng-container>
+  }
+</h2>
+
+<mat-dialog-content>
+  @if (!data.item) {
+    <mat-button-toggle-group
+      class="source"
+      [value]="source()"
+      (change)="source.set($event.value)"
+      i18n-aria-label
+      aria-label="A tétel forrása"
+    >
+      <mat-button-toggle value="template" i18n>Normagyűjteményből</mat-button-toggle>
+      <mat-button-toggle value="custom" i18n>Egyedi tétel</mat-button-toggle>
+    </mat-button-toggle-group>
+  }
+
+  @if (source() === 'template' && !data.item) {
+    @if (templateState.error()) {
+      <p class="alert" role="alert">{{ templateState.error() }}</p>
+    }
+    <form class="head" [formGroup]="templateForm" (ngSubmit)="save()" novalidate>
+      <mat-form-field class="span-all">
+        <mat-label i18n>Normatétel</mat-label>
+        <input
+          matInput
+          [formControl]="templateSearch"
+          [matAutocomplete]="templateAuto"
+          (input)="template.set(null)"
+          i18n-placeholder
+          placeholder="Kód vagy megnevezés"
+        />
+        <mat-autocomplete
+          #templateAuto="matAutocomplete"
+          [displayWith]="displayTemplate"
+          (optionSelected)="chooseTemplate($event.option.value)"
+        >
+          @for (t of templateOptions.value() ?? []; track t.id) {
+            <mat-option [value]="t">
+              <strong>{{ t.code }}</strong> {{ t.name }}
+              <span class="secondary">· {{ t.unitCode }}</span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint i18n
+          >A normák és a mai árak bemásolódnak a tételbe; utána szabadon módosíthatók.</mat-hint
+        >
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Fejezet</mat-label>
+        <mat-select formControlName="sectionId">
+          @for (s of sections; track s.id) {
+            <mat-option [value]="s.id">{{ s.code }} {{ s.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label i18n>Mennyiség</mat-label>
+        <input matInput formControlName="quantity" inputmode="decimal" />
+        @if (template(); as t) {
+          <span matTextSuffix>{{ t.unitCode }}</span>
+        }
+        @if (templateForm.controls.quantity.invalid) {
+          <mat-error i18n>Pozitív szám kell.</mat-error>
+        }
+      </mat-form-field>
+    </form>
+  } @else {
+    @if (state.error()) {
+      <p class="alert" role="alert">{{ state.error() }}</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="head">
+        <mat-form-field>
+          <mat-label i18n>Fejezet</mat-label>
+          <mat-select formControlName="sectionId">
+            @for (s of sections; track s.id) {
+              <mat-option [value]="s.id">{{ s.code }} {{ s.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n>Kód</mat-label>
+          <input matInput formControlName="code" />
+        </mat-form-field>
+        <mat-form-field class="span-all">
+          <mat-label i18n>Megnevezés</mat-label>
+          <input matInput formControlName="name" />
+          @if (form.controls.name.hasError('required')) {
+            <mat-error i18n>Kötelező.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field class="span-all">
+          <mat-label i18n>Leírás (a költségvetésbe kerül)</mat-label>
+          <textarea
+            matInput
+            formControlName="description"
+            cdkTextareaAutosize
+            cdkAutosizeMinRows="1"
+            cdkAutosizeMaxRows="5"
+          ></textarea>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n>Mennyiség</mat-label>
+          <input matInput formControlName="quantity" inputmode="decimal" />
+          <span matTextSuffix>{{ unitSymbol() }}</span>
+          @if (form.controls.quantity.invalid) {
+            <mat-error i18n>Pozitív szám kell.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n>Egység</mat-label>
+          <mat-select formControlName="unitId">
+            @for (u of units(); track u.id) {
+              <mat-option [value]="u.id">{{ u.name }} ({{ u.symbol }})</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.unitId.hasError('required')) {
+            <mat-error i18n>Kötelező.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n>Árazás</mat-label>
+          <mat-select formControlName="pricingMode">
+            <mat-option value="components" i18n>Normákból (anyag, munka, gép)</mat-option>
+            <mat-option value="manual" i18n>Kézi egységköltségek</mat-option>
+          </mat-select>
+        </mat-form-field>
+        @if (internal) {
+          <mat-form-field>
+            <mat-label i18n>Egyéb költség / egység</mat-label>
+            <input matInput formControlName="unitAdditionalCost" inputmode="decimal" />
+            <span matTextSuffix>Ft</span>
+          </mat-form-field>
+        }
+      </div>
+
+      @if (mode() === 'manual') {
+        <h3 i18n>Egységköltségek</h3>
+        <div class="head">
+          @if (internal) {
+            <mat-form-field>
+              <mat-label i18n>Anyag / egység</mat-label>
+              <input matInput formControlName="unitMaterialCost" inputmode="decimal" />
+              <span matTextSuffix>Ft</span>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label i18n>Munkadíj / egység</mat-label>
+              <input matInput formControlName="unitLaborCost" inputmode="decimal" />
+              <span matTextSuffix>Ft</span>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label i18n>Gép / egység</mat-label>
+              <input matInput formControlName="unitMachineCost" inputmode="decimal" />
+              <span matTextSuffix>Ft</span>
+            </mat-form-field>
+          }
+          <mat-form-field>
+            <mat-label i18n>Munkaóra / egység</mat-label>
+            <input matInput formControlName="laborHoursPerUnit" inputmode="decimal" />
+            <span matTextSuffix i18n>óra</span>
+          </mat-form-field>
+        </div>
+      } @else {
+        <section>
+          <div class="section-head">
+            <h3 i18n>Anyagnormák</h3>
+            <span class="hint" i18n>egységnyi munkára</span>
+          </div>
+          @for (g of materials.controls; track g; let i = $index) {
+            <div class="line material" [formGroup]="g">
+              @if (g.controls.free.value) {
+                <div class="free">
+                  <mat-form-field subscriptSizing="dynamic">
+                    <mat-label i18n>Egyedi anyag</mat-label>
+                    <input matInput formControlName="name" />
+                  </mat-form-field>
+                  <mat-form-field subscriptSizing="dynamic" class="unit">
+                    <mat-label i18n>Egys.</mat-label>
+                    <input matInput formControlName="unitCode" />
+                  </mat-form-field>
+                </div>
+              } @else {
+                <bf-material-picker [control]="g.controls.materialId" />
+              }
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label i18n>Norma</mat-label>
+                <input matInput formControlName="normQty" inputmode="decimal" />
+                <span matTextSuffix>{{ materialUnit(i) }}</span>
+              </mat-form-field>
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label i18n>Veszteség</mat-label>
+                <input matInput formControlName="wastePct" inputmode="decimal" />
+                <span matTextSuffix>%</span>
+              </mat-form-field>
+              @if (internal) {
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label i18n>Egységár</mat-label>
+                  <input
+                    matInput
+                    formControlName="unitPrice"
+                    inputmode="decimal"
+                    i18n-placeholder
+                    placeholder="katalógusból"
+                  />
+                  <span matTextSuffix>Ft</span>
+                  @if (captured[i]; as c) {
+                    <mat-hint>{{ sourceLabels[c.priceSource] }}</mat-hint>
+                  }
+                </mat-form-field>
+              }
+              <button
+                mat-icon-button
+                type="button"
+                (click)="materials.removeAt(i)"
+                i18n-aria-label
+                aria-label="Sor törlése"
+              >
+                <mat-icon svgIcon="delete" />
+              </button>
+            </div>
+          }
+          <div class="add">
+            <button mat-button type="button" (click)="addMaterial(false)">
+              <mat-icon svgIcon="add" /><ng-container i18n>Anyag a katalógusból</ng-container>
+            </button>
+            <button mat-button type="button" (click)="addMaterial(true)">
+              <mat-icon svgIcon="add" /><ng-container i18n>Egyedi anyag</ng-container>
+            </button>
+          </div>
+        </section>
+
+        <div class="pair">
+          <section>
+            <div class="section-head">
+              <h3 i18n>Munkaerő-normák</h3>
+              <span class="hint" i18n>óra / egység</span>
+            </div>
+            @for (g of labor.controls; track g; let i = $index) {
+              <div class="line labor" [formGroup]="g">
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label i18n>Munkanem</mat-label>
+                  <mat-select formControlName="laborCategoryId">
+                    @for (c of laborCategories(); track c.id) {
+                      <mat-option [value]="c.id">{{ c.name }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label i18n>Óra</mat-label>
+                  <input matInput formControlName="normHours" inputmode="decimal" />
+                </mat-form-field>
+                @if (internal) {
+                  <mat-form-field subscriptSizing="dynamic">
+                    <mat-label i18n>Óradíj</mat-label>
+                    <input
+                      matInput
+                      formControlName="hourlyRate"
+                      inputmode="decimal"
+                      i18n-placeholder
+                      placeholder="aktuális"
+                    />
+                    <span matTextSuffix>Ft</span>
+                  </mat-form-field>
+                }
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="labor.removeAt(i)"
+                  i18n-aria-label
+                  aria-label="Sor törlése"
+                >
+                  <mat-icon svgIcon="delete" />
+                </button>
+              </div>
+            }
+            <div class="add">
+              <button mat-button type="button" (click)="addLabor()">
+                <mat-icon svgIcon="add" /><ng-container i18n>Munkanem</ng-container>
+              </button>
+            </div>
+          </section>
+
+          <section>
+            <div class="section-head">
+              <h3 i18n>Gépek, eszközök</h3>
+            </div>
+            @for (g of equipment.controls; track g; let i = $index) {
+              <div class="line equipment" [formGroup]="g">
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label i18n>Gép</mat-label>
+                  <mat-select formControlName="rateCardId">
+                    @for (c of rateCards(); track c.id) {
+                      <mat-option [value]="c.id">{{ c.name }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label>{{
+                    rateCardBasis(g.controls.rateCardId.value) || 'Menny.'
+                  }}</mat-label>
+                  <input matInput formControlName="usageQty" inputmode="decimal" />
+                </mat-form-field>
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label i18n>Elszámolás</mat-label>
+                  <mat-select formControlName="usageMode">
+                    @for (m of usageModes; track m) {
+                      <mat-option [value]="m">{{ usageLabels[m] }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                @if (internal) {
+                  <mat-form-field subscriptSizing="dynamic">
+                    <mat-label i18n>Díj</mat-label>
+                    <input
+                      matInput
+                      formControlName="rate"
+                      inputmode="decimal"
+                      i18n-placeholder
+                      placeholder="díjtételből"
+                    />
+                    <span matTextSuffix>Ft</span>
+                  </mat-form-field>
+                }
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="equipment.removeAt(i)"
+                  i18n-aria-label
+                  aria-label="Sor törlése"
+                >
+                  <mat-icon svgIcon="delete" />
+                </button>
+              </div>
+            }
+            <div class="add">
+              <button mat-button type="button" (click)="addEquipment()">
+                <mat-icon svgIcon="add" /><ng-container i18n>Gép</ng-container>
+              </button>
+            </div>
+          </section>
+        </div>
+      }
+
+      <mat-form-field class="notes">
+        <mat-label i18n>Belső megjegyzés</mat-label>
+        <textarea
+          matInput
+          formControlName="notes"
+          cdkTextareaAutosize
+          cdkAutosizeMinRows="1"
+          cdkAutosizeMaxRows="4"
+        ></textarea>
+      </mat-form-field>
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close i18n>Mégse</button>
+  <button
+    mat-flat-button
+    type="button"
+    (click)="save()"
+    [disabled]="state.saving() || templateState.saving()"
+  >
+    @if (data.item) {
+      <ng-container i18n>Mentés</ng-container>
+    } @else {
+      <ng-container i18n>Hozzáadás</ng-container>
+    }
+  </button>
+</mat-dialog-actions>

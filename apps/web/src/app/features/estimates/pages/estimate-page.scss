@@ -1,0 +1,208 @@
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: -8px 0 12px;
+
+  .revision {
+    width: 280px;
+  }
+}
+
+.progress {
+  height: 4px;
+  margin-bottom: 8px;
+}
+
+.number {
+  flex: none;
+  margin-right: 6px;
+  color: var(--mat-sys-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.code {
+  margin-right: 6px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+
+.block {
+  display: block;
+}
+
+.section h2 {
+  margin-bottom: 4px;
+}
+
+.section h2 .tools {
+  display: flex;
+  margin: -8px -8px -8px 0;
+}
+
+/* The item list is a grid so it can reflow inside the card (container queries). */
+.items {
+  container-type: inline-size;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 40px;
+  grid-template-areas:
+    'name name tools'
+    'qty total tools';
+  gap: 2px 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  .name {
+    grid-area: name;
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+  }
+  .qty {
+    grid-area: qty;
+    text-align: left;
+  }
+  .total {
+    grid-area: total;
+  }
+  .tools {
+    grid-area: tools;
+  }
+  .cost,
+  .price {
+    display: none;
+  }
+}
+
+.row.head {
+  display: none;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+
+.row.foot {
+  grid-template-areas: 'name total tools';
+  border-bottom: none;
+}
+
+.row.item.clickable {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--mat-sys-surface-container-low);
+  }
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wider cards: one line per item. Internal users see the direct cost first; the selling
+   unit price joins when there is room. */
+@container (min-width: 500px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 84px 120px 40px;
+    grid-template-areas: 'name qty total tools';
+
+    .qty {
+      text-align: right;
+    }
+  }
+  .row.head {
+    display: grid;
+  }
+  .row.foot {
+    grid-template-areas: 'name name total tools';
+  }
+  .items:not(.internal) .row {
+    grid-template-columns: minmax(0, 1fr) 100px 120px 130px 40px;
+    grid-template-areas: 'name qty price total tools';
+
+    .price {
+      display: block;
+      grid-area: price;
+    }
+  }
+  .items:not(.internal) .row.foot {
+    grid-template-areas: 'name name name total tools';
+  }
+  .items.internal .row {
+    grid-template-columns: minmax(0, 1fr) 84px 110px 120px 40px;
+    grid-template-areas: 'name qty cost total tools';
+
+    .cost {
+      display: block;
+      grid-area: cost;
+    }
+  }
+  .items.internal .row.foot {
+    grid-template-areas: 'name name cost total tools';
+  }
+}
+
+@container (min-width: 760px) {
+  .items.internal .row {
+    grid-template-columns: minmax(0, 1fr) 84px 110px 110px 120px 40px;
+    grid-template-areas: 'name qty cost price total tools';
+
+    .price {
+      display: block;
+      grid-area: price;
+    }
+  }
+  .items.internal .row.foot {
+    grid-template-areas: 'name name cost price total tools';
+  }
+}
+
+.empty,
+.empty-state p {
+  margin: 12px 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.add-section {
+  margin-bottom: 16px;
+}
+
+.totals dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+
+  dt,
+  dd {
+    margin: 0;
+  }
+  dd {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  dt .secondary {
+    margin-left: 4px;
+  }
+  .strong {
+    padding-top: 6px;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+    font-weight: 600;
+  }
+  .gross {
+    padding-top: 6px;
+    border-top: 2px solid var(--mat-sys-primary);
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.full {
+  width: 100%;
+}

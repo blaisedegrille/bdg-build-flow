@@ -35,6 +35,12 @@ export const NAVIGATION: NavGroup[] = [
         icon: 'request_quote',
         permission: 'quotations.read',
       },
+      {
+        path: '/estimates',
+        label: $localize`Költségvetések`,
+        icon: 'calculate',
+        permission: 'cost-estimation.read',
+      },
       { path: '/tasks', label: $localize`Feladatok`, icon: 'task_alt', permission: 'tasks.read' },
       {
         path: '/customers',

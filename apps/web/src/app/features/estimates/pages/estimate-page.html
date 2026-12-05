@@ -1,0 +1,390 @@
+<a mat-button routerLink="/estimates" class="back">
+  <mat-icon svgIcon="arrow_back" />
+  <ng-container i18n>Költségvetések</ng-container>
+</a>
+
+@if (estimate.isLoading() && !e()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (estimate.error() && !e()) {
+  <p class="alert" role="alert" i18n>A költségvetés nem található, vagy nem tölthető be.</p>
+}
+
+@if (e(); as e) {
+  @let r = e.revision;
+  <bf-page-header
+    [title]="e.name"
+    [subtitle]="e.estimateNo + (e.customer ? ' · ' + e.customer.name : '')"
+  >
+    <button mat-stroked-button [matMenuTriggerFor]="exports" [disabled]="busy()">
+      <mat-icon svgIcon="picture_as_pdf" />
+      <ng-container i18n>Letöltés</ng-container>
+    </button>
+    <mat-menu #exports="matMenu">
+      <button mat-menu-item (click)="download(e, 'external')">
+        <mat-icon svgIcon="picture_as_pdf" />
+        <ng-container i18n>PDF az ügyfélnek (eladási árak)</ng-container>
+      </button>
+      @if (e.internal) {
+        <button mat-menu-item (click)="download(e, 'internal')">
+          <mat-icon svgIcon="lock" />
+          <ng-container i18n>Belső PDF (költségek, árrés)</ng-container>
+        </button>
+      }
+      <button mat-menu-item (click)="download(e, 'xlsx')">
+        <mat-icon svgIcon="table_view" />
+        <ng-container i18n>Excel</ng-container>
+      </button>
+    </mat-menu>
+
+    @if (editable()) {
+      @if (neverFinalized()) {
+        <button mat-stroked-button (click)="remove(e)" [disabled]="busy()" i18n>Törlés</button>
+      }
+      @if (can().finalize) {
+        <button mat-flat-button (click)="finalize(e)" [disabled]="busy() || itemCount() === 0">
+          <mat-icon svgIcon="lock" />
+          <ng-container i18n>Véglegesítés</ng-container>
+        </button>
+      }
+    } @else {
+      @if (can().create) {
+        <button mat-stroked-button (click)="duplicate(e)" [disabled]="busy()">
+          <mat-icon svgIcon="content_copy" />
+          <ng-container i18n>Másolat</ng-container>
+        </button>
+      }
+      @if (isCurrent() && r.status === 'finalized') {
+        @if (can().finalize) {
+          <button mat-stroked-button (click)="archive(e)" [disabled]="busy()">
+            <mat-icon svgIcon="archive" />
+            <ng-container i18n>Archiválás</ng-container>
+          </button>
+        }
+        @if (can().update) {
+          <button mat-flat-button (click)="revise(e)" [disabled]="busy()">
+            <mat-icon svgIcon="edit" />
+            <ng-container i18n>Új változat</ng-container>
+          </button>
+        }
+      }
+    }
+  </bf-page-header>
+
+  <div class="summary">
+    <bf-status-chip [name]="statusName(r.status)" [color]="statusColor(r.status)" />
+    @if (e.project) {
+      <a [routerLink]="['/projects', e.project.id]"
+        >{{ e.project.projectNo }} · {{ e.project.name }}</a
+      >
+    }
+    @if (e.revisions.length > 1) {
+      <mat-form-field class="revision" subscriptSizing="dynamic">
+        <mat-label i18n>Változat</mat-label>
+        <mat-select [value]="r.id" (valueChange)="showRevision($event)">
+          @for (ref of e.revisions; track ref.id) {
+            <mat-option [value]="ref.id">
+              {{ ref.revisionNo }}. · {{ statusName(ref.status) }} ·
+              {{ ref.netPrice | bfMoney: r.currency }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    @if (!isCurrent()) {
+      <span class="secondary" i18n>Korábbi változatot nézel.</span>
+    }
+    @if (!e.internal) {
+      <span class="secondary" i18n>Csak az eladási árakat látod.</span>
+    }
+  </div>
+
+  <div class="progress">
+    @if (busy()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  </div>
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
+
+  <div class="layout">
+    <div class="main">
+      @for (s of r.sections; track s.id; let si = $index, firstS = $first, lastS = $last) {
+        <section class="card section">
+          <h2>
+            <span>
+              <span class="number">{{ si + 1 }}.</span>
+              @if (s.code) {
+                <span class="code">{{ s.code }}</span>
+              }
+              {{ s.name }}
+            </span>
+            @if (editable()) {
+              <span class="tools">
+                <button
+                  mat-icon-button
+                  [disabled]="busy() || firstS"
+                  (click)="moveSection(e, s, 'up')"
+                  i18n-matTooltip
+                  matTooltip="Feljebb"
+                >
+                  <mat-icon svgIcon="arrow_upward" />
+                </button>
+                <button
+                  mat-icon-button
+                  [disabled]="busy() || lastS"
+                  (click)="moveSection(e, s, 'down')"
+                  i18n-matTooltip
+                  matTooltip="Lejjebb"
+                >
+                  <mat-icon svgIcon="arrow_downward" />
+                </button>
+                <button
+                  mat-icon-button
+                  (click)="editSection(e, s)"
+                  i18n-matTooltip
+                  matTooltip="Fejezet szerkesztése"
+                >
+                  <mat-icon svgIcon="edit" />
+                </button>
+                <button
+                  mat-icon-button
+                  (click)="removeSection(e, s)"
+                  i18n-matTooltip
+                  matTooltip="Fejezet törlése"
+                >
+                  <mat-icon svgIcon="delete" />
+                </button>
+              </span>
+            }
+          </h2>
+
+          <div class="items" [class.internal]="e.internal">
+            <div class="row head">
+              <span class="name" i18n>Tétel</span>
+              <span class="num qty" i18n>Mennyiség</span>
+              @if (e.internal) {
+                <span class="num cost" i18n>Közvetlen költség</span>
+              }
+              <span class="num price" i18n>Eladási egységár</span>
+              <span class="num total" i18n>Eladási összeg</span>
+              <span class="tools"></span>
+            </div>
+            @for (item of s.items; track item.id; let ii = $index, first = $first, last = $last) {
+              <div
+                class="row item"
+                [class.clickable]="editable()"
+                [attr.tabindex]="editable() ? 0 : null"
+                (click)="rowActivated($event, e, item)"
+                (keydown.enter)="rowActivated($event, e, item)"
+              >
+                <span class="name">
+                  <span class="number">{{ si + 1 }}.{{ ii + 1 }}.</span>
+                  <span>
+                    <strong>{{ item.name }}</strong>
+                    <span class="secondary block">
+                      @if (item.code) {
+                        {{ item.code }} ·
+                      }
+                      {{ composition(item) }} · {{ item.laborHours | bfDecimal: 2 : true }}
+                      <ng-container i18n>óra</ng-container>
+                    </span>
+                  </span>
+                </span>
+                <span class="num qty"
+                  >{{ item.quantity | bfDecimal: 4 : true }} {{ item.unitCode }}</span
+                >
+                @if (e.internal) {
+                  <span class="num cost">{{ item.totalCost | bfMoney: r.currency }}</span>
+                }
+                <span class="num price">{{ item.sellingUnitPrice | bfMoney: r.currency }}</span>
+                <span class="num total"
+                  ><strong>{{ item.sellingTotal | bfMoney: r.currency }}</strong></span
+                >
+                <span class="tools">
+                  @if (editable()) {
+                    <button
+                      mat-icon-button
+                      [matMenuTriggerFor]="itemMenu"
+                      i18n-aria-label
+                      aria-label="Tétel műveletei"
+                    >
+                      <mat-icon svgIcon="more_vert" />
+                    </button>
+                    <mat-menu #itemMenu="matMenu">
+                      <button mat-menu-item (click)="editItem(e, item)">
+                        <mat-icon svgIcon="edit" /><ng-container i18n>Szerkesztés</ng-container>
+                      </button>
+                      <button mat-menu-item [disabled]="first" (click)="moveItem(e, item, 'up')">
+                        <mat-icon svgIcon="arrow_upward" /><ng-container i18n>Feljebb</ng-container>
+                      </button>
+                      <button mat-menu-item [disabled]="last" (click)="moveItem(e, item, 'down')">
+                        <mat-icon svgIcon="arrow_downward" /><ng-container i18n
+                          >Lejjebb</ng-container
+                        >
+                      </button>
+                      <button mat-menu-item (click)="removeItem(e, item)">
+                        <mat-icon svgIcon="delete" /><ng-container i18n>Törlés</ng-container>
+                      </button>
+                    </mat-menu>
+                  }
+                </span>
+              </div>
+            } @empty {
+              <p class="empty" i18n>Ebben a fejezetben még nincs tétel.</p>
+            }
+            <div class="row foot">
+              <span class="name">
+                @if (editable()) {
+                  <button mat-button (click)="addItem(e, s)">
+                    <mat-icon svgIcon="add" /><ng-container i18n>Tétel</ng-container>
+                  </button>
+                }
+              </span>
+              @if (e.internal) {
+                <span class="num cost">{{ s.subtotal | bfMoney: r.currency }}</span>
+              }
+              <span class="num total"
+                ><strong>{{ s.sellingTotal | bfMoney: r.currency }}</strong></span
+              >
+              <span class="tools"></span>
+            </div>
+          </div>
+        </section>
+      } @empty {
+        <section class="card empty-state">
+          <p i18n>
+            Még nincs fejezet. A tételek fejezetekbe rendeződnek (pl. Bontás, Burkolás, Festés).
+          </p>
+        </section>
+      }
+      @if (editable()) {
+        <button mat-stroked-button class="add-section" (click)="addSection(e)">
+          <mat-icon svgIcon="add" />
+          <ng-container i18n>Fejezet</ng-container>
+        </button>
+      }
+    </div>
+
+    <aside>
+      <section class="card totals">
+        <h2>
+          <span i18n>Összesítés</span>
+          @if (editable() && e.internal) {
+            <button
+              mat-icon-button
+              (click)="refreshPrices(e)"
+              [disabled]="busy()"
+              i18n-matTooltip
+              matTooltip="Árak frissítése a katalógusból"
+            >
+              <mat-icon svgIcon="refresh" />
+            </button>
+          }
+        </h2>
+        <dl>
+          @if (r.totals; as t) {
+            <dt i18n>Anyagköltség</dt>
+            <dd>{{ t.materialCost | bfMoney: r.currency }}</dd>
+            <dt i18n>Munkadíj</dt>
+            <dd>{{ t.laborCost | bfMoney: r.currency }}</dd>
+            <dt i18n>Gépköltség</dt>
+            <dd>{{ t.equipmentCost | bfMoney: r.currency }}</dd>
+            @if (t.otherDirectCost !== '0.00') {
+              <dt i18n>Egyéb közvetlen</dt>
+              <dd>{{ t.otherDirectCost | bfMoney: r.currency }}</dd>
+            }
+            <dt class="strong" i18n>Közvetlen költség</dt>
+            <dd class="strong">{{ t.directCost | bfMoney: r.currency }}</dd>
+            @for (a of additionsBefore(e); track a.id) {
+              <dt>
+                {{ a.label }}
+                @if (a.method === 'percent') {
+                  <span class="secondary">{{ a.percent | bfDecimal: 4 : true }}%</span>
+                }
+              </dt>
+              <dd>{{ a.calculatedAmount | bfMoney: r.currency }}</dd>
+            }
+            <dt class="strong" i18n>Önköltség</dt>
+            <dd class="strong">{{ t.totalCost | bfMoney: r.currency }}</dd>
+            @for (a of profits(e); track a.id) {
+              <dt>
+                {{ a.label }}
+                @if (a.method === 'percent') {
+                  <span class="secondary">{{ a.percent | bfDecimal: 4 : true }}%</span>
+                }
+              </dt>
+              <dd>{{ a.calculatedAmount | bfMoney: r.currency }}</dd>
+            }
+          }
+          <dt class="strong" i18n>Nettó ár</dt>
+          <dd class="strong">{{ r.netPrice | bfMoney: r.currency }}</dd>
+          <dt>
+            <ng-container i18n>ÁFA</ng-container>
+            <span class="secondary">{{ r.vatRatePercent | bfDecimal: 4 : true }}%</span>
+          </dt>
+          <dd>{{ r.vatAmount | bfMoney: r.currency }}</dd>
+          <dt class="gross" i18n>Bruttó ár</dt>
+          <dd class="gross">{{ r.grossPrice | bfMoney: r.currency }}</dd>
+          <dt i18n>Munkaóra</dt>
+          <dd>
+            {{ r.totalLaborHours | bfDecimal: 2 : true }} <ng-container i18n>óra</ng-container>
+          </dd>
+        </dl>
+        @if (editable() && e.internal) {
+          <button mat-stroked-button class="full" (click)="editAdditions(e)">
+            <mat-icon svgIcon="tune" />
+            <ng-container i18n>Rezsi, kockázat, nyereség</ng-container>
+          </button>
+        }
+      </section>
+
+      <section class="card">
+        <h2>
+          <span i18n>Adatok</span>
+          @if (editable()) {
+            <button
+              mat-icon-button
+              (click)="editSettings(e)"
+              i18n-matTooltip
+              matTooltip="Szerkesztés"
+            >
+              <mat-icon svgIcon="edit" />
+            </button>
+          }
+        </h2>
+        <dl class="facts">
+          <dt i18n>Ügyfél</dt>
+          <dd>
+            @if (e.customer) {
+              <a [routerLink]="['/customers', e.customer.id]">{{ e.customer.name }}</a>
+            } @else {
+              –
+            }
+          </dd>
+          <dt i18n>Változat</dt>
+          <dd>{{ r.revisionNo }}.</dd>
+          @if (r.finalizedAt) {
+            <dt i18n>Véglegesítve</dt>
+            <dd>
+              {{ r.finalizedAt | date: 'yyyy. MM. dd. HH:mm' }}
+              @if (r.finalizedBy) {
+                <span class="secondary block">{{ r.finalizedBy.fullName }}</span>
+              }
+            </dd>
+          }
+          <dt i18n>Számolva</dt>
+          <dd>
+            {{ r.calculatedAt | date: 'yyyy. MM. dd. HH:mm' }}
+            <span class="secondary block" i18n>motor: {{ r.calcEngineVersion }}</span>
+          </dd>
+          @if (r.notes) {
+            <dt i18n>Megjegyzés</dt>
+            <dd class="pre">{{ r.notes }}</dd>
+          }
+        </dl>
+      </section>
+    </aside>
+  </div>
+}

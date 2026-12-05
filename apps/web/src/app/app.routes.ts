@@ -39,6 +39,12 @@ export const routes: Routes = [
           import('./features/quotations/quotations.routes').then((m) => m.QUOTATIONS_ROUTES),
       },
       {
+        path: 'estimates',
+        canMatch: [permissionGuard('cost-estimation.read')],
+        loadChildren: () =>
+          import('./features/estimates/estimates.routes').then((m) => m.ESTIMATES_ROUTES),
+      },
+      {
         path: 'tasks',
         canMatch: [permissionGuard('tasks.read')],
         loadChildren: () => import('./features/tasks/tasks.routes').then((m) => m.TASKS_ROUTES),

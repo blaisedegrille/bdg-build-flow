@@ -51,6 +51,9 @@ import thumbDown from '@material-symbols/svg-400/outlined/thumb_down.svg';
 import undo from '@material-symbols/svg-400/outlined/undo.svg';
 import visibility from '@material-symbols/svg-400/outlined/visibility.svg';
 import visibilityOff from '@material-symbols/svg-400/outlined/visibility_off.svg';
+import calculate from '@material-symbols/svg-400/outlined/calculate.svg';
+import tableView from '@material-symbols/svg-400/outlined/table_view.svg';
+import archive from '@material-symbols/svg-400/outlined/archive.svg';
 
 /**
  * The icons the app uses, bundled as inline SVG (Material Symbols, Apache-2.0). Only these
@@ -108,6 +111,9 @@ export const ICONS = {
   undo,
   visibility,
   visibility_off: visibilityOff,
+  calculate,
+  table_view: tableView,
+  archive,
 } as const;
 
 export type IconName = keyof typeof ICONS;

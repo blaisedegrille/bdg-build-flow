@@ -8,6 +8,7 @@ import { CompanyAndReference1796419549096 } from './1796419549096-CompanyAndRefe
 import { CustomersAndProjects1796431200000 } from './1796431200000-CustomersAndProjects.js';
 import { Quotations1796440000000 } from './1796440000000-Quotations.js';
 import { MasterData1796450000000 } from './1796450000000-MasterData.js';
+import { CostEstimates1796460000000 } from './1796460000000-CostEstimates.js';
 
 export const MIGRATIONS = [
   Baseline1796411663269,
@@ -16,4 +17,5 @@ export const MIGRATIONS = [
   CustomersAndProjects1796431200000,
   Quotations1796440000000,
   MasterData1796450000000,
+  CostEstimates1796460000000,
 ];
