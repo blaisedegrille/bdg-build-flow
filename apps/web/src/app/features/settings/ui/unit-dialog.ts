@@ -9,7 +9,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { UNIT_DIMENSIONS, type Unit, type UnitDimension } from '@buildflow/contracts';
 import { SettingsApi } from '../data-access/settings.api';
 import { DialogSaveState } from '../../../shared/forms/dialog-save-state';
-import { DIALOG_STYLES } from './dialog-styles';
+import { DIALOG_STYLES } from '../../../shared/ui/dialog-styles';
 import { DIMENSION_LABELS } from './reference-labels';
 
 @Component({

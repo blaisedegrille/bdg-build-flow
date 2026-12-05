@@ -7,6 +7,7 @@ import { Identity1796416783030 } from './1796416783030-Identity.js';
 import { CompanyAndReference1796419549096 } from './1796419549096-CompanyAndReference.js';
 import { CustomersAndProjects1796431200000 } from './1796431200000-CustomersAndProjects.js';
 import { Quotations1796440000000 } from './1796440000000-Quotations.js';
+import { MasterData1796450000000 } from './1796450000000-MasterData.js';
 
 export const MIGRATIONS = [
   Baseline1796411663269,
@@ -14,4 +15,5 @@ export const MIGRATIONS = [
   CompanyAndReference1796419549096,
   CustomersAndProjects1796431200000,
   Quotations1796440000000,
+  MasterData1796450000000,
 ];

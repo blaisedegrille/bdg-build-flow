@@ -9,7 +9,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { VAT_KINDS, type VatKind, type VatRate } from '@buildflow/contracts';
 import { SettingsApi } from '../data-access/settings.api';
 import { DialogSaveState } from '../../../shared/forms/dialog-save-state';
-import { DIALOG_STYLES } from './dialog-styles';
+import { DIALOG_STYLES } from '../../../shared/ui/dialog-styles';
 import { VAT_KIND_LABELS } from './reference-labels';
 
 const ZERO_KINDS: VatKind[] = ['zero', 'exempt', 'reverse_charge'];

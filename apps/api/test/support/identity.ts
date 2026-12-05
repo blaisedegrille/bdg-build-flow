@@ -32,7 +32,9 @@ export async function resetIdentity(db: DataSource): Promise<void> {
   }
   await db.query('UPDATE app_settings SET updated_by = NULL');
   await db.query(
-    'TRUNCATE quotation_items, quotation_revisions, quotations, task_assignees, tasks, notes, project_phase_members, project_phases, project_status_history, ' +
+    'TRUNCATE work_item_template_equipment, work_item_template_labor, work_item_template_materials, work_item_templates, work_categories, ' +
+      'equipment_rate_cards, labor_rates, labor_categories, material_prices, supplier_materials, materials, material_categories, suppliers, ' +
+      'quotation_items, quotation_revisions, quotations, task_assignees, tasks, notes, project_phase_members, project_phases, project_status_history, ' +
       'project_members, projects, customer_contacts, customers, activity_logs, number_sequences, user_sessions, password_tokens, user_roles, user_preferences, employee_cost_rates',
   );
   await db.query('DELETE FROM file_objects');

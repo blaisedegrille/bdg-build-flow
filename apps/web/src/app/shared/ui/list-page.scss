@@ -101,3 +101,12 @@ a[href^='tel:'] {
 strong + .chip {
   margin-left: 6px;
 }
+
+.nowrap {
+  white-space: nowrap;
+}
+
+td.actions {
+  white-space: nowrap;
+  text-align: right;
+}

@@ -13,7 +13,7 @@ import {
 } from '@buildflow/contracts';
 import { SettingsApi } from '../data-access/settings.api';
 import { DialogSaveState } from '../../../shared/forms/dialog-save-state';
-import { DIALOG_STYLES } from './dialog-styles';
+import { DIALOG_STYLES } from '../../../shared/ui/dialog-styles';
 import { STATUS_CATEGORY_LABELS } from './reference-labels';
 
 /** A key from the name: "Felmérés alatt" → "felmeres_alatt". */

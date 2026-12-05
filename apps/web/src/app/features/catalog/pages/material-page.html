@@ -1,0 +1,225 @@
+<a mat-button routerLink="/materials" class="back">
+  <mat-icon svgIcon="arrow_back" />
+  <ng-container i18n>Anyagok</ng-container>
+</a>
+@if (material.isLoading() && !material.value()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (loadError()) {
+  <p class="alert" role="alert">{{ loadError() }}</p>
+}
+
+@if (material.value(); as m) {
+  <bf-page-header [title]="m.name" [subtitle]="m.sku">
+    @if (canManage()) {
+      <button mat-stroked-button (click)="recordPrice(m)">
+        <ng-container i18n>Ár rögzítése</ng-container>
+      </button>
+      <button mat-flat-button (click)="edit(m)">
+        <mat-icon svgIcon="edit" />
+        <ng-container i18n>Szerkesztés</ng-container>
+      </button>
+    }
+  </bf-page-header>
+
+  <div class="layout">
+    <div>
+      <section class="card">
+        <h2>
+          <ng-container i18n>Szállítók</ng-container>
+          @if (canManage()) {
+            <button mat-button (click)="editLink(m, null)" i18n>+ Szállító</button>
+          }
+        </h2>
+        <div class="table-scroll">
+          <table mat-table [dataSource]="m.suppliers">
+            <ng-container matColumnDef="supplier">
+              <th mat-header-cell *matHeaderCellDef i18n>Szállító</th>
+              <td mat-cell *matCellDef="let l">
+                @if (canSeeSuppliers()) {
+                  <a [routerLink]="['/suppliers', l.supplier.id]">{{ l.supplier.name }}</a>
+                } @else {
+                  {{ l.supplier.name }}
+                }
+                @if (l.isPreferred) {
+                  <span class="chip" i18n>Elsődleges</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="sku">
+              <th mat-header-cell *matHeaderCellDef i18n>Cikkszám</th>
+              <td mat-cell *matCellDef="let l">{{ l.supplierSku }}</td>
+            </ng-container>
+            <ng-container matColumnDef="pack">
+              <th mat-header-cell *matHeaderCellDef i18n>Kiszerelés</th>
+              <td mat-cell *matCellDef="let l">
+                @if (l.packSize) {
+                  {{ l.packSize | bfDecimal: 0 : true }} {{ m.unitCode }}
+                }
+                @if (l.leadTimeDays !== null) {
+                  <div class="secondary" i18n>{{ l.leadTimeDays }} nap</div>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="lastPrice">
+              <th mat-header-cell *matHeaderCellDef class="num" i18n>Utolsó ár</th>
+              <td mat-cell *matCellDef="let l" class="num">
+                @if (l.lastPrice) {
+                  {{ l.lastPrice | bfMoney: m.currency }}
+                  <div class="secondary">{{ l.lastPriceAt | date: 'yyyy. MM. dd.' }}</div>
+                } @else {
+                  <span class="secondary">–</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let l" class="actions">
+                <button
+                  mat-icon-button
+                  (click)="recordPrice(m, l)"
+                  i18n-matTooltip
+                  matTooltip="Ár rögzítése"
+                  i18n-aria-label
+                  aria-label="Ár rögzítése"
+                >
+                  <mat-icon svgIcon="add" />
+                </button>
+                <button
+                  mat-icon-button
+                  (click)="editLink(m, l)"
+                  i18n-aria-label
+                  aria-label="Szerkesztés"
+                >
+                  <mat-icon svgIcon="edit" />
+                </button>
+                <button
+                  mat-icon-button
+                  (click)="removeLink(m, l)"
+                  i18n-aria-label
+                  aria-label="Eltávolítás"
+                >
+                  <mat-icon svgIcon="delete" />
+                </button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="supplierColumns()"></tr>
+            <tr mat-row *matRowDef="let row; columns: supplierColumns()"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="empty" [attr.colspan]="supplierColumns().length" i18n>
+                Nincs szállító megadva.
+              </td>
+            </tr>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 i18n>Ártörténet</h2>
+        @if (prices.isLoading()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+        <div class="table-scroll">
+          <table mat-table [dataSource]="prices.value() ?? []">
+            <ng-container matColumnDef="validFrom">
+              <th mat-header-cell *matHeaderCellDef i18n>Érvényes</th>
+              <td mat-cell *matCellDef="let p" class="nowrap">
+                {{ p.validFrom | date: 'yyyy. MM. dd.' }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="type">
+              <th mat-header-cell *matHeaderCellDef i18n>Típus</th>
+              <td mat-cell *matCellDef="let p">{{ priceTypeName(p) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="supplier">
+              <th mat-header-cell *matHeaderCellDef i18n>Szállító</th>
+              <td mat-cell *matCellDef="let p">
+                @if (p.supplier) {
+                  {{ p.supplier.name }}
+                } @else {
+                  <span class="secondary" i18n>alapár</span>
+                }
+                @if (p.note) {
+                  <div class="secondary">{{ p.note }}</div>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="price">
+              <th mat-header-cell *matHeaderCellDef class="num" i18n>Nettó ár</th>
+              <td mat-cell *matCellDef="let p" class="num">
+                {{ p.unitPrice | bfMoney: p.currency }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="source">
+              <th mat-header-cell *matHeaderCellDef i18n>Forrás</th>
+              <td mat-cell *matCellDef="let p">
+                {{ sourceName(p) }}
+                <div class="secondary">{{ p.createdBy?.fullName }}</div>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="priceColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: priceColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="empty" [attr.colspan]="priceColumns.length" i18n>
+                Még nincs rögzített ár.
+              </td>
+            </tr>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="card">
+        <h2 i18n>Adatok</h2>
+        <dl class="facts">
+          @if (!m.isActive) {
+            <dt i18n>Állapot</dt>
+            <dd i18n>Inaktív</dd>
+          }
+          <dt i18n>Beszerzési ár</dt>
+          <dd>
+            @if (m.currentPurchasePrice) {
+              {{ m.currentPurchasePrice | bfMoney: m.currency }} / {{ m.unitCode }}
+            } @else {
+              –
+            }
+          </dd>
+          <dt i18n>Eladási ár</dt>
+          <dd>
+            @if (m.defaultSellingPrice) {
+              {{ m.defaultSellingPrice | bfMoney: m.currency }} / {{ m.unitCode }}
+            } @else {
+              –
+            }
+          </dd>
+          <dt i18n>Kategória</dt>
+          <dd>{{ m.category?.name ?? '–' }}</dd>
+          <dt i18n>Szállító</dt>
+          <dd>{{ m.defaultSupplier?.name ?? '–' }}</dd>
+          <dt i18n>Készlet</dt>
+          <dd>
+            @if (m.isStockTracked) {
+              <ng-container i18n>készleten tartott</ng-container>
+              @if (m.minStockLevel) {
+                <div class="secondary" i18n>
+                  minimum {{ m.minStockLevel | bfDecimal: 0 : true }} {{ m.unitCode }}
+                </div>
+              }
+            } @else {
+              <ng-container i18n>nem készletezett</ng-container>
+            }
+          </dd>
+          @if (m.description) {
+            <dt i18n>Leírás</dt>
+            <dd class="pre">{{ m.description }}</dd>
+          }
+          @if (m.notes) {
+            <dt i18n>Megjegyzés</dt>
+            <dd class="pre">{{ m.notes }}</dd>
+          }
+        </dl>
+      </section>
+    </aside>
+  </div>
+}

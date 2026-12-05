@@ -45,6 +45,35 @@ export const NAVIGATION: NavGroup[] = [
     ],
   },
   {
+    label: $localize`Katalógus`,
+    items: [
+      {
+        path: '/materials',
+        label: $localize`Anyagok`,
+        icon: 'inventory_2',
+        permission: 'inventory.read',
+      },
+      {
+        path: '/suppliers',
+        label: $localize`Szállítók`,
+        icon: 'local_shipping',
+        permission: 'suppliers.read',
+      },
+      {
+        path: '/norm-library',
+        label: $localize`Normagyűjtemény`,
+        icon: 'menu_book',
+        permission: 'cost-estimation.read',
+      },
+      {
+        path: '/rates',
+        label: $localize`Díjtételek`,
+        icon: 'payments',
+        permission: 'cost-estimation.read',
+      },
+    ],
+  },
+  {
     label: $localize`Adminisztráció`,
     items: [
       {

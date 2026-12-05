@@ -11,16 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import {
-  type AbstractControl,
-  FormArray,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  type ValidationErrors,
-  type ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -64,22 +55,7 @@ import { selectPermissions } from '../../../store/auth/auth.feature';
 import { SettingsApi } from '../../settings/data-access/settings.api';
 import { QuotationsApi } from '../data-access/quotations.api';
 import { DecisionDialog, type DecisionDialogData } from '../ui/decision-dialog';
-
-/** A typed decimal: comma or point, at most `scale` decimals; `positive` refuses zero. */
-export function decimalValidator(
-  scale: number,
-  opts: { positive?: boolean; max100?: boolean } = {},
-): ValidatorFn {
-  return (control: AbstractControl<string>): ValidationErrors | null => {
-    const text = control.value ?? '';
-    if (text.trim() === '') return null;
-    const value = parseDecimalInput(text, scale);
-    if (value === null) return { decimal: true };
-    if (opts.positive && /^0+(\.0+)?$/.test(value)) return { positive: true };
-    if (opts.max100 && !/^(100(\.0+)?|\d{1,2}(\.\d+)?)$/.test(value)) return { max100: true };
-    return null;
-  };
-}
+import { decimalValidator } from '../../../shared/forms/decimal-validator';
 
 type ItemForm = FormGroup<{
   category: FormControl<QuotationItemCategory | null>;

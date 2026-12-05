@@ -56,6 +56,16 @@ export function fieldErrorMessage(error: FieldError): string {
       return $localize`Kiküldött ajánlat nem törölhető, csak visszavonható vagy új változattal felülírható.`;
     case 'noItems':
       return $localize`Legalább egy tételsor kell.`;
+    case 'inUse':
+      return $localize`Használatban van, ezért nem törölhető. Inaktiváld helyette.`;
+    case 'cycle':
+      return $localize`Egy kategória nem kerülhet önmaga alá.`;
+    case 'future':
+      return $localize`Az ár kezdete nem lehet a jövőben.`;
+    case 'sellingNoSupplier':
+      return $localize`Eladási árhoz nem tartozik szállító.`;
+    case 'duplicate':
+      return $localize`Ez a sor kétszer szerepel.`;
     case 'vatRateNotValid':
       return $localize`Egy ÁFA-kulcs nem érvényes a kelt napján.`;
     case 'customerMismatch':
@@ -108,6 +118,8 @@ export function generalErrorMessage(error: unknown): string {
     }
     if (error.status === 429) return $localize`Túl sok kérés. Várj egy kicsit, majd próbáld újra.`;
     if (error.status >= 500) return $localize`Váratlan hiba történt. Próbáld újra később.`;
+    const firstError = problemOf(error)?.errors?.[0];
+    if (firstError) return fieldErrorMessage(firstError);
     const detail = problemOf(error)?.detail;
     if (detail) return detail;
   }

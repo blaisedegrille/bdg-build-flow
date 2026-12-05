@@ -40,6 +40,10 @@ import arrowDownward from '@material-symbols/svg-400/outlined/arrow_downward.svg
 import personRemove from '@material-symbols/svg-400/outlined/person_remove.svg';
 import warning from '@material-symbols/svg-400/outlined/warning.svg';
 import requestQuote from '@material-symbols/svg-400/outlined/request_quote.svg';
+import localShipping from '@material-symbols/svg-400/outlined/local_shipping.svg';
+import inventory2 from '@material-symbols/svg-400/outlined/inventory_2.svg';
+import menuBook from '@material-symbols/svg-400/outlined/menu_book.svg';
+import payments from '@material-symbols/svg-400/outlined/payments.svg';
 import send from '@material-symbols/svg-400/outlined/send.svg';
 import pictureAsPdf from '@material-symbols/svg-400/outlined/picture_as_pdf.svg';
 import thumbUp from '@material-symbols/svg-400/outlined/thumb_up.svg';
@@ -93,6 +97,10 @@ export const ICONS = {
   person_remove: personRemove,
   warning,
   request_quote: requestQuote,
+  local_shipping: localShipping,
+  inventory_2: inventory2,
+  menu_book: menuBook,
+  payments,
   send,
   picture_as_pdf: pictureAsPdf,
   thumb_up: thumbUp,

@@ -36,6 +36,7 @@ export const PERMISSIONS = {
   'cost-estimation.update': 'Edit draft cost estimates',
   'cost-estimation.finalize': 'Finalize cost estimates',
   'cost-estimation.view-internal': 'View internal costs, overhead and margins',
+  'cost-estimation.manage-library': 'Manage the norm library, labor rates and equipment rate cards',
 
   'inventory.read': 'View materials and stock',
   'inventory.manage': 'Manage materials, warehouses and prices',
@@ -117,6 +118,7 @@ export const SYSTEM_ROLE_GRANTS: Record<SystemRoleKey, PermissionGrants> = {
     'customers.update',
     'suppliers.manage',
     'inventory.manage',
+    'cost-estimation.manage-library',
     'equipment.manage',
     'employees.manage',
     'users.manage',
@@ -143,6 +145,7 @@ export const SYSTEM_ROLE_GRANTS: Record<SystemRoleKey, PermissionGrants> = {
       'cost-estimation.update',
       'cost-estimation.finalize',
       'cost-estimation.view-internal',
+      'cost-estimation.manage-library',
       'inventory.read',
       'inventory.stock-movement',
       'equipment.read',

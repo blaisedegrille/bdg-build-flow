@@ -12,7 +12,10 @@ import { NotesModule } from './modules/notes/notes.service.js';
 import { NumberingModule } from './modules/numbering/numbering.module.js';
 import { PdfModule } from './modules/pdf/pdf.module.js';
 import { ProjectsModule } from './modules/projects/projects.module.js';
+import { MaterialsModule } from './modules/materials/materials.module.js';
+import { NormLibraryModule } from './modules/norm-library/norm-library.module.js';
 import { QuotationsModule } from './modules/quotations/quotations.module.js';
+import { SuppliersModule } from './modules/suppliers/suppliers.module.js';
 import { ReferenceDataModule } from './modules/reference-data/reference-data.module.js';
 import { TasksModule } from './modules/tasks/tasks.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -38,6 +41,9 @@ import { PlatformModule } from './platform/platform.module.js';
     ProjectsModule,
     TasksModule,
     QuotationsModule,
+    SuppliersModule,
+    MaterialsModule,
+    NormLibraryModule,
     DashboardModule,
   ],
 })

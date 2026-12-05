@@ -1,5 +1,5 @@
 import { FormControl } from '@angular/forms';
-import { decimalValidator } from './quotation-page';
+import { decimalValidator } from './decimal-validator';
 
 describe('decimalValidator', () => {
   const check = (value: string, ...args: Parameters<typeof decimalValidator>) =>

@@ -9,7 +9,18 @@ import { CompanyController } from '../company/company.controller.js';
 import { CustomersController } from '../customers/customers.controller.js';
 import { DashboardController } from '../dashboard/dashboard.module.js';
 import { ProjectsController } from '../projects/projects.controller.js';
+import {
+  MaterialCategoriesController,
+  MaterialsController,
+} from '../materials/materials.controller.js';
+import {
+  EquipmentRateCardsController,
+  LaborCategoriesController,
+  WorkCategoriesController,
+  WorkItemTemplatesController,
+} from '../norm-library/norm-library.controller.js';
 import { QuotationsController } from '../quotations/quotations.controller.js';
+import { SuppliersController } from '../suppliers/suppliers.controller.js';
 import { TasksController } from '../tasks/tasks.controller.js';
 import { ReferenceDataController } from '../reference-data/reference-data.controller.js';
 import { UsersController } from '../users/users.controller.js';
@@ -73,6 +84,13 @@ describe('findUnprotectedRoutes', () => {
         ProjectsController,
         TasksController,
         QuotationsController,
+        SuppliersController,
+        MaterialCategoriesController,
+        MaterialsController,
+        LaborCategoriesController,
+        EquipmentRateCardsController,
+        WorkCategoriesController,
+        WorkItemTemplatesController,
         DashboardController,
       ),
     ).resolves.toEqual([]);

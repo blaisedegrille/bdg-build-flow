@@ -1,0 +1,199 @@
+<bf-page-header
+  i18n-title
+  title="Díjtételek"
+  i18n-subtitle
+  subtitle="Munkanemek óradíjai, gépdíjak és munkakategóriák a költségvetésekhez."
+/>
+
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+@if (!showRates()) {
+  <p class="secondary" i18n>A díjak belső költségadatok; megtekintésükhöz nincs jogosultságod.</p>
+}
+
+<mat-tab-group
+  [selectedIndex]="tabIndex()"
+  (selectedIndexChange)="onTab($event)"
+  mat-stretch-tabs="false"
+>
+  <mat-tab i18n-label label="Munkanemek">
+    <div class="tab-toolbar">
+      @if (canManage()) {
+        <button mat-flat-button (click)="openLabor(null)">
+          <mat-icon svgIcon="add" />
+          <ng-container i18n>Új munkanem</ng-container>
+        </button>
+      }
+    </div>
+    <div class="table-card">
+      @if (labor.isLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <div class="table-scroll">
+        <table mat-table [dataSource]="labor.value() ?? []">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef i18n>Munkanem</th>
+            <td mat-cell *matCellDef="let c">
+              <strong>{{ c.name }}</strong>
+              <div class="secondary">{{ c.code }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="rate">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Érvényes óradíj</th>
+            <td mat-cell *matCellDef="let c" class="num">
+              @if (c.currentRate) {
+                {{ c.currentRate | bfMoney }} / óra
+              } @else {
+                <span class="chip warn" i18n>nincs díj</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let c">
+              @if (!c.isActive) {
+                <span class="chip muted" i18n>Inaktív</span>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="laborColumns()"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: laborColumns()"
+            [class.inactive]="!row.isActive"
+            [class.clickable]="canManage()"
+            [attr.tabindex]="canManage() ? 0 : null"
+            (click)="openLabor(row)"
+            (keydown.enter)="openLabor(row)"
+          ></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="empty" [attr.colspan]="laborColumns().length" i18n>Még nincs munkanem.</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </mat-tab>
+
+  <mat-tab i18n-label label="Gépdíjak">
+    <div class="tab-toolbar">
+      @if (canManage() && showRates()) {
+        <button mat-flat-button (click)="openCard(null)">
+          <mat-icon svgIcon="add" />
+          <ng-container i18n>Új gépdíj</ng-container>
+        </button>
+      }
+    </div>
+    <div class="table-card">
+      @if (cards.isLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <div class="table-scroll">
+        <table mat-table [dataSource]="cards.value() ?? []">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef i18n>Gép, eszköz</th>
+            <td mat-cell *matCellDef="let c">
+              <strong>{{ c.name }}</strong>
+              <div class="secondary">{{ c.code }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="rate">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Díj</th>
+            <td mat-cell *matCellDef="let c" class="num">
+              {{ c.rate | bfMoney: c.currency }} / {{ basisLabels[c.rateBasis] }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="basis">
+            <th mat-header-cell *matHeaderCellDef i18n>Elszámolás</th>
+            <td mat-cell *matCellDef="let c">/ {{ basisLabels[c.rateBasis] }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let c">
+              @if (!c.isActive) {
+                <span class="chip muted" i18n>Inaktív</span>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="cardColumns()"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: cardColumns()"
+            [class.inactive]="!row.isActive"
+            [class.clickable]="canManage() && showRates()"
+            [attr.tabindex]="canManage() && showRates() ? 0 : null"
+            (click)="openCard(row)"
+            (keydown.enter)="openCard(row)"
+          ></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="empty" [attr.colspan]="cardColumns().length" i18n>Még nincs gépdíj.</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </mat-tab>
+
+  <mat-tab i18n-label label="Munkakategóriák">
+    <div class="tab-toolbar">
+      @if (canManage()) {
+        <button mat-flat-button (click)="openCategory(null)">
+          <mat-icon svgIcon="add" />
+          <ng-container i18n>Új munkakategória</ng-container>
+        </button>
+      }
+    </div>
+    <div class="table-card">
+      @if (categories.isLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <div class="table-scroll">
+        <table mat-table [dataSource]="categoryRows()">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef i18n>Kategória</th>
+            <td mat-cell *matCellDef="let o">
+              <span class="indent" [style.width.px]="o.depth * 24"></span>
+              <strong>{{ o.node.code }}</strong> {{ o.node.name }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="templates">
+            <th mat-header-cell *matHeaderCellDef class="num" i18n>Normatételek</th>
+            <td mat-cell *matCellDef="let o" class="num">{{ o.node.templateCount }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let o" class="actions">
+              @if (!o.node.isActive) {
+                <span class="chip muted" i18n>Inaktív</span>
+              }
+              @if (canManage() && o.node.templateCount === 0) {
+                <button
+                  mat-icon-button
+                  (click)="removeCategory($event, o.node)"
+                  i18n-aria-label
+                  aria-label="Törlés"
+                >
+                  <mat-icon svgIcon="delete" />
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="categoryColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: categoryColumns"
+            [class.inactive]="!row.node.isActive"
+            [class.clickable]="canManage()"
+            [attr.tabindex]="canManage() ? 0 : null"
+            (click)="openCategory(row.node)"
+            (keydown.enter)="openCategory(row.node)"
+          ></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="empty" [attr.colspan]="categoryColumns.length" i18n>
+              Még nincs munkakategória.
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </mat-tab>
+</mat-tab-group>

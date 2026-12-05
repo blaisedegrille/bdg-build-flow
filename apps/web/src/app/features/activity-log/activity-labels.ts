@@ -11,6 +11,12 @@ export const ENTITY_TYPE_LABELS: Record<string, string> = {
   project_phase: $localize`Munkafázisok`,
   task: $localize`Feladatok`,
   note: $localize`Jegyzetek`,
+  quotation: $localize`Ajánlatok`,
+  supplier: $localize`Szállítók`,
+  material: $localize`Anyagok`,
+  labor_category: $localize`Munkanemek`,
+  equipment_rate_card: $localize`Gépdíjak`,
+  work_item_template: $localize`Normatételek`,
 };
 
 /** Readable names of logged fields; unknown fields show their key. */
@@ -80,6 +86,27 @@ export const FIELD_LABELS: Record<string, string> = {
   assigneeIds: $localize`Felelősök`,
   body: $localize`Szöveg`,
   isPinned: $localize`Kitűzve`,
+  kind: $localize`Típus`,
+  contactName: $localize`Kapcsolattartó`,
+  sku: $localize`Cikkszám`,
+  category: $localize`Kategória`,
+  unit: $localize`Egység`,
+  isStockTracked: $localize`Készleten tartott`,
+  defaultSupplier: $localize`Alapértelmezett szállító`,
+  currentPurchasePrice: $localize`Beszerzési ár`,
+  defaultSellingPrice: $localize`Eladási ár`,
+  purchasePrice: $localize`Beszerzési ár`,
+  sellingPrice: $localize`Eladási ár`,
+  minStockLevel: $localize`Minimum készlet`,
+  hourlyRate: $localize`Óradíj`,
+  rate: $localize`Díj`,
+  rateBasis: $localize`Elszámolás`,
+  code: $localize`Kód`,
+  workCategory: $localize`Munkakategória`,
+  additionalUnitCost: $localize`Egyéb költség / egység`,
+  materials: $localize`Anyagnormák`,
+  labor: $localize`Munkaerő-normák`,
+  equipment: $localize`Gépnormák`,
 };
 
 const MAX_VALUE_LENGTH = 80;

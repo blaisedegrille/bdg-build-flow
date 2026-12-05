@@ -50,6 +50,29 @@ export const routes: Routes = [
           import('./features/customers/customers.routes').then((m) => m.CUSTOMERS_ROUTES),
       },
       {
+        path: 'materials',
+        canMatch: [permissionGuard('inventory.read')],
+        loadChildren: () =>
+          import('./features/catalog/catalog.routes').then((m) => m.MATERIALS_ROUTES),
+      },
+      {
+        path: 'suppliers',
+        canMatch: [permissionGuard('suppliers.read')],
+        loadChildren: () =>
+          import('./features/catalog/catalog.routes').then((m) => m.SUPPLIERS_ROUTES),
+      },
+      {
+        path: 'norm-library',
+        canMatch: [permissionGuard('cost-estimation.read')],
+        loadChildren: () =>
+          import('./features/catalog/catalog.routes').then((m) => m.NORM_LIBRARY_ROUTES),
+      },
+      {
+        path: 'rates',
+        canMatch: [permissionGuard('cost-estimation.read')],
+        loadChildren: () => import('./features/catalog/catalog.routes').then((m) => m.RATES_ROUTES),
+      },
+      {
         path: 'employees',
         canMatch: [permissionGuard('employees.read')],
         loadChildren: () =>

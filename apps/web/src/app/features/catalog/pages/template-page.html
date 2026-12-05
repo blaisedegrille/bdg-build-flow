@@ -1,0 +1,253 @@
+<a mat-button routerLink="/norm-library" class="back">
+  <mat-icon svgIcon="arrow_back" />
+  <ng-container i18n>Normagyűjtemény</ng-container>
+</a>
+@if (template.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (template.error()) {
+  <p class="alert" role="alert" i18n>A normatétel nem található, vagy nem tölthető be.</p>
+}
+
+@if (isNew() || template.value()) {
+  @let t = template.value();
+  <bf-page-header
+    [title]="t ? t.code + ' ' + t.name : newTitle"
+    [subtitle]="t?.workCategory ? t!.workCategory!.code + ' ' + t!.workCategory!.name : ''"
+  >
+    @if (canManage()) {
+      @if (t) {
+        <button mat-stroked-button (click)="remove(t)" i18n>Törlés</button>
+      }
+      <button
+        mat-flat-button
+        (click)="save()"
+        [disabled]="saving() || (!form.dirty && !isNew())"
+        i18n
+      >
+        Mentés
+      </button>
+    }
+  </bf-page-header>
+  @if (saving()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (formError()) {
+    <p class="alert" role="alert">{{ formError() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="card">
+      <div class="head">
+        <mat-form-field>
+          <mat-label i18n>Kód</mat-label>
+          <input matInput formControlName="code" placeholder="42-001" />
+          @if (form.controls.code.hasError('pattern')) {
+            <mat-error i18n>Betű, szám, . _ - /</mat-error>
+          } @else if (form.controls.code.hasError('server')) {
+            <mat-error>{{ form.controls.code.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field class="name">
+          <mat-label i18n>Megnevezés</mat-label>
+          <input
+            matInput
+            formControlName="name"
+            i18n-placeholder
+            placeholder="pl. Padlóburkolás 60×60 lappal"
+          />
+          @if (form.controls.name.hasError('required')) {
+            <mat-error i18n>Kötelező.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n>Egység</mat-label>
+          <mat-select formControlName="unitId">
+            @for (u of units(); track u.id) {
+              <mat-option [value]="u.id">{{ u.name }} ({{ u.symbol }})</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.unitId.hasError('required')) {
+            <mat-error i18n>Kötelező.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field class="wide2">
+          <mat-label i18n>Munkakategória</mat-label>
+          <mat-select formControlName="workCategoryId">
+            <mat-option [value]="null" i18n>Nincs</mat-option>
+            @for (o of categoryOptions(); track o.node.id) {
+              <mat-option [value]="o.node.id">{{ o.path }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n>Egyéb költség / egység</mat-label>
+          <input matInput formControlName="additionalUnitCost" inputmode="decimal" />
+          <span matTextSuffix>Ft</span>
+        </mat-form-field>
+        <mat-form-field class="full">
+          <mat-label i18n>Leírás (a költségvetésbe kerül)</mat-label>
+          <textarea matInput formControlName="description" rows="2"></textarea>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <ng-container i18n>Anyagnormák</ng-container>
+        <span class="hint" i18n>egységnyi munkára</span>
+      </h2>
+      @for (line of form.controls.materials.controls; track line; let i = $index) {
+        <div class="line material" [formGroup]="line">
+          <bf-material-picker class="pick" [control]="line.controls.material" />
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label i18n>Norma</mat-label>
+            <input matInput formControlName="normQty" inputmode="decimal" />
+            <span matTextSuffix>{{ line.controls.material.value?.unitCode }}</span>
+            @if (line.controls.normQty.invalid) {
+              <mat-error i18n>Pozitív szám</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label i18n>Veszteség</mat-label>
+            <input matInput formControlName="wastePct" inputmode="decimal" />
+            <span matTextSuffix>%</span>
+            @if (line.controls.wastePct.invalid) {
+              <mat-error>0–100</mat-error>
+            }
+          </mat-form-field>
+          <div class="info">
+            @if (line.controls.currentPrice.value) {
+              {{ line.controls.currentPrice.value | bfMoney }}
+            }
+          </div>
+          @if (canManage()) {
+            <button
+              mat-icon-button
+              type="button"
+              (click)="removeLine(form.controls.materials, i)"
+              i18n-aria-label
+              aria-label="Sor törlése"
+            >
+              <mat-icon svgIcon="delete" />
+            </button>
+          }
+        </div>
+      } @empty {
+        <p class="secondary" i18n>Nincs anyagnorma.</p>
+      }
+      @if (canManage()) {
+        <button mat-button type="button" (click)="addMaterial()">
+          <mat-icon svgIcon="add" />
+          <ng-container i18n>Anyag</ng-container>
+        </button>
+      }
+    </section>
+
+    <div class="pair">
+      <section class="card">
+        <h2>
+          <ng-container i18n>Munkaerő-normák</ng-container>
+          <span class="hint" i18n>óra / egység</span>
+        </h2>
+        @for (line of form.controls.labor.controls; track line; let i = $index) {
+          <div class="line" [formGroup]="line">
+            <mat-form-field subscriptSizing="dynamic" class="grow">
+              <mat-label i18n>Munkanem</mat-label>
+              <mat-select formControlName="laborCategoryId">
+                @for (c of labor(); track c.id) {
+                  <mat-option [value]="c.id" [disabled]="!c.isActive">{{ c.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic" class="small">
+              <mat-label i18n>Óra</mat-label>
+              <input matInput formControlName="normHours" inputmode="decimal" />
+              @if (line.controls.normHours.invalid) {
+                <mat-error i18n>Pozitív szám</mat-error>
+              }
+            </mat-form-field>
+            @if (canManage()) {
+              <button
+                mat-icon-button
+                type="button"
+                (click)="removeLine(form.controls.labor, i)"
+                i18n-aria-label
+                aria-label="Sor törlése"
+              >
+                <mat-icon svgIcon="delete" />
+              </button>
+            }
+          </div>
+        } @empty {
+          <p class="secondary" i18n>Nincs munkaerő-norma.</p>
+        }
+        @if (canManage()) {
+          <button mat-button type="button" (click)="addLabor()">
+            <mat-icon svgIcon="add" />
+            <ng-container i18n>Munkanem</ng-container>
+          </button>
+        }
+      </section>
+
+      <section class="card">
+        <h2 i18n>Gépek, eszközök</h2>
+        @for (line of form.controls.equipment.controls; track line; let i = $index) {
+          <div class="line" [formGroup]="line">
+            <mat-form-field subscriptSizing="dynamic" class="grow">
+              <mat-label i18n>Gép</mat-label>
+              <mat-select formControlName="rateCardId">
+                @for (c of cards(); track c.id) {
+                  <mat-option [value]="c.id" [disabled]="!c.isActive">{{ c.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic" class="small">
+              <mat-label>{{ cardBasis(line.controls.rateCardId.value) || '–' }}</mat-label>
+              <input matInput formControlName="usageNorm" inputmode="decimal" />
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic" class="mode">
+              <mat-label i18n>Elszámolás</mat-label>
+              <mat-select formControlName="usageMode">
+                @for (m of usageModes; track m) {
+                  <mat-option [value]="m">{{ usageLabels[m] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            @if (canManage()) {
+              <button
+                mat-icon-button
+                type="button"
+                (click)="removeLine(form.controls.equipment, i)"
+                i18n-aria-label
+                aria-label="Sor törlése"
+              >
+                <mat-icon svgIcon="delete" />
+              </button>
+            }
+          </div>
+        } @empty {
+          <p class="secondary" i18n>Nincs gépnorma.</p>
+        }
+        @if (canManage()) {
+          <button mat-button type="button" (click)="addEquipment()">
+            <mat-icon svgIcon="add" />
+            <ng-container i18n>Gép</ng-container>
+          </button>
+        }
+      </section>
+    </div>
+
+    <section class="card">
+      <mat-form-field class="full">
+        <mat-label i18n>Belső megjegyzés</mat-label>
+        <textarea matInput formControlName="notes" rows="2"></textarea>
+      </mat-form-field>
+      @if (t) {
+        <mat-slide-toggle formControlName="isActive" i18n
+          >Aktív (választható új költségvetésben)</mat-slide-toggle
+        >
+      }
+    </section>
+  </form>
+}
