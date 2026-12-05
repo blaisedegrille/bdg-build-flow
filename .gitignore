@@ -29,3 +29,6 @@ Thumbs.db
 !.vscode/extensions.json
 !.vscode/launch.json
 !.vscode/tasks.json
+
+# Backups made by deploy/scripts/backup.sh
+deploy/backups/

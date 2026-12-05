@@ -71,34 +71,44 @@ works: browsers then refuse plain HTTP for a year.
 ## Upgrading
 
 ```bash
-git pull                                          # or check out the release tag
-docker compose -f deploy/compose.yaml up -d --build
+git pull                     # or: git checkout <release tag>
+deploy/scripts/upgrade.sh    # backup → build → migrate → restart
 ```
 
-`migrate` runs again and applies only new migrations; the API restarts after it succeeds. If a
-migration fails, the old API container keeps its state and the new one does not start: check
-`docker compose -f deploy/compose.yaml logs migrate`. Back up before every upgrade.
+The app keeps running while the new images build. Migrations run before the new API
+starts; if one fails, the script stops, the old containers keep serving and the backup it
+just took is the way back. Skip that backup with `SKIP_BACKUP=1` only if you have a fresh one.
 
 ## Backup and restore
 
-Back up both the database and the file storage volume.
+`deploy/scripts/backup.sh [dir]` writes the database (`pg_dump` custom format) and the
+uploaded files (tar) to `dir` (default `deploy/backups/`), checks that the dump is
+readable, and deletes this installation's backups older than `BACKUP_KEEP_DAYS` (14).
+It is safe to run while the app is in use. Run it daily from cron and copy the folder
+**off the host** (another disk, NAS or cloud storage). A backup on the same disk does not
+survive a disk failure.
 
-```bash
-P=buildflow   # COMPOSE_PROJECT_NAME
-# Database (custom format, compressed)
-docker compose -f deploy/compose.yaml exec -T db pg_dump -U postgres -Fc buildflow > buildflow-$(date +%F).dump
-# Files
-docker run --rm -v ${P}_storage:/data:ro -v "$PWD":/backup alpine tar czf /backup/storage-$(date +%F).tgz -C /data .
+```text
+30 2 * * * /srv/buildflow/app/deploy/scripts/backup.sh /srv/backups >> /var/log/buildflow-backup.log 2>&1
 ```
 
-Restore into a fresh installation (after `up` has created the empty database):
+To restore, on a working installation (`deploy/.env` set, started once):
 
 ```bash
-docker compose -f deploy/compose.yaml stop api web
-docker compose -f deploy/compose.yaml exec -T db pg_restore -U postgres -d buildflow --clean --if-exists < buildflow-YYYY-MM-DD.dump
-docker run --rm -v ${P}_storage:/data -v "$PWD":/backup alpine tar xzf /backup/storage-YYYY-MM-DD.tgz -C /data
-docker compose -f deploy/compose.yaml start api web
+deploy/scripts/restore.sh /srv/backups/buildflow-20261205-023000.dump
 ```
+
+The script asks for the installation name to confirm, then:
+
+1. Stops the app.
+2. Restores the database in a single transaction, so a failure leaves the old data in place.
+3. Replaces the files.
+4. Starts the app again. A backup from an older version gets the newer migrations.
+
+Test a restore on a spare machine now and then: a backup that was never restored is a hope.
+
+All three scripts use `deploy/.env`. For another installation, set
+`BUILDFLOW_ENV=/srv/buildflow/acme.env`.
 
 ## Several installations on one host
 
