@@ -141,7 +141,9 @@ function itemRange(i: CalendarItem): { start: string; end: string } {
                 [class.out]="d.slice(0, 7) !== month()"
                 [class.today]="d === today"
                 [class.clickable]="canManage()"
+                [attr.tabindex]="canManage() ? 0 : -1"
                 (click)="canManage() && create(d)"
+                (keydown.enter)="canManage() && create(d)"
               >
                 <span class="num">{{ +d.slice(8) }}</span>
               </div>
