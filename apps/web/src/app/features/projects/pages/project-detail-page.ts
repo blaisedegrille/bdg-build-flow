@@ -127,7 +127,7 @@ export class ProjectDetailPage {
       params
         ? this.tasksApi.list({
             page: 1,
-            pageSize: 200,
+            pageSize: 100,
             sort: 'dueDate',
             filters: { projectId: params, status: 'all' },
           })

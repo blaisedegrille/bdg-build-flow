@@ -42,6 +42,17 @@ export async function mockApi(page: Page, ...overrides: MockResponse[]): Promise
     const request = route.request();
     calls.push(request);
     const url = request.url();
+    // Like the real API (MAX_PAGE_SIZE): a page larger than 100 is a 400, not an empty list.
+    const pageSize = Number(new URL(url).searchParams.get('pageSize') ?? 0);
+    if (pageSize > 100) {
+      unmatched.push(`${request.method()} ${url} (pageSize above 100)`);
+      await route.fulfill({
+        status: 400,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ title: 'Validation failed', status: 400 }),
+      });
+      return;
+    }
     const mock = [...extra, ...fixtures].find(
       (m) => url.includes(m.url) && (!m.method || m.method === request.method()),
     );
