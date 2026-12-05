@@ -46,6 +46,18 @@
     </div>
   }
 
+  @if (attention(s); as items) {
+    <div class="attention">
+      @for (a of items; track a.label) {
+        <a class="chip" [routerLink]="a.link" [queryParams]="a.query">
+          <mat-icon [svgIcon]="a.icon" />
+          <strong>{{ a.count }}</strong>
+          <span>{{ a.label }}</span>
+        </a>
+      }
+    </div>
+  }
+
   <div class="layout">
     <div>
       @if (s.projects) {
@@ -73,6 +85,83 @@
           />
         </section>
       }
+      @if (s.finance; as f) {
+        <section class="card">
+          <h2>
+            <ng-container i18n>Bevétel és kiadás</ng-container>
+            <a mat-button routerLink="/reports/monthly-finance" i18n>Riport</a>
+          </h2>
+          <div class="bars" role="img" [attr.aria-label]="barsLabel(f.months)">
+            @for (m of f.months; track m.month) {
+              <div class="month">
+                <div class="pair">
+                  <span
+                    class="bar revenue"
+                    [style.height.%]="m.revenueShare"
+                    [title]="money(m.revenue)"
+                  ></span>
+                  <span
+                    class="bar expenses"
+                    [style.height.%]="m.expensesShare"
+                    [title]="money(m.expenses)"
+                  ></span>
+                </div>
+                <span class="secondary">{{ monthName(m.month) }}</span>
+              </div>
+            }
+          </div>
+          <div class="legend secondary">
+            <span
+              ><i class="dot revenue"></i><ng-container i18n>Számlázott (nettó)</ng-container></span
+            >
+            <span
+              ><i class="dot expenses"></i><ng-container i18n>Kiadás (nettó)</ng-container></span
+            >
+          </div>
+          <div class="figures">
+            <a routerLink="/reports/receivables">
+              <span class="secondary" i18n>Kintlévőség</span>
+              <strong>{{ money(f.receivables) }}</strong>
+            </a>
+            <a routerLink="/invoices" [class.warn]="f.overdueInvoiceCount > 0">
+              <span class="secondary" i18n>Ebből lejárt ({{ f.overdueInvoiceCount }} számla)</span>
+              <strong>{{ money(f.overdueReceivables) }}</strong>
+            </a>
+          </div>
+        </section>
+      }
+      @if (s.quotations; as q) {
+        <section class="card">
+          <h2>
+            <ng-container i18n>Ajánlatok</ng-container>
+            <a mat-button routerLink="/reports/pending-quotations" i18n>Függők</a>
+          </h2>
+          <div class="figures">
+            <div>
+              <span class="secondary" i18n>Válaszra vár ({{ q.pendingCount }})</span>
+              <strong>{{ money(q.pendingValue) }}</strong>
+            </div>
+            <div>
+              <span class="secondary" i18n
+                >Elfogadva e hónapban ({{ q.acceptedThisMonthCount }})</span
+              >
+              <strong>{{ money(q.acceptedThisMonthValue) }}</strong>
+            </div>
+          </div>
+          @for (x of q.pending; track x.id) {
+            <a class="row" [routerLink]="['/quotations', x.id]">
+              <span class="grow">
+                <strong>{{ x.quotationNo }}</strong> · {{ x.customerName }}
+                <span class="secondary block">{{ x.title }}</span>
+              </span>
+              <span class="num">
+                {{ money(x.netTotal) }}
+                <span class="secondary block">{{ waiting(x.sentOn) }}</span>
+              </span>
+            </a>
+          }
+        </section>
+      }
     </div>
     @if (s.tasks) {
       <aside>
@@ -89,6 +178,47 @@
             (tick)="toggleTask($event)"
           />
         </section>
+        @if (s.agenda; as agenda) {
+          <section class="card">
+            <h2>
+              <ng-container i18n>A következő 7 nap</ng-container>
+              <a mat-button routerLink="/calendar" [queryParams]="{ view: 'list' }" i18n>Naptár</a>
+            </h2>
+            @for (e of agenda; track e.id) {
+              <a class="row" routerLink="/calendar" [queryParams]="{ view: 'list' }">
+                <span class="when">{{ when(e.start, e.allDay) }}</span>
+                <span class="grow">
+                  {{ e.title }}
+                  @if (e.project) {
+                    <span class="secondary block"
+                      >{{ e.project.projectNo }} · {{ e.project.name }}</span
+                    >
+                  }
+                </span>
+              </a>
+            } @empty {
+              <p class="secondary" i18n>Nincs bejegyzés.</p>
+            }
+          </section>
+        }
+        @if (s.activity; as activity) {
+          <section class="card">
+            <h2>
+              <ng-container i18n>Legutóbbi változások</ng-container>
+              <a mat-button routerLink="/admin/activity-log" i18n>Napló</a>
+            </h2>
+            @for (a of activity; track a.id) {
+              <div class="row">
+                <span class="grow">
+                  {{ a.summary }}
+                  <span class="secondary block">
+                    {{ a.actor?.fullName ?? '' }} · {{ when(a.occurredAt, false) }}
+                  </span>
+                </span>
+              </div>
+            }
+          </section>
+        }
       </aside>
     }
   </div>

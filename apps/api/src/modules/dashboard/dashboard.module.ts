@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { DashboardSummary, ItemResponse } from '@buildflow/contracts';
 import { AuthenticatedOnly, CurrentAuthUser } from '../access-control/access.decorators.js';
 import type { AuthUser } from '../access-control/auth-user.js';
+import { CalendarModule } from '../calendar/calendar.module.js';
 import { TasksModule } from '../tasks/tasks.module.js';
 import { DashboardService } from './dashboard.service.js';
 
@@ -21,7 +22,7 @@ export class DashboardController {
 }
 
 @Module({
-  imports: [TasksModule],
+  imports: [TasksModule, CalendarModule],
   controllers: [DashboardController],
   providers: [DashboardService],
 })

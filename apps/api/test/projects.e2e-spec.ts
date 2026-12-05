@@ -233,6 +233,9 @@ describe('customers, projects, tasks and project access (e2e)', () => {
     expect(dashboard.tasks.mine.map((x: { id: string }) => x.id)).toEqual([
       assignedTask.body.data.id,
     ]);
+    // Company-wide money and sales figures stay hidden from a worker.
+    expect(dashboard.finance).toBeNull();
+    expect(dashboard.quotations).toBeNull();
   });
 
   it('keeps a task phase inside its project', async () => {
