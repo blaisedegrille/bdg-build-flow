@@ -25,6 +25,7 @@ import { InvoicesModule } from './modules/invoices/invoices.module.js';
 import { CalendarModule } from './modules/calendar/calendar.module.js';
 import { DocumentsModule } from './modules/documents/documents.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 import { QuotationsModule } from './modules/quotations/quotations.module.js';
 import { SuppliersModule } from './modules/suppliers/suppliers.module.js';
 import { ReferenceDataModule } from './modules/reference-data/reference-data.module.js';
@@ -66,6 +67,7 @@ import { PlatformModule } from './platform/platform.module.js';
     CalendarModule,
     DocumentsModule,
     NotificationsModule,
+    ReportsModule,
     DashboardModule,
   ],
 })
