@@ -9,6 +9,7 @@ import type { AuthUser } from '../access-control/auth-user.js';
 import { ProjectAccessPolicy } from '../access-control/project-access.policy.js';
 import { RequestContext } from '../access-control/request-context.js';
 import { ActivityLogService, diffChanges } from '../activity-log/activity-log.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { checkPeriod } from '../projects/projects.service.js';
 import { rankBetween, spreadRanks } from './board-rank.js';
 import {
@@ -110,6 +111,7 @@ export class TasksService {
     private readonly access: ProjectAccessPolicy,
     private readonly context: RequestContext,
     private readonly activity: ActivityLogService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private query<T>(sql: string, params: unknown[] = []): Promise<T> {
@@ -245,6 +247,7 @@ export class TasksService {
       projectId,
       summary: `Új feladat: ${task.title}`,
     });
+    await this.notifyAssigned(task, assigneeIds);
     return task;
   }
 
@@ -319,7 +322,27 @@ export class TasksService {
       summary: `Feladat módosítva: ${after.title}`,
       changes: diffChanges(taskSnapshot(before), taskSnapshot(after)),
     });
+    if (dto.assigneeIds) {
+      const had = new Set(before.assignees.map((a) => a.id));
+      await this.notifyAssigned(
+        after,
+        dto.assigneeIds.filter((e) => !had.has(e)),
+      );
+    }
     return after;
+  }
+
+  /** Tells newly assigned people (not the one who assigned them). */
+  private async notifyAssigned(task: Task, employeeIds: string[]): Promise<void> {
+    if (task.status === 'completed' || task.status === 'cancelled') return;
+    await this.notifications.toEmployees(employeeIds, {
+      type: 'task.assigned',
+      title: `Új feladat: ${task.title}`,
+      body: task.project ? `${task.project.projectNo} · ${task.project.name}` : null,
+      entityType: 'task',
+      entityId: task.id,
+      projectId: task.project?.id ?? null,
+    });
   }
 
   @Transactional()

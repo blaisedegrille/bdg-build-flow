@@ -61,6 +61,7 @@ describe('task visibility', () => {
     new ProjectAccessPolicy({} as never),
     {} as never,
     {} as never,
+    {} as never,
   );
   const user = (permissions: AuthUser['permissions'], employeeId: string | null): AuthUser => ({
     id: 'u',

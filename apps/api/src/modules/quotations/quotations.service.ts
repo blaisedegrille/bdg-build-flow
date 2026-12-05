@@ -28,6 +28,7 @@ import { ProjectAccessPolicy } from '../access-control/project-access.policy.js'
 import { RequestContext } from '../access-control/request-context.js';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import { FileStorageService } from '../files/file-storage.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { NumberingService } from '../numbering/numbering.service.js';
 import { PdfRenderer } from '../pdf/pdf-renderer.js';
 import { ProjectSetupService } from '../project-setup/project-setup.service.js';
@@ -249,6 +250,7 @@ export class QuotationsService {
     private readonly activity: ActivityLogService,
     private readonly numbering: NumberingService,
     private readonly files: FileStorageService,
+    private readonly notifications: NotificationsService,
     private readonly pdf: PdfRenderer,
     private readonly projectSetup: ProjectSetupService,
   ) {}
@@ -832,7 +834,20 @@ export class QuotationsService {
           ? `Ajánlat elfogadva: ${h.quotation_no}`
           : `Ajánlat elutasítva: ${h.quotation_no}`,
     });
-    return this.load(await this.header(user, id, 'quotations.read'));
+    const after = await this.header(user, id, 'quotations.read');
+    // Whoever prepared the quotation hears the customer's answer.
+    await this.notifications.toUsers([h.created_by], {
+      type: 'quotation.decided',
+      title:
+        dto.decision === 'accepted'
+          ? `Elfogadták: ${h.quotation_no}`
+          : `Elutasították: ${h.quotation_no}`,
+      body: `${h.customer_name} · ${h.title}`,
+      entityType: 'quotation',
+      entityId: id,
+      projectId: after.project_id,
+    });
+    return this.load(after);
   }
 
   /** Cancels the current draft. A never-sent quotation is better deleted. */

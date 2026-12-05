@@ -20,6 +20,7 @@ import { ProjectAccessPolicy } from '../access-control/project-access.policy.js'
 import { RequestContext } from '../access-control/request-context.js';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import { CostLedgerService } from '../cost-ledger/cost-ledger.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { NumberingService } from '../numbering/numbering.service.js';
 import { hoursBetween, isEditable, lineCost } from './work-report-rules.js';
 import type { ReasonDto, SaveWorkReportDto, WorkReportQueryDto } from './work-reports.dto.js';
@@ -98,6 +99,7 @@ export class WorkReportsService {
     private readonly activity: ActivityLogService,
     private readonly ledger: CostLedgerService,
     private readonly numbering: NumberingService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private query<T>(sql: string, params: unknown[] = []): Promise<T> {
@@ -445,6 +447,7 @@ export class WorkReportsService {
       projectId: w.project_id,
       summary: `${w.report_no} jóváhagyva, ${toFixedString(total)} Ft költség könyvelve`,
     });
+    await this.notifyAuthor(w, 'work_report.approved', `Jóváhagyva: ${w.report_no}`, null);
     return this.get(user, id);
   }
 
@@ -469,6 +472,12 @@ export class WorkReportsService {
       projectId: w.project_id,
       summary: `${w.report_no} visszaküldve: ${dto.reason.trim()}`,
     });
+    await this.notifyAuthor(
+      w,
+      'work_report.rejected',
+      `Visszaküldve: ${w.report_no}`,
+      dto.reason.trim(),
+    );
     return this.get(user, id);
   }
 
@@ -540,6 +549,35 @@ export class WorkReportsService {
     }
   }
 
+  /** The person who submitted the report and the one who wrote it. */
+  private async notifyAuthor(
+    w: Locked,
+    type: 'work_report.approved' | 'work_report.rejected',
+    title: string,
+    body: string | null,
+  ): Promise<void> {
+    const [row] = await this.query<{ submitted_by: string | null }[]>(
+      'SELECT submitted_by FROM work_reports WHERE id = $1',
+      [w.id],
+    );
+    await this.notifications.toUsers([row?.submitted_by, w.created_by], {
+      type,
+      title,
+      body: body ?? (await this.projectLabel(w.project_id)),
+      entityType: 'work_report',
+      entityId: w.id,
+      projectId: w.project_id,
+    });
+  }
+
+  private async projectLabel(projectId: string): Promise<string | null> {
+    const [p] = await this.query<{ label: string }[]>(
+      "SELECT project_no || ' · ' || name AS label FROM projects WHERE id = $1",
+      [projectId],
+    );
+    return p?.label ?? null;
+  }
+
   private async submitLocked(w: Locked, entryCount: number): Promise<void> {
     if (entryCount === 0) {
       throw new ValidationProblem([
@@ -557,6 +595,14 @@ export class WorkReportsService {
       entityId: w.id,
       projectId: w.project_id,
       summary: `${w.report_no} beküldve jóváhagyásra`,
+    });
+    await this.notifications.toPermission('work-reports.approve', {
+      type: 'work_report.submitted',
+      title: `Jóváhagyásra vár: ${w.report_no}`,
+      body: await this.projectLabel(w.project_id),
+      entityType: 'work_report',
+      entityId: w.id,
+      projectId: w.project_id,
     });
   }
 

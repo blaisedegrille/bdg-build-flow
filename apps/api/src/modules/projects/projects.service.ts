@@ -25,6 +25,7 @@ import type { AuthUser } from '../access-control/auth-user.js';
 import { ProjectAccessPolicy } from '../access-control/project-access.policy.js';
 import { RequestContext } from '../access-control/request-context.js';
 import { ActivityLogService, diffChanges } from '../activity-log/activity-log.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { NumberingService } from '../numbering/numbering.service.js';
 import {
   type AddProjectMemberDto,
@@ -138,6 +139,7 @@ export class ProjectsService {
     private readonly context: RequestContext,
     private readonly activity: ActivityLogService,
     private readonly numbering: NumberingService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private query<T>(sql: string, params: unknown[] = []): Promise<T> {
@@ -419,6 +421,23 @@ export class ProjectsService {
       projectId: id,
       summary: `${before.projectNo}: ${before.status.name} → ${status.name}`,
     });
+    // The project's manager and members.
+    const people = await this.query<{ employee_id: string }[]>(
+      `SELECT manager_employee_id AS employee_id FROM projects WHERE id = $1 AND manager_employee_id IS NOT NULL
+       UNION SELECT employee_id FROM project_members WHERE project_id = $1`,
+      [id],
+    );
+    await this.notifications.toEmployees(
+      people.map((p) => p.employee_id),
+      {
+        type: 'project.status_changed',
+        title: `${before.projectNo} ${before.name}: ${status.name}`,
+        body: `${before.status.name} → ${status.name}`,
+        entityType: 'project',
+        entityId: id,
+        projectId: id,
+      },
+    );
     return this.load(id);
   }
 

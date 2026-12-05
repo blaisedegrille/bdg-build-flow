@@ -6,6 +6,7 @@ import type { AuthUser } from '../access-control/auth-user.js';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import type { ChecklistItemDto, TaskCommentDto, UpdateChecklistItemDto } from './tasks.dto.js';
 import { TasksService } from './tasks.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 interface ItemRow {
   id: string;
@@ -37,6 +38,7 @@ export class TaskDetailsService {
     private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,
     private readonly tasks: TasksService,
     private readonly activity: ActivityLogService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private query<T>(sql: string, params: unknown[] = []): Promise<T> {
@@ -116,6 +118,24 @@ export class TaskDetailsService {
       projectId: task.project?.id ?? null,
       summary: `Hozzászólás: ${task.title}`,
     });
+    // The assignees and whoever created the task hear about it.
+    const [creator] = await this.query<{ created_by: string | null }[]>(
+      'SELECT created_by FROM tasks WHERE id = $1',
+      [taskId],
+    );
+    const note = {
+      type: 'task.commented' as const,
+      title: `${user.fullName} hozzászólt: ${task.title}`,
+      body: dto.body.trim(),
+      entityType: 'task' as const,
+      entityId: taskId,
+      projectId: task.project?.id ?? null,
+    };
+    await this.notifications.toEmployees(
+      task.assignees.map((a) => a.id),
+      note,
+    );
+    await this.notifications.toUsers([creator?.created_by], note);
     return this.thread(user, taskId);
   }
 

@@ -27,6 +27,7 @@ describe('validateEnv', () => {
       COOKIE_SECURE: true,
       STORAGE_DIR: './storage',
       CHROMIUM_PATH: '/usr/bin/chromium',
+      JOBS_ENABLED: true,
     });
   });
 
