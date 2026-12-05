@@ -64,6 +64,9 @@ import tableView from '@material-symbols/svg-400/outlined/table_view.svg';
 import archive from '@material-symbols/svg-400/outlined/archive.svg';
 import assignment from '@material-symbols/svg-400/outlined/assignment.svg';
 import factCheck from '@material-symbols/svg-400/outlined/fact_check.svg';
+import calendarMonth from '@material-symbols/svg-400/outlined/calendar_month.svg';
+import chevronLeft from '@material-symbols/svg-400/outlined/chevron_left.svg';
+import chevronRight from '@material-symbols/svg-400/outlined/chevron_right.svg';
 import requestPage from '@material-symbols/svg-400/outlined/request_page.svg';
 import receipt from '@material-symbols/svg-400/outlined/receipt.svg';
 
@@ -137,6 +140,9 @@ export const ICONS = {
   assignment,
   fact_check: factCheck,
   request_page: requestPage,
+  calendar_month: calendarMonth,
+  chevron_left: chevronLeft,
+  chevron_right: chevronRight,
   receipt,
 } as const;
 

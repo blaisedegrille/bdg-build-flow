@@ -43,6 +43,12 @@ export const NAVIGATION: NavGroup[] = [
       },
       { path: '/tasks', label: $localize`Feladatok`, icon: 'task_alt', permission: 'tasks.read' },
       {
+        path: '/calendar',
+        label: $localize`Naptár`,
+        icon: 'calendar_month',
+        permission: 'calendar.read',
+      },
+      {
         path: '/work-reports',
         label: $localize`Munkalapok`,
         icon: 'assignment',
