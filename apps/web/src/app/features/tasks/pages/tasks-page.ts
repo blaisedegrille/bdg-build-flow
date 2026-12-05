@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -10,7 +10,9 @@ import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator'
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, Router } from '@angular/router';
 import { type Task, hasPermission } from '@buildflow/contracts';
+import { EMPTY, catchError, distinctUntilChanged, filter, map, switchMap } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { generalErrorMessage } from '../../../core/api/problem';
 import { PAGE_SIZES } from '../../../shared/data/list-query';
@@ -91,6 +93,35 @@ export class TasksPage {
     const error = this.tasks.error();
     return error ? generalErrorMessage(error) : null;
   });
+
+  constructor() {
+    // `?task=<id>` (e.g. from a notification) opens that task once.
+    const router = inject(Router);
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(
+        map((params) => params.get('task')),
+        // Before the filter: the same task can be opened again after the param is cleared.
+        distinctUntilChanged(),
+        filter((id): id is string => !!id),
+        switchMap((id) => {
+          void router.navigate([], {
+            queryParams: { task: null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
+          return this.api.get(id).pipe(
+            catchError((error: unknown) => {
+              this.snackBar.open(generalErrorMessage(error), $localize`Bezárás`, {
+                duration: 8000,
+              });
+              return EMPTY;
+            }),
+          );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe((task) => this.open(task));
+  }
 
   protected setFilter(key: string, value: string): void {
     this.list.update({ filters: { [key]: value } });

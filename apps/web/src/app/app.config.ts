@@ -19,6 +19,8 @@ import { provideSessionRestore } from './core/auth/session.initializer';
 import { provideIcons } from './core/ui/icons';
 import * as authEffects from './store/auth/auth.effects';
 import { authFeature } from './store/auth/auth.feature';
+import * as notificationsEffects from './store/notifications/notifications.effects';
+import { notificationsFeature } from './store/notifications/notifications.feature';
 import { brandingFeature } from './store/branding/branding.feature';
 import { provideBranding } from './core/theming/branding.service';
 
@@ -37,7 +39,8 @@ export const appConfig: ApplicationConfig = {
     provideStore(),
     provideState(authFeature),
     provideState(brandingFeature),
-    provideEffects(authEffects),
+    provideState(notificationsFeature),
+    provideEffects(authEffects, notificationsEffects),
     ...(isDevMode() ? [provideStoreDevtools({ maxAge: 50, connectInZone: false })] : []),
     provideIcons(),
     provideBranding(),

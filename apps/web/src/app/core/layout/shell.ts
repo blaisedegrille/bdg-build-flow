@@ -17,12 +17,14 @@ import { BrandMark } from '../../shared/ui/brand-mark';
 import { AuthActions } from '../../store/auth/auth.actions';
 import { selectPermissions, selectUser } from '../../store/auth/auth.feature';
 import { ThemeService, type ThemePreference } from '../theming/theme.service';
+import { NotificationBell } from './notification-bell';
 import { NAVIGATION } from './navigation';
 
 /** The signed-in frame: menu, top bar and the routed page. */
 @Component({
   selector: 'bf-shell',
   imports: [
+    NotificationBell,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
