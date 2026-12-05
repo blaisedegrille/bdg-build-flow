@@ -51,6 +51,7 @@ import type {
   SaveSectionRequest,
   SaveWorkReportRequest,
   UpdateProjectRequest,
+  UpdateUserRequest,
 } from '@buildflow/contracts';
 
 // ---------------------------------------------------------------- arguments
@@ -65,13 +66,19 @@ const { values } = parseArgs({
     force: { type: 'boolean', default: false },
     /** "Full Name <e-mail>": a full-access (owner) user who also manages the demo projects. */
     user: { type: 'string', multiple: true, default: [] },
+    /** E-mail of a user who already exists: keeps their login, manages the demo projects. */
+    'existing-user': { type: 'string', multiple: true, default: [] },
+    /** Domain of the staff e-mail addresses. Default: the company website's, else demo-domain. */
+    'staff-domain': { type: 'string' },
   },
 });
 if (!values.email || !values.password) {
   process.stderr.write(
     'Usage: seed-demo --email <owner e-mail> --password <owner password> ' +
       '[--url http://127.0.0.1:3001] [--demo-password …] [--demo-domain …] [--force]\n' +
-      '       [--user "Full Name <e-mail>"]…   full-access users who run the demo projects\n',
+      '       [--user "Full Name <e-mail>"]…   full-access users who run the demo projects\n' +
+      '       [--existing-user <e-mail>]…     the same, for users who already exist\n' +
+      '       [--staff-domain alpiszig.hu]   staff e-mail domain (default: the company website)\n',
   );
   process.exit(2);
 }
@@ -92,9 +99,16 @@ const NAMED_USERS: NamedUser[] = (values.user ?? []).map((spec, n) => {
   }
   return { key: `named${n}`, fullName: m[1]!, email: m[2]!.toLowerCase() };
 });
+const EXISTING_USERS = (values['existing-user'] ?? []).map((email, n) => ({
+  key: `existing${n}`,
+  email: email.trim().toLowerCase(),
+}));
+/** Staff e-mail domain, settled after sign-in (see main). */
+let STAFF_DOMAIN = DOMAIN;
 /** Who manages the projects: the named users if given, else the demo project manager. */
-const PM1 = NAMED_USERS[0]?.key ?? 'marta';
-const PM2 = NAMED_USERS[1]?.key ?? PM1;
+const MANAGERS = [...EXISTING_USERS.map((u) => u.key), ...NAMED_USERS.map((u) => u.key)];
+const PM1 = MANAGERS[0] ?? 'marta';
+const PM2 = MANAGERS[1] ?? PM1;
 
 // ---------------------------------------------------------------- HTTP
 
@@ -276,6 +290,36 @@ function newPassword(): string {
 
 async function seedPeople(): Promise<{ email: string; role: string; password: string }[]> {
   log('Employees');
+  if (EXISTING_USERS.length) {
+    const all =
+      await get<{ id: string; email: string; fullName: string; employeeId: string | null }[]>(
+        'users?pageSize=100',
+      );
+    for (const [n, u] of EXISTING_USERS.entries()) {
+      const user =
+        all.find((x) => x.email.toLowerCase() === u.email) ?? fail(`No user ${u.email}.`);
+      if (user.employeeId) {
+        emp[u.key] = user.employeeId;
+        continue;
+      }
+      const body: CreateEmployeeRequest = {
+        fullName: user.fullName,
+        trade: n === 0 ? 'ügyvezető' : 'projektvezető',
+        phone: null,
+        email: u.email,
+        employmentType: 'employee',
+        hiredOn: day(-1500),
+        leftOn: null,
+        notes: null,
+      };
+      emp[u.key] = (await post<Ref>('employees', body)).id;
+      const detail = await get<{ version: number }>(`users/${user.id}`);
+      await call('PATCH', `users/${user.id}`, {
+        version: detail.version,
+        employeeId: emp[u.key],
+      } satisfies UpdateUserRequest);
+    }
+  }
   for (const [n, u] of NAMED_USERS.entries()) {
     const body: CreateEmployeeRequest = {
       fullName: u.fullName,
@@ -298,7 +342,7 @@ async function seedPeople(): Promise<{ email: string; role: string; password: st
       fullName: p.fullName,
       trade: p.trade,
       phone: `+36 30 ${String(1000000 + PEOPLE.indexOf(p) * 137911).slice(0, 3)} ${String(4000 + PEOPLE.indexOf(p) * 731).slice(0, 4)}`,
-      email: `${p.email}@${DOMAIN}`,
+      email: `${p.email}@${STAFF_DOMAIN}`,
       employmentType: p.key === 'zoltan' ? 'contractor' : 'employee',
       hiredOn: day(-900 + PEOPLE.indexOf(p) * 60),
       leftOn: null,
@@ -316,7 +360,7 @@ async function seedPeople(): Promise<{ email: string; role: string; password: st
     employee: string | null;
     name: string;
     password?: string;
-  }[] = NAMED_USERS.length
+  }[] = MANAGERS.length
     ? NAMED_USERS.map((u) => ({
         email: u.email,
         role: 'owner',
@@ -326,13 +370,23 @@ async function seedPeople(): Promise<{ email: string; role: string; password: st
       }))
     : [
         {
-          email: `szabo.marta@${DOMAIN}`,
+          email: `szabo.marta@${STAFF_DOMAIN}`,
           role: 'project_manager',
           employee: emp['marta']!,
           name: 'Szabó Márta',
         },
-        { email: `kiss.bela@${DOMAIN}`, role: 'worker', employee: emp['bela']!, name: 'Kiss Béla' },
-        { email: `feher.judit@${DOMAIN}`, role: 'accountant', employee: null, name: 'Fehér Judit' },
+        {
+          email: `kiss.bela@${STAFF_DOMAIN}`,
+          role: 'worker',
+          employee: emp['bela']!,
+          name: 'Kiss Béla',
+        },
+        {
+          email: `feher.judit@${STAFF_DOMAIN}`,
+          role: 'accountant',
+          employee: null,
+          name: 'Fehér Judit',
+        },
       ];
   const created: { email: string; role: string; password: string }[] = [];
   for (const u of users) {
@@ -364,34 +418,34 @@ async function seedCatalogue(): Promise<void> {
   const suppliers: (CreateSupplierRequest & { key: string })[] = [
     {
       key: 'tuzep',
-      name: 'Dunakeszi Tüzép Kft.',
+      name: 'Szekszárdi Tüzép Kft.',
       kind: 'supplier',
-      taxNumber: '12345678-2-13',
+      taxNumber: '12345678-2-17',
       contactName: 'Molnár Ferenc',
-      phone: '+36 27 555 010',
+      phone: '+36 74 555 010',
       email: `rendeles@tuzep.${DOMAIN}`,
     },
     {
       key: 'csempe',
-      name: 'Csempe Centrum Kft.',
+      name: 'Dél-Dunántúli Csempe Kft.',
       kind: 'supplier',
-      taxNumber: '23456789-2-41',
+      taxNumber: '23456789-2-17',
       contactName: 'Balogh Erika',
-      phone: '+36 1 555 0202',
+      phone: '+36 72 555 0202',
       email: `info@csempe.${DOMAIN}`,
     },
     {
       key: 'gep',
-      name: 'Gépkölcsönző Bt.',
+      name: 'Tolnai Gépkölcsönző Bt.',
       kind: 'rental',
-      taxNumber: '34567890-1-13',
+      taxNumber: '34567890-1-17',
       phone: '+36 30 555 0303',
     },
     {
       key: 'villany',
       name: 'Villszer Kft.',
       kind: 'subcontractor',
-      taxNumber: '45678901-2-13',
+      taxNumber: '45678901-2-17',
       contactName: 'Lakatos Imre',
       phone: '+36 20 555 0404',
     },
@@ -647,9 +701,9 @@ async function seedCustomers(): Promise<void> {
       email: `szabo.peter@${DOMAIN}`,
       phone: '+36 30 987 6543',
       billingAddress: {
-        postalCode: '2092',
-        city: 'Budakeszi',
-        street: 'Fő utca 12.',
+        postalCode: '7100',
+        city: 'Szekszárd',
+        street: 'Kadarka utca 12.',
         country: 'HU',
       },
       contacts: [
@@ -669,9 +723,9 @@ async function seedCustomers(): Promise<void> {
       email: `horvath.eszter@${DOMAIN}`,
       phone: '+36 20 111 2222',
       billingAddress: {
-        postalCode: '2040',
-        city: 'Budaörs',
-        street: 'Szivárvány utca 4.',
+        postalCode: '7150',
+        city: 'Bonyhád',
+        street: 'Perczel Mór utca 31.',
         country: 'HU',
       },
       contacts: [],
@@ -683,9 +737,9 @@ async function seedCustomers(): Promise<void> {
       email: `kovacs.tamas@${DOMAIN}`,
       phone: '+36 70 333 4444',
       billingAddress: {
-        postalCode: '1112',
-        city: 'Budapest',
-        street: 'Menyecske utca 8. 3/12',
+        postalCode: '7030',
+        city: 'Paks',
+        street: 'Dózsa György út 54. 2/7',
         country: 'HU',
       },
       contacts: [],
@@ -696,9 +750,9 @@ async function seedCustomers(): Promise<void> {
       name: 'Németh Anikó',
       phone: '+36 30 555 6666',
       billingAddress: {
-        postalCode: '2120',
-        city: 'Dunakeszi',
-        street: 'Táncsics utca 21.',
+        postalCode: '7144',
+        city: 'Decs',
+        street: 'Kossuth Lajos utca 5.',
         country: 'HU',
       },
       contacts: [],
@@ -706,22 +760,22 @@ async function seedCustomers(): Promise<void> {
     {
       key: 'lakopark',
       type: 'company',
-      name: 'Lakópark Fejlesztő Kft.',
-      taxNumber: '12345678-2-42',
-      email: `iroda@lakopark.${DOMAIN}`,
-      phone: '+36 1 555 1234',
+      name: 'Sió-Lakópark Kft.',
+      taxNumber: '12345678-2-17',
+      email: `iroda@siolakopark.${DOMAIN}`,
+      phone: '+36 74 555 1234',
       billingAddress: {
-        postalCode: '1138',
-        city: 'Budapest',
-        street: 'Váci út 140.',
+        postalCode: '7100',
+        city: 'Szekszárd',
+        street: 'Rákóczi utca 120.',
         country: 'HU',
       },
       contacts: [
         {
           name: 'Varga Ildikó',
           role: 'műszaki vezető',
-          email: `varga.ildiko@lakopark.${DOMAIN}`,
-          phone: '+36 1 555 1234',
+          email: `varga.ildiko@siolakopark.${DOMAIN}`,
+          phone: '+36 74 555 1234',
           isPrimary: true,
         },
       ],
@@ -729,14 +783,14 @@ async function seedCustomers(): Promise<void> {
     {
       key: 'irodahaz',
       type: 'company',
-      name: 'Irodaház Üzemeltető Zrt.',
-      taxNumber: '87654321-2-41',
-      email: `uzemeltetes@irodahaz.${DOMAIN}`,
-      phone: '+36 1 555 9876',
+      name: 'Tolnai Agrár Zrt.',
+      taxNumber: '87654321-2-17',
+      email: `uzemeltetes@tolnaiagrar.${DOMAIN}`,
+      phone: '+36 74 555 9876',
       billingAddress: {
-        postalCode: '1117',
-        city: 'Budapest',
-        street: 'Infopark sétány 3.',
+        postalCode: '7130',
+        city: 'Tolna',
+        street: 'Ipari park 3.',
         country: 'HU',
       },
       contacts: [
@@ -755,7 +809,12 @@ async function seedCustomers(): Promise<void> {
       name: 'Bíró Gergely',
       email: `biro.gergely@${DOMAIN}`,
       phone: '+36 30 444 1290',
-      billingAddress: { postalCode: '2131', city: 'Göd', street: 'Pesti út 87.', country: 'HU' },
+      billingAddress: {
+        postalCode: '7140',
+        city: 'Bátaszék',
+        street: 'Budai utca 87.',
+        country: 'HU',
+      },
       contacts: [
         {
           name: 'Bíró Gergelyné',
@@ -1113,11 +1172,16 @@ async function setStatus(id: string, key: string, comment: string): Promise<void
   await post(`projects/${id}/status`, body);
 }
 
-async function setManager(id: string, key: string): Promise<void> {
+async function setManager(
+  id: string,
+  key: string,
+  more: Omit<UpdateProjectRequest, 'version'> = {},
+): Promise<void> {
   const p = await project(id);
   await call('PATCH', `projects/${id}`, {
     version: p.version,
     managerEmployeeId: emp[key],
+    ...more,
   } satisfies UpdateProjectRequest);
 }
 
@@ -1152,6 +1216,16 @@ async function main(): Promise<void> {
     );
   }
 
+  const company = await get<{ website: string | null; shortName: string | null }>('company');
+  STAFF_DOMAIN =
+    values['staff-domain'] ??
+    (company.website
+      ? new URL(
+          company.website.includes('://') ? company.website : `https://${company.website}`,
+        ).hostname.replace(/^www\./, '')
+      : DOMAIN);
+  log(`Staff e-mail domain: ${STAFF_DOMAIN}`);
+
   await loadReference();
   const users = await seedPeople();
   await seedCatalogue();
@@ -1162,7 +1236,7 @@ async function main(): Promise<void> {
   log('Cost estimates and quotations');
   const bathEst = await estimate(
     {
-      name: 'Fürdőszoba felújítás – Budakeszi',
+      name: 'Fürdőszoba felújítás – Szekszárd',
       customerId: cust['szabo'],
       vatRateId: vat27(),
       notes: 'Kb. 6 m² fürdő, zuhanyzóval.',
@@ -1172,47 +1246,47 @@ async function main(): Promise<void> {
   );
   const bathQ = await quotationFrom(bathEst, {
     detail: 'sections',
-    title: 'Fürdőszoba felújítás – Budakeszi',
+    title: 'Fürdőszoba felújítás – Szekszárd',
   });
   const bath =
     (await decide(bathQ, 'accepted', 'Telefonon elfogadva, szerződés aláírva.')).project ??
     fail('No project from the accepted quotation.');
 
   const roofEst = await estimate(
-    { name: 'Tetőcsere – Budaörs', customerId: cust['horvath'], vatRateId: vat27() },
+    { name: 'Tetőcsere – Bonyhád', customerId: cust['horvath'], vatRateId: vat27() },
     ROOF,
     '12',
   );
-  const roofQ = await quotationFrom(roofEst, { detail: 'items', title: 'Tetőcsere – Budaörs' });
+  const roofQ = await quotationFrom(roofEst, { detail: 'items', title: 'Tetőcsere – Bonyhád' });
   const roof = (await decide(roofQ, 'accepted')).project ?? fail('No project.');
 
   const kitchenEst = await estimate(
-    { name: 'Konyha átalakítás – Budapest XI.', customerId: cust['kovacs'], vatRateId: vat27() },
+    { name: 'Konyha átalakítás – Paks', customerId: cust['kovacs'], vatRateId: vat27() },
     KITCHEN,
     '18',
   );
   const kitchenQ = await quotationFrom(kitchenEst, {
     detail: 'sections',
-    title: 'Konyha átalakítás – Budapest XI.',
+    title: 'Konyha átalakítás – Paks',
   });
   const kitchen = (await decide(kitchenQ, 'accepted')).project ?? fail('No project.');
 
   const officeEst = await estimate(
-    { name: 'Irodaszint festése – 3. emelet', customerId: cust['irodahaz'], vatRateId: vat27() },
+    { name: 'Irodaépület festése – Tolna', customerId: cust['irodahaz'], vatRateId: vat27() },
     OFFICE,
     '10',
   );
   await send(
-    await quotationFrom(officeEst, { detail: 'lump_sum', title: 'Irodaszint festése – 3. emelet' }),
+    await quotationFrom(officeEst, { detail: 'lump_sum', title: 'Irodaépület festése – Tolna' }),
   );
 
   const lostEst = await estimate(
-    { name: 'Lépcsőház felújítás', customerId: cust['lakopark'], vatRateId: vat27() },
+    { name: 'Lépcsőház felújítás – Szekszárd', customerId: cust['lakopark'], vatRateId: vat27() },
     OFFICE,
     '20',
   );
   await decide(
-    await quotationFrom(lostEst, { detail: 'sections', title: 'Lépcsőház felújítás' }),
+    await quotationFrom(lostEst, { detail: 'sections', title: 'Lépcsőház felújítás – Szekszárd' }),
     'rejected',
     'Olcsóbb ajánlatot választottak.',
   );
@@ -1253,7 +1327,7 @@ async function main(): Promise<void> {
   // Accepted, starts in about ten days: the next big job.
   const facadeEst = await estimate(
     {
-      name: 'Homlokzati hőszigetelés – Göd',
+      name: 'Homlokzati hőszigetelés – Bátaszék',
       customerId: cust['biro'],
       vatRateId: vat27(),
       notes: '1978-as kockaház, 15 cm grafitos EPS, színezett szilikon vakolat.',
@@ -1266,7 +1340,7 @@ async function main(): Promise<void> {
       await decide(
         await quotationFrom(facadeEst, {
           detail: 'sections',
-          title: 'Homlokzati hőszigetelés – Göd',
+          title: 'Homlokzati hőszigetelés – Bátaszék',
         }),
         'accepted',
         'Szerződés aláírva, előleg a kezdés előtt.',
@@ -1276,10 +1350,10 @@ async function main(): Promise<void> {
   // --- A lead without a quotation yet, and a finished job.
   log('Projects');
   const leadBody = {
-    name: 'Garázs építése – Dunakeszi',
+    name: 'Garázs építése – Decs',
     customerId: cust['nemeth'],
     description: 'Kétállásos garázs, előzetes felmérés kell.',
-    siteAddress: { postalCode: '2120', city: 'Dunakeszi', street: 'Táncsics utca 21.' },
+    siteAddress: { postalCode: '7144', city: 'Decs', street: 'Kossuth Lajos utca 5.' },
     managerEmployeeId: emp[PM1],
     priority: 'normal',
     plannedStart: day(45),
@@ -1287,7 +1361,7 @@ async function main(): Promise<void> {
   };
   await post<Ref>('projects', leadBody);
   const doneBody = {
-    name: 'Lakás festése – Budapest XI.',
+    name: 'Lakás festése – Paks',
     customerId: cust['kovacs'],
     managerEmployeeId: emp[PM2],
     plannedStart: day(-75),
@@ -1316,9 +1390,16 @@ async function main(): Promise<void> {
     ['laszlo', 'kőműves'],
     ['zoltan', 'villanyszerelő'],
   ]);
-  await setManager(bath.id, PM1);
-  await setManager(roof.id, PM2);
-  await setManager(kitchen.id, PM1);
+  await setManager(bath.id, PM1, {
+    siteAddress: { postalCode: '7100', city: 'Szekszárd', street: 'Kadarka utca 12.' },
+    siteContact: { name: 'Szabó Péterné', phone: '+36 30 123 4567', email: null },
+  });
+  await setManager(roof.id, PM2, {
+    siteAddress: { postalCode: '7150', city: 'Bonyhád', street: 'Perczel Mór utca 31.' },
+  });
+  await setManager(kitchen.id, PM1, {
+    siteAddress: { postalCode: '7030', city: 'Paks', street: 'Dózsa György út 54. 2/7' },
+  });
   await setManager(facade.id, PM2);
   await addMembers(facade.id, [
     [PM2, 'projektvezető'],
@@ -1328,7 +1409,7 @@ async function main(): Promise<void> {
   const facadeProject = await project(facade.id);
   await call('PATCH', `projects/${facade.id}`, {
     version: facadeProject.version,
-    siteAddress: { postalCode: '2131', city: 'Göd', street: 'Pesti út 87.' },
+    siteAddress: { postalCode: '7140', city: 'Bátaszék', street: 'Budai utca 87.' },
     siteContact: { name: 'Bíró Gergely', phone: '+36 30 444 1290', email: null },
     plannedStart: day(10),
     plannedEnd: day(52),
@@ -1458,7 +1539,7 @@ async function main(): Promise<void> {
   ];
   tasks.push(
     {
-      title: 'Állvány megrendelése (Gépkölcsönző Bt.)',
+      title: 'Állvány megrendelése (Tolnai Gépkölcsönző Bt.)',
       projectId: facade.id,
       status: 'todo',
       priority: 'high',
@@ -1482,7 +1563,7 @@ async function main(): Promise<void> {
       assigneeIds: [emp[PM2]!],
     },
     {
-      title: 'Előlegszámla kiállítása – Göd',
+      title: 'Előlegszámla kiállítása – Bátaszék',
       projectId: facade.id,
       status: 'todo',
       priority: 'high',
@@ -1770,7 +1851,7 @@ async function main(): Promise<void> {
       start: at(2, '09:00'),
       end: at(2, '10:30'),
       allDay: false,
-      location: 'Dunakeszi, Táncsics utca 21.',
+      location: 'Decs, Kossuth Lajos utca 5.',
       customerId: cust['nemeth'],
       attendeeIds: [emp[PM1]!, emp['laszlo']!],
     },
@@ -1780,7 +1861,7 @@ async function main(): Promise<void> {
       start: at(1, '16:00'),
       end: at(1, '17:00'),
       allDay: false,
-      location: 'Csempe Centrum bemutatóterem',
+      location: 'Dél-Dunántúli Csempe bemutatóterem, Szekszárd',
       projectId: bath.id,
       attendeeIds: [emp[PM1]!, emp['bela']!],
     },
@@ -1800,17 +1881,17 @@ async function main(): Promise<void> {
       start: at(3, '07:30'),
       end: at(3, '08:00'),
       allDay: false,
-      location: 'Iroda',
+      location: 'Telephely, Várdomb',
       attendeeIds: Object.values(emp),
     },
   ];
   events.push({
     type: 'site_visit',
-    title: 'Helyszíni bejárás – Göd, homlokzat',
+    title: 'Helyszíni bejárás – Bátaszék, homlokzat',
     start: at(6, '10:00'),
     end: at(6, '11:30'),
     allDay: false,
-    location: 'Göd, Pesti út 87.',
+    location: 'Bátaszék, Budai utca 87.',
     projectId: facade.id,
     attendeeIds: [emp[PM2]!, emp['laszlo']!],
   });
@@ -1819,7 +1900,7 @@ async function main(): Promise<void> {
     [
       `projects/${bath.id}/notes`,
       {
-        body: 'A kulcs a szomszédnál van (Fő utca 14.). Reggel 7 előtt ne kezdjünk zajos munkát.',
+        body: 'A kulcs a szomszédnál van (Kadarka utca 14.). Reggel 7 előtt ne kezdjünk zajos munkát.',
         isPinned: true,
       },
     ],

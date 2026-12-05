@@ -89,6 +89,21 @@ buildflow.example-client.hu {
 HSTS belongs on the proxy, the only part that sees HTTPS. Add it once the certificate
 works: browsers then refuse plain HTTP for a year.
 
+### Starting the demo over
+
+`deploy/scripts/reset-data.sh` deletes all business data, but keeps users with their
+logins, the employees linked to them, the company profile with its logo, and the system
+tables. It takes a backup first and asks for the installation name. Then seed again,
+for example with existing users as the project managers:
+
+```bash
+deploy/scripts/reset-data.sh
+docker compose exec api node dist/cli/seed-demo.js --email owner@… --password '…' \
+  --existing-user someone@… --existing-user someone.else@…
+```
+
+Never run it on a system with real data.
+
 ### Behind a proxy that already runs in Docker
 
 If ports 80/443 belong to Nginx Proxy Manager, Traefik or similar in a container, use the
