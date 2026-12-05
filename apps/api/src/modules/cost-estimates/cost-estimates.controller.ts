@@ -42,12 +42,7 @@ import {
 } from './cost-estimates.dto.js';
 import { CostEstimatesService } from './cost-estimates.service.js';
 import { EstimateQuotationService } from './estimate-quotation.service.js';
-
-/** RFC 6266 attachment header with an ASCII fallback and the UTF-8 name. */
-function attachment(name: string): string {
-  const ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
-  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
-}
+import { attachment } from '../../common/http/content-disposition.js';
 
 type Result = Promise<ItemResponse<CostEstimate>>;
 

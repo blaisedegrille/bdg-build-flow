@@ -17,6 +17,17 @@ describe('sniffFileType', () => {
     expect(sniffFileType(Buffer.from('%PDF-1.7\n'))?.mime).toBe('application/pdf');
   });
 
+  it('recognises Word and Excel files, but not macro-enabled ones or plain ZIPs', () => {
+    const zip = (...entries: string[]) =>
+      Buffer.concat([bytes(0x50, 0x4b, 0x03, 0x04), Buffer.from(entries.join('\0'))]);
+    expect(sniffFileType(zip('[Content_Types].xml', 'word/document.xml'))?.ext).toBe('docx');
+    expect(sniffFileType(zip('[Content_Types].xml', 'xl/workbook.xml'))?.ext).toBe('xlsx');
+    expect(
+      sniffFileType(zip('[Content_Types].xml', 'xl/workbook.xml', 'xl/vbaProject.bin')),
+    ).toBeNull();
+    expect(sniffFileType(zip('readme.txt'))).toBeNull();
+  });
+
   it('rejects SVG, HTML and other content regardless of name', () => {
     expect(
       sniffFileType(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>')),

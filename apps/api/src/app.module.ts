@@ -23,6 +23,7 @@ import { WorkReportsModule } from './modules/work-reports/work-reports.module.js
 import { ExpensesModule } from './modules/expenses/expenses.module.js';
 import { InvoicesModule } from './modules/invoices/invoices.module.js';
 import { CalendarModule } from './modules/calendar/calendar.module.js';
+import { DocumentsModule } from './modules/documents/documents.module.js';
 import { QuotationsModule } from './modules/quotations/quotations.module.js';
 import { SuppliersModule } from './modules/suppliers/suppliers.module.js';
 import { ReferenceDataModule } from './modules/reference-data/reference-data.module.js';
@@ -62,6 +63,7 @@ import { PlatformModule } from './platform/platform.module.js';
     ExpensesModule,
     InvoicesModule,
     CalendarModule,
+    DocumentsModule,
     DashboardModule,
   ],
 })
