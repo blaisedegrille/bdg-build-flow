@@ -25,6 +25,8 @@ import { RequestContext } from '../access-control/request-context.js';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import { CostLedgerService } from '../cost-ledger/cost-ledger.service.js';
 import { InventoryService } from '../inventory/inventory.service.js';
+import { outstandingOf } from '../invoices/finance-rules.js';
+import { PaymentsService } from '../invoices/payments.service.js';
 import { NumberingService } from '../numbering/numbering.service.js';
 import { type LineAmounts, lineAmounts, totals } from './expense-rules.js';
 import type {
@@ -151,6 +153,7 @@ export class ExpensesService {
     private readonly ledger: CostLedgerService,
     private readonly inventory: InventoryService,
     private readonly numbering: NumberingService,
+    private readonly payments: PaymentsService,
   ) {}
 
   private query<T>(sql: string, params: unknown[] = []): Promise<T> {
@@ -189,6 +192,7 @@ export class ExpensesService {
   async get(id: string): Promise<Expense> {
     const [row] = await this.query<HeaderRow[]>(`SELECT ${COLUMNS} ${FROM} WHERE x.id = $1`, [id]);
     if (!row) throw new NotFoundException('Expense not found.');
+    const paid = await this.payments.paid({ kind: 'expense', id });
     const lines = await this.query<LineRow[]>(
       `SELECT l.id, l.description, l.material_id, m.sku, m.name AS material_name, l.quantity::text, l.unit_code,
               l.unit_price_net::text, l.vat_rate_id, l.vat_rate_code, l.vat_rate_percent::text, l.net::text,
@@ -235,6 +239,9 @@ export class ExpensesService {
       voidedAt: row.voided_at?.toISOString() ?? null,
       voidedBy: row.voided_by ? { id: row.voided_by, fullName: row.voided_by_name ?? '' } : null,
       voidReason: row.void_reason,
+      paid,
+      outstanding: row.status === 'posted' ? outstandingOf(row.total_gross, paid) : '0.00',
+      payments: await this.payments.list({ kind: 'expense', id }),
       createdAt: row.created_at.toISOString(),
       createdBy: row.created_by
         ? { id: row.created_by, fullName: row.created_by_name ?? '' }
@@ -361,6 +368,12 @@ export class ExpensesService {
       throw new BusinessRuleProblem(
         'Only a posted expense can be voided; delete a draft instead.',
         [{ field: 'status', code: 'notPosted', message: 'Not posted.' }],
+      );
+    }
+    if (!dec(await this.payments.paid({ kind: 'expense', id })).isZero()) {
+      throw new BusinessRuleProblem(
+        'An expense with payments cannot be voided; reverse them first.',
+        [{ field: 'payments', code: 'hasPayments', message: 'Has payments.' }],
       );
     }
     const reason = dto.reason.trim();

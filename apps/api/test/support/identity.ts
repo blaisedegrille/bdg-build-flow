@@ -32,7 +32,7 @@ export async function resetIdentity(db: DataSource): Promise<void> {
   }
   await db.query('UPDATE app_settings SET updated_by = NULL');
   await db.query(
-    'TRUNCATE expense_lines, expenses, work_report_equipment, work_report_materials, work_report_entries, work_reports, equipment_service_records, equipment_maintenance_plans, equipment_assignments, equipment, equipment_categories, project_cost_entries, material_reservations, inventory_movements, inventory_stocks, project_material_requirements, project_budget_lines, project_budgets, ce_cost_additions, ce_item_equipment, ce_item_labor, ce_item_materials, ce_items, ce_sections, cost_estimate_revisions, cost_estimates, ' +
+    'TRUNCATE payments, invoices, expense_lines, expenses, work_report_equipment, work_report_materials, work_report_entries, work_reports, equipment_service_records, equipment_maintenance_plans, equipment_assignments, equipment, equipment_categories, project_cost_entries, material_reservations, inventory_movements, inventory_stocks, project_material_requirements, project_budget_lines, project_budgets, ce_cost_additions, ce_item_equipment, ce_item_labor, ce_item_materials, ce_items, ce_sections, cost_estimate_revisions, cost_estimates, ' +
       'work_item_template_equipment, work_item_template_labor, work_item_template_materials, work_item_templates, work_categories, ' +
       'equipment_rate_cards, labor_rates, labor_categories, material_prices, supplier_materials, materials, material_categories, suppliers, ' +
       'quotation_items, quotation_revisions, quotations, task_assignees, tasks, notes, project_phase_members, project_phases, project_status_history, ' +

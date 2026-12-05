@@ -3,6 +3,7 @@
  * computed by the server; VAT is snapshotted per line.
  */
 import type { CostCategory } from './inventory.js';
+import type { Payment } from './invoices.js';
 
 export const EXPENSE_STATUSES = ['draft', 'posted', 'voided'] as const;
 export type ExpenseStatus = (typeof EXPENSE_STATUSES)[number];
@@ -61,6 +62,10 @@ export interface Expense extends ExpenseSummary {
   voidedAt: string | null;
   voidedBy: { id: string; fullName: string } | null;
   voidReason: string | null;
+  /** Net of reversals. */
+  paid: string;
+  outstanding: string;
+  payments: Payment[];
   createdAt: string;
   createdBy: { id: string; fullName: string } | null;
   version: number;

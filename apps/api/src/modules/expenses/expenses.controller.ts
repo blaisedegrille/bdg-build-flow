@@ -27,13 +27,18 @@ import {
   SaveExpenseDto,
   VoidExpenseDto,
 } from './expenses.dto.js';
+import { RecordPaymentDto } from '../invoices/invoices.dto.js';
+import { PaymentsService } from '../invoices/payments.service.js';
 import { ExpensesService } from './expenses.service.js';
 
 @ApiTags('expenses')
 @ApiBearerAuth()
 @Controller('expenses')
 export class ExpensesController {
-  constructor(private readonly expenses: ExpensesService) {}
+  constructor(
+    private readonly expenses: ExpensesService,
+    private readonly payments: PaymentsService,
+  ) {}
 
   @Get()
   @RequirePermissions('finance.read')
@@ -92,5 +97,15 @@ export class ExpensesController {
     @Body() body: VoidExpenseDto,
   ): Promise<ItemResponse<Expense>> {
     return { data: await this.expenses.void(id, body) };
+  }
+
+  @Post(':id/payments')
+  @RequirePermissions('finance.manage')
+  async pay(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: RecordPaymentDto,
+  ): Promise<ItemResponse<Expense>> {
+    await this.payments.recordForExpense(id, body);
+    return { data: await this.expenses.get(id) };
   }
 }

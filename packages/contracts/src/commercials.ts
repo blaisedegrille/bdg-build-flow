@@ -3,6 +3,7 @@
  * (docs/architecture.md 4.0, W2, W4, W8).
  */
 import type { ActualCosts } from './inventory.js';
+import type { ProjectIncome, Profitability } from './invoices.js';
 import type { QuotationKind } from './quotations.js';
 
 export const QUOTATION_DETAIL_LEVELS = ['sections', 'items', 'lump_sum'] as const;
@@ -128,4 +129,8 @@ export interface ProjectCommercials {
   /** Null without finance.read. Without an active budget every budget figure is zero. */
   performance: CostPerformance | null;
   requirements: (MaterialRequirement & RequirementCoverage)[] | null;
+  /** Invoices and payments; null without finance.read. */
+  income: ProjectIncome | null;
+  /** Null without finance.read. */
+  profitability: Profitability | null;
 }

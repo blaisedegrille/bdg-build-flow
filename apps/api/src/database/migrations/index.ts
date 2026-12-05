@@ -14,6 +14,7 @@ import { Inventory1796480000000 } from './1796480000000-Inventory.js';
 import { Equipment1796490000000 } from './1796490000000-Equipment.js';
 import { WorkReports1796500000000 } from './1796500000000-WorkReports.js';
 import { Expenses1796510000000 } from './1796510000000-Expenses.js';
+import { InvoicesAndPayments1796520000000 } from './1796520000000-InvoicesAndPayments.js';
 
 export const MIGRATIONS = [
   Baseline1796411663269,
@@ -28,4 +29,5 @@ export const MIGRATIONS = [
   Equipment1796490000000,
   WorkReports1796500000000,
   Expenses1796510000000,
+  InvoicesAndPayments1796520000000,
 ];

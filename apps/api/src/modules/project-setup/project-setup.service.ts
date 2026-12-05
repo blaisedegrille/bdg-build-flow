@@ -22,6 +22,8 @@ import { ProjectAccessPolicy } from '../access-control/project-access.policy.js'
 import { RequestContext } from '../access-control/request-context.js';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import { CostLedgerService } from '../cost-ledger/cost-ledger.service.js';
+import { profitability } from '../invoices/finance-rules.js';
+import { InvoicesService } from '../invoices/invoices.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import {
   type BudgetLineInput,
@@ -57,6 +59,7 @@ export class ProjectSetupService {
     private readonly activity: ActivityLogService,
     private readonly projects: ProjectsService,
     private readonly ledger: CostLedgerService,
+    private readonly invoices: InvoicesService,
   ) {}
 
   private query<T>(sql: string, params: unknown[] = []): Promise<T> {
@@ -446,8 +449,12 @@ export class ProjectSetupService {
     const active =
       budget?.id === activeId ? budget : activeId ? await this.budget(activeId, budgets) : null;
     const actual = finance ? await this.ledger.actual(projectId) : null;
+    const contract =
+      finance || user.permissions['quotations.read'] ? await this.contract(projectId) : null;
+    // No accepted quotation: no contract value to compare with.
+    const contractValue = contract && contract.quotations.length > 0 ? contract.current : null;
     return {
-      contract: user.permissions['quotations.read'] ? await this.contract(projectId) : null,
+      contract: user.permissions['quotations.read'] ? contract : null,
       budget,
       budgets,
       actual,
@@ -455,7 +462,25 @@ export class ProjectSetupService {
       requirements: user.permissions['inventory.read']
         ? await this.requirements(projectId, finance)
         : null,
+      income: finance ? await this.invoices.projectIncome(projectId, contractValue) : null,
+      profitability: actual
+        ? profitability(
+            contractValue,
+            active?.total ?? null,
+            actual.total,
+            await this.isClosed(projectId),
+          )
+        : null,
     };
+  }
+
+  private async isClosed(projectId: string): Promise<boolean> {
+    const [r] = await this.query<{ closed: boolean }[]>(
+      `SELECT s.category = 'closed' AS closed FROM projects p JOIN project_statuses s ON s.id = p.status_id
+        WHERE p.id = $1`,
+      [projectId],
+    );
+    return r?.closed ?? false;
   }
 
   private async contract(projectId: string): Promise<ContractValue> {

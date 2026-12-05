@@ -19,6 +19,7 @@ import {
 import { InventoryController, WarehousesController } from '../inventory/inventory.controller.js';
 import { WorkReportsController } from '../work-reports/work-reports.controller.js';
 import { ExpensesController } from '../expenses/expenses.controller.js';
+import { InvoicesController, PaymentsController } from '../invoices/invoices.controller.js';
 import {
   MaterialCategoriesController,
   MaterialsController,
@@ -110,6 +111,8 @@ describe('findUnprotectedRoutes', () => {
         EquipmentCategoriesController,
         WorkReportsController,
         ExpensesController,
+        InvoicesController,
+        PaymentsController,
         DashboardController,
       ),
     ).resolves.toEqual([]);
