@@ -64,6 +64,8 @@ import tableView from '@material-symbols/svg-400/outlined/table_view.svg';
 import archive from '@material-symbols/svg-400/outlined/archive.svg';
 import assignment from '@material-symbols/svg-400/outlined/assignment.svg';
 import factCheck from '@material-symbols/svg-400/outlined/fact_check.svg';
+import requestPage from '@material-symbols/svg-400/outlined/request_page.svg';
+import receipt from '@material-symbols/svg-400/outlined/receipt.svg';
 
 /**
  * The icons the app uses, bundled as inline SVG (Material Symbols, Apache-2.0). Only these
@@ -134,6 +136,8 @@ export const ICONS = {
   archive,
   assignment,
   fact_check: factCheck,
+  request_page: requestPage,
+  receipt,
 } as const;
 
 export type IconName = keyof typeof ICONS;

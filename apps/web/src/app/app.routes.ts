@@ -74,6 +74,12 @@ export const routes: Routes = [
           import('./features/work-reports/work-reports.routes').then((m) => m.WORK_REPORT_ROUTES),
       },
       {
+        path: 'invoices',
+        canMatch: [permissionGuard('finance.read')],
+        loadChildren: () =>
+          import('./features/invoices/invoices.routes').then((m) => m.INVOICE_ROUTES),
+      },
+      {
         path: 'expenses',
         canMatch: [permissionGuard('finance.read')],
         loadChildren: () =>

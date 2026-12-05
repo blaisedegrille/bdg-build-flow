@@ -60,9 +60,15 @@ export const NAVIGATION: NavGroup[] = [
     label: $localize`Pénzügy`,
     items: [
       {
+        path: '/invoices',
+        label: $localize`Számlák`,
+        icon: 'request_page',
+        permission: 'finance.read',
+      },
+      {
         path: '/expenses',
         label: $localize`Kiadások`,
-        icon: 'receipt_long',
+        icon: 'receipt',
         permission: 'finance.read',
       },
     ],
