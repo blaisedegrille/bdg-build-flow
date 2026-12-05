@@ -4,6 +4,9 @@ import {
   type OnModuleDestroy,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import puppeteer, { type Browser } from 'puppeteer-core';
 import { AppConfig } from '../../config/app-config.js';
 
@@ -51,6 +54,7 @@ export class PdfRenderer implements OnModuleDestroy {
       .launch({
         executablePath: this.config.env.CHROMIUM_PATH,
         headless: true,
+        env: chromiumEnv(),
         // The container runs as an unprivileged user without user namespaces; the page has
         // no network and no JavaScript, which is what the sandbox would otherwise protect.
         args: [
@@ -78,4 +82,20 @@ export class PdfRenderer implements OnModuleDestroy {
     const browser = await this.browser?.catch(() => null);
     await browser?.close().catch(() => undefined);
   }
+}
+
+/**
+ * Chromium writes to its home, config and cache folders at start-up and exits if it cannot
+ * (`chrome_crashpad_handler: --database is required`). In the container the file system is
+ * read-only except /tmp, so all three point into a folder under the temp directory.
+ */
+export function chromiumEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const home = join(tmpdir(), 'buildflow-chromium');
+  mkdirSync(home, { recursive: true, mode: 0o700 });
+  return {
+    ...base,
+    HOME: home,
+    XDG_CONFIG_HOME: join(home, '.config'),
+    XDG_CACHE_HOME: join(home, '.cache'),
+  };
 }
